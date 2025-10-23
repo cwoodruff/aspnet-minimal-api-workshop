@@ -1,2 +1,2 @@
-# Building Secure and Scalable Web APIs with ASP.NET 10
+# Building Secure and Scalable Minimal APIs with ASP.NET 10
 
