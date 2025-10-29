@@ -1,5 +1,5 @@
 ---
-order: NN
+order: 2
 icon: gear
 ---
-# XXXXXXXXXX
+# Implementing JWT authentication

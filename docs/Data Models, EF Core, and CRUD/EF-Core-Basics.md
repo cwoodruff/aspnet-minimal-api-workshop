@@ -1,5 +1,5 @@
 ---
-order: NN
+order: 3
 icon: gear
 ---
-# XXXXXXXXXX
+# EF Core Basics

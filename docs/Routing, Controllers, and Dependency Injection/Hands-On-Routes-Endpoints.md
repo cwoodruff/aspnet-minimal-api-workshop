@@ -1,5 +1,5 @@
 ---
-order: NN
+order: 1
 icon: gear
 ---
-# XXXXXXXXXX
+# Hands-on: Create your first routes and endpoints

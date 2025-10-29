@@ -1,5 +1,5 @@
 ---
-order: NN
+order: 1
 icon: gear
 ---
-# XXXXXXXXXX
+# Hands-on: Secure your API with JWT

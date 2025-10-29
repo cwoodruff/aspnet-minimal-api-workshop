@@ -1,5 +1,5 @@
 ---
-order: NN
+order: 2
 icon: gear
 ---
-# XXXXXXXXXX
+# Protecting sensitive endpoints

@@ -1,5 +1,5 @@
 ---
-order: NN
+order: 1
 icon: gear
 ---
-# XXXXXXXXXX
+# Hands-on: Implement Create, Read, Update, Delete Logic

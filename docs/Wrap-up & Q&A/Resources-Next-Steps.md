@@ -1,5 +1,5 @@
 ---
-order: NN
+order: 1
 icon: gear
 ---
-# XXXXXXXXXX
+# Resources and next steps 

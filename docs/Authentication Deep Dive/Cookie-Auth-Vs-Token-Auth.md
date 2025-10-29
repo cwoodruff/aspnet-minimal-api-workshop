@@ -1,5 +1,5 @@
 ---
-order: NN
+order: 3
 icon: gear
 ---
-# XXXXXXXXXX
+# Cookie-based auth vs. Token-based auth
