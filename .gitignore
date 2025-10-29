@@ -59,3 +59,4 @@ nunit-*.xml
 !/.gitignore  # except `gitignore` :)
 
 .idea*
+/docs/.retype
