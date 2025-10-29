@@ -1,0 +1,177 @@
+{
+  "version": "3.11.0",
+  "created": "2025-10-29T12:05:10Z",
+  "files": [
+    {
+      "path": ".nojekyll"
+    },
+    {
+      "path": "404.html"
+    },
+    {
+      "path": "about/index.html"
+    },
+    {
+      "path": "api-security-best-practices/hands-on-security-middleware/index.html"
+    },
+    {
+      "path": "api-security-best-practices/https-enforcement/index.html"
+    },
+    {
+      "path": "api-security-best-practices/owasp-threats-mitigations/index.html"
+    },
+    {
+      "path": "api-security-best-practices/rate-limiting-throttling/index.html"
+    },
+    {
+      "path": "api-security-best-practices/secure-headers/index.html"
+    },
+    {
+      "path": "authentication-deep-dive/cookie-auth-vs-token-auth/index.html"
+    },
+    {
+      "path": "authentication-deep-dive/hands-on-secure-api-jwt/index.html"
+    },
+    {
+      "path": "authentication-deep-dive/identity-overview/index.html"
+    },
+    {
+      "path": "authentication-deep-dive/implement-jwt-auth/index.html"
+    },
+    {
+      "path": "authorization-role-based-access-control/authorize-attribute-policies/index.html"
+    },
+    {
+      "path": "authorization-role-based-access-control/hands-on-create-roles-access/index.html"
+    },
+    {
+      "path": "authorization-role-based-access-control/protecting-endpoints/index.html"
+    },
+    {
+      "path": "authorization-role-based-access-control/role-based-claims-scopes/index.html"
+    },
+    {
+      "path": "data-models-ef-core-and-crud/designing-domain-models/index.html"
+    },
+    {
+      "path": "data-models-ef-core-and-crud/ef-core-basics/index.html"
+    },
+    {
+      "path": "data-models-ef-core-and-crud/hands-on-implement-crud/index.html"
+    },
+    {
+      "path": "data-models-ef-core-and-crud/validation-model-binding/index.html"
+    },
+    {
+      "path": "index.html"
+    },
+    {
+      "path": "installing-aspnet-core/index.html"
+    },
+    {
+      "path": "installing-mssql-docker/index.html"
+    },
+    {
+      "path": "installing-mssql/index.html"
+    },
+    {
+      "path": "installing-postman/index.html"
+    },
+    {
+      "path": "introduction/index.html"
+    },
+    {
+      "path": "license/index.html"
+    },
+    {
+      "path": "required-tech/index.html"
+    },
+    {
+      "path": "resources/css/retype.css"
+    },
+    {
+      "path": "resources/fonts/Inter-italic-latin-var.woff2"
+    },
+    {
+      "path": "resources/fonts/Inter-roman-latin-var.woff2"
+    },
+    {
+      "path": "resources/js/config.js"
+    },
+    {
+      "path": "resources/js/lunr.js"
+    },
+    {
+      "path": "resources/js/prism.js"
+    },
+    {
+      "path": "resources/js/retype.js"
+    },
+    {
+      "path": "resources/js/search.json"
+    },
+    {
+      "path": "resources/lunr.js.LICENSE.txt"
+    },
+    {
+      "path": "resources/mermaid.js.LICENSE.txt"
+    },
+    {
+      "path": "resources/prism.js.LICENSE.txt"
+    },
+    {
+      "path": "resources/retype.js.LICENSE.txt"
+    },
+    {
+      "path": "resources/retype.LICENSE.txt"
+    },
+    {
+      "path": "robots.txt"
+    },
+    {
+      "path": "routing-controllers-and-dependency-injection/attribute-routing/index.html"
+    },
+    {
+      "path": "routing-controllers-and-dependency-injection/controller-structure/index.html"
+    },
+    {
+      "path": "routing-controllers-and-dependency-injection/dependancy-injection/index.html"
+    },
+    {
+      "path": "routing-controllers-and-dependency-injection/hands-on-routes-endpoints/index.html"
+    },
+    {
+      "path": "sitemap.xml.gz"
+    },
+    {
+      "path": "testing-optimization-and-caching/hands-on-writing-tests-caching-strategies/index.html"
+    },
+    {
+      "path": "testing-optimization-and-caching/output-inmemory-caching/index.html"
+    },
+    {
+      "path": "testing-optimization-and-caching/postman-swagger-testing/index.html"
+    },
+    {
+      "path": "testing-optimization-and-caching/unit-integration-testing/index.html"
+    },
+    {
+      "path": "using-azure-sql/index.html"
+    },
+    {
+      "path": "welcome-setup/setup/index.html"
+    },
+    {
+      "path": "welcome-setup/welcome/index.html"
+    },
+    {
+      "path": "wrap-up-qa/deploying-to-cloud/index.html"
+    },
+    {
+      "path": "wrap-up-qa/resources-next-steps/index.html"
+    },
+    {
+      "path": "wrap-up-qa/review-api-architecture/index.html"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cwoodruff.github.io/web-api-workshop/sitemap.xml.gz
