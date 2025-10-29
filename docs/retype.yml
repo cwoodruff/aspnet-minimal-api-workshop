@@ -1,20 +1,20 @@
 input: ./
 output: .retype
-url: https://cwoodruff.github.io/web-api-workshop/
+url: https://cwoodruff.github.io/aspnet-minimal-api-workshop/
 branding:
-  title: Web API Workshop
+  title: Minimal API Workshop
   label: v8
   logo: images/gear-earth.png
   logoDark: images/gear-earth-dark.png
 edit:
-  repo: github.com/cwoodruff/web-api-workshop
+  repo: github.com/cwoodruff/aspnet-minimal-api-workshop
 links:
   - text: Home
     link: /index.md
     icon: home
 
   - text: Issues
-    link: https://github.com/cwoodruff/web-api-workshop/issues
+    link: https://github.com/cwoodruff/aspnet-minimal-api-workshop/issues
     icon: comment-discussion
     target: blank
 
@@ -49,4 +49,4 @@ search:
     placeholder: Search
 integrations:
   googleAnalytics:
-    id: "G-VJEMRLLXJN" 
+    id: "G-XXXXXXX" 
