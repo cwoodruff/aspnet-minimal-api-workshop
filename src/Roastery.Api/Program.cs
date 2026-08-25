@@ -17,20 +17,27 @@ using Roastery.Api.Errors;
 using Roastery.Api.Models;
 using Roastery.Api.Options;
 using Roastery.Api.Services;
+using Asp.Versioning;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddServiceDefaults();
+
 builder.Services.AddOpenApi();
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+});
 
 builder.Services.AddDbContext<RoasteryDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Roastery")));
 builder.Services.AddScoped<IProductCatalog, EfProductCatalog>();
 builder.Services.AddSingleton(TimeProvider.System);
 
-// ----- Telemetry, caching, background work, resilient payments, health -----
-builder.AddRoasteryTelemetry();
-
+// ----- Caching, background work, resilient payments, health -----
 builder.Services.AddOutputCache(options =>
 {
     options.AddPolicy("Products", policy => policy
@@ -46,7 +53,7 @@ builder.Services.AddSingleton(Channel.CreateBounded<OrderReadyMessage>(
 builder.Services.AddHostedService<OrderReadyNotifier>();
 
 builder.Services.AddHttpClient<PaymentClient>(client =>
-        client.BaseAddress = new Uri(builder.Configuration["Payments:BaseUrl"] ?? "https://localhost:7281"))
+        client.BaseAddress = new Uri(builder.Configuration["Payments:BaseUrl"] ?? "https+http://payments"))
     .AddStandardResilienceHandler();
 
 builder.Services.AddHealthChecks()
@@ -135,10 +142,20 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseOutputCache();
 
-app.MapHealthChecks("/health");
-app.MapHealthChecks("/alive", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions { Predicate = _ => false });
-app.MapProductEndpoints();
-app.MapOrderEndpoints();
+app.MapDefaultEndpoints();
+var versions = app.NewApiVersionSet()
+    .HasApiVersion(new ApiVersion(1))
+    .HasApiVersion(new ApiVersion(2))
+    .ReportApiVersions()
+    .Build();
+
+var v1 = app.MapGroup("/api/v{version:apiVersion}").WithApiVersionSet(versions).MapToApiVersion(1);
+v1.MapProductEndpoints();
+v1.MapOrderEndpoints();
+
+// v2 adds an Origin field to a single product endpoint to demonstrate side-by-side versions.
+app.MapGroup("/api/v{version:apiVersion}").WithApiVersionSet(versions).MapToApiVersion(2)
+   .MapProductEndpointsV2();
 
 // Identity's register/login/refresh endpoints, plus our claims-carrying token endpoint.
 var auth = app.MapGroup("/api/auth").WithTags("Auth").RequireRateLimiting("auth");

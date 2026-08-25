@@ -35,8 +35,8 @@ public class TestAuthHandler(
             claims.Add(new Claim("customer_id", spec["customer:".Length..]));
         }
 
-        var identity = new ClaimsIdentity(claims, Scheme);
-        var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme);
+        var identity = new ClaimsIdentity(claims, SchemeName);
+        var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
         return Task.FromResult(AuthenticateResult.Success(ticket));
     }
 }

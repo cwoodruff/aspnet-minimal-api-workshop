@@ -3,7 +3,9 @@
 // has something real for the resilience handler to retry against.
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddServiceDefaults();
 var app = builder.Build();
+app.MapDefaultEndpoints();
 
 var failureRate = app.Configuration.GetValue("Payments:FailureRate", 0.3);
 var random = new Random();

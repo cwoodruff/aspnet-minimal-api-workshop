@@ -10,7 +10,7 @@ public static class ProductEndpoints
 {
     public static IEndpointRouteBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
     {
-        var products = app.MapGroup("/api/products").WithTags("Products");
+        var products = app.MapGroup("/products").WithTags("Products");
         products.AddEndpointFilter(TimingFilter);
 
         products.MapGet("/", GetProducts).WithName("GetProducts")

@@ -25,7 +25,11 @@ cd ../Roastery.Payments
 dotnet add reference ../Roastery.ServiceDefaults
 ```
 
-Replace the AppHost's `Program.cs` with the version on the concepts page.
+Replace the AppHost's `AppHost.cs` with the version on the concepts page.
+
+!!! note
+Building and running the AppHost requires the Aspire CLI (the dashboard and orchestrator bundle). If `dotnet run` on the AppHost complains it cannot resolve the Aspire bundle, install the CLI from [get.aspire.dev](https://get.aspire.dev) and re-run. The API, tests, and container build in the other steps do not need it.
+!!!
 
 In both the API and the payments project, add `builder.AddServiceDefaults();` immediately after `CreateBuilder`, and `app.MapDefaultEndpoints();` near the other `Map` calls. Then **remove** the hand-written OpenTelemetry block and the two `MapHealthChecks` lines from Lab 4; `ServiceDefaults` now owns them. Keep the `AddDbContextCheck` registration; `ServiceDefaults` adds the endpoints, not your checks.
 

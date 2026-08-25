@@ -32,7 +32,7 @@ flowchart TB
 
 ## The two projects Aspire adds
 
-**`Roastery.AppHost`** is a tiny program that describes the system:
+**`Roastery.AppHost`** is a tiny program (`AppHost.cs`) that describes the system:
 
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);

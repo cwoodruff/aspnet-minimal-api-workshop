@@ -18,7 +18,7 @@ public static class OrderEndpoints
     public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder app)
     {
         // The whole group requires an authenticated caller.
-        var group = app.MapGroup("/api/orders").WithTags("Orders").RequireAuthorization();
+        var group = app.MapGroup("/orders").WithTags("Orders").RequireAuthorization();
 
         group.MapGet("/", ListOrders).WithName("ListOrders").WithSummary("List orders, paged.");
         group.MapGet("/{id:int}", GetOrder).WithName("GetOrder");
