@@ -1,0 +1,67 @@
+﻿# Workshop Home
+
+> For the source code for the workshop, visit the ASP.NET Minimal API Workshop GitHub repo.
+
+- [Workshop Home](https://cwoodruff.github.io/aspnet-minimal-api-workshop/index.md): Workshop Home
+- [Introduction to the Workshop](https://cwoodruff.github.io/aspnet-minimal-api-workshop/introduction.md): Welcome to the ASP.NET 10 Minimal API workshop! We are excited to have you here and look forward to helping you learn how to build Web APIs using ASP.NET Minimal API.
+- [Required Technologies for the Workshop](https://cwoodruff.github.io/aspnet-minimal-api-workshop/required-tech.md): Tech
+- [Installing .NET 10 and ASP.NET 10](https://cwoodruff.github.io/aspnet-minimal-api-workshop/installing-aspnet-core.md): This page will instruct you how to download and install the .NET 10 SDK, including ASP.NET 10 Minimal API.
+- [Installing and Setting Up Postman](https://cwoodruff.github.io/aspnet-minimal-api-workshop/installing-sqlite.md): Download and install SQLite for labs.
+- [Installing and Setting Up Postman](https://cwoodruff.github.io/aspnet-minimal-api-workshop/installing-postman.md): Download and install Postman for labs.
+- [About the Workshop](https://cwoodruff.github.io/aspnet-minimal-api-workshop/about.md): This workshop is designed to teach you how to design, architect, and develop Web APIs using ASP.NET 10 Minimal API.
+- [License for the Workshop](https://cwoodruff.github.io/aspnet-minimal-api-workshop/license.md): The MIT License (MIT) Copyright © 2025 Chris Woodruff
+
+## Welcome & Setup
+
+- [Welcome to the Workshop!](https://cwoodruff.github.io/aspnet-minimal-api-workshop/welcome-setup/welcome.md)
+- [Setup Instructions](https://cwoodruff.github.io/aspnet-minimal-api-workshop/welcome-setup/setup.md)
+
+## Routing, Controllers, and Dependency Injection
+
+- [Attribute Routing](https://cwoodruff.github.io/aspnet-minimal-api-workshop/routing-controllers-and-dependency-injection/attribute-routing.md)
+- [Controller Structure](https://cwoodruff.github.io/aspnet-minimal-api-workshop/routing-controllers-and-dependency-injection/controller-structure.md)
+- [Built-in Dependency Injection](https://cwoodruff.github.io/aspnet-minimal-api-workshop/routing-controllers-and-dependency-injection/dependancy-injection.md)
+- [Hands-on: Create your first routes and endpoints](https://cwoodruff.github.io/aspnet-minimal-api-workshop/routing-controllers-and-dependency-injection/hands-on-routes-endpoints.md)
+
+## Data Models, EF Core, and CRUD
+
+- [Designing Domain Models](https://cwoodruff.github.io/aspnet-minimal-api-workshop/data-models-ef-core-and-crud/designing-domain-models.md)
+- [EF Core Basics](https://cwoodruff.github.io/aspnet-minimal-api-workshop/data-models-ef-core-and-crud/ef-core-basics.md)
+- [Validation and Model Binding](https://cwoodruff.github.io/aspnet-minimal-api-workshop/data-models-ef-core-and-crud/validation-model-binding.md)
+- [Hands-on: Implement Create, Read, Update, Delete Logic](https://cwoodruff.github.io/aspnet-minimal-api-workshop/data-models-ef-core-and-crud/hands-on-implement-crud.md)
+
+## Authentication Deep Dive
+
+- [ASP.NET Identity overview](https://cwoodruff.github.io/aspnet-minimal-api-workshop/authentication-deep-dive/identity-overview.md)
+- [Cookie-based auth vs. Token-based auth](https://cwoodruff.github.io/aspnet-minimal-api-workshop/authentication-deep-dive/cookie-auth-vs-token-auth.md)
+- [Implementing JWT authentication](https://cwoodruff.github.io/aspnet-minimal-api-workshop/authentication-deep-dive/implement-jwt-auth.md)
+- [Hands-on: Secure your API with JWT](https://cwoodruff.github.io/aspnet-minimal-api-workshop/authentication-deep-dive/hands-on-secure-api-jwt.md)
+
+## Authorization & Role Based Access Control
+
+- [Authorize attribute and policies](https://cwoodruff.github.io/aspnet-minimal-api-workshop/authorization-role-based-access-control/authorize-attribute-policies.md)
+- [Role-based claims and scopes](https://cwoodruff.github.io/aspnet-minimal-api-workshop/authorization-role-based-access-control/role-based-claims-scopes.md)
+- [Protecting sensitive endpoints](https://cwoodruff.github.io/aspnet-minimal-api-workshop/authorization-role-based-access-control/protecting-endpoints.md)
+- [Hands-on: Create user roles and restrict access](https://cwoodruff.github.io/aspnet-minimal-api-workshop/authorization-role-based-access-control/hands-on-create-roles-access.md)
+
+## API Security Best Practices
+
+- [Secure headers (CORS, CSP, etc.)](https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/secure-headers.md)
+- [HTTPS enforcement](https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/https-enforcement.md)
+- [Rate limiting and throttling](https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/rate-limiting-throttling.md)
+- [OWASP top threats and mitigations](https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/owasp-threats-mitigations.md)
+- [Hands-on: Apply security middleware](https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/hands-on-security-middleware.md)
+
+## Testing, Optimization, and Caching
+
+- [Unit/integration testing (xUnit/MSTest)](https://cwoodruff.github.io/aspnet-minimal-api-workshop/testing-optimization-and-caching/unit-integration-testing.md)
+- [Using Postman and Swagger for testing](https://cwoodruff.github.io/aspnet-minimal-api-workshop/testing-optimization-and-caching/postman-swagger-testing.md)
+- [Output caching and in-memory caching](https://cwoodruff.github.io/aspnet-minimal-api-workshop/testing-optimization-and-caching/output-inmemory-caching.md)
+- [Hands-on: Write tests and add caching strategies](https://cwoodruff.github.io/aspnet-minimal-api-workshop/testing-optimization-and-caching/hands-on-writing-tests-caching-strategies.md)
+
+## Wrap up & Q&A
+
+- [Review complete API architecture](https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up-qa/review-api-architecture.md)
+- [A Look at using .NET Aspire for your API](https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up-qa/aspire.md)
+- [Deploying securely to the cloud](https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up-qa/deploying-to-cloud.md)
+- [Resources and next steps](https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up-qa/resources-next-steps.md)
