@@ -1,0 +1,53 @@
+### Lab 5: Run It Like Production
+# Under Aspire, replace the port with the one shown for "api" in the dashboard.
+@baseUrl = https://localhost:7181
+@api = {{baseUrl}}/api/v1
+
+# @name staffLogin
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{ "email": "barista@roastery.dev", "password": "Barista1!" }
+
+###
+@staffToken = {{staffLogin.response.body.$.accessToken}}
+
+# @name customerLogin
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{ "email": "sam@example.com", "password": "Customer1!" }
+
+###
+@customerToken = {{customerLogin.response.body.$.accessToken}}
+
+### v1 menu — expect 200 and an Api-Supported-Versions header
+GET {{api}}/products
+
+### Place an order and find its trace in the Aspire dashboard
+# @name order
+POST {{api}}/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{ "lines": [ { "productId": 1, "quantity": 1 }, { "productId": 5, "quantity": 2 } ] }
+
+### Advance to Roasting
+PUT {{api}}/orders/{{order.response.body.$.id}}/status
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "status": "Roasting" }
+
+### Advance to Ready, then find the notifier log entry in Structured Logs
+PUT {{api}}/orders/{{order.response.body.$.id}}/status
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "status": "Ready" }
+
+### v2 product includes the Origin field — expect 200
+GET {{baseUrl}}/api/v2/products/1
+
+### v1 product does not — expect 200
+GET {{api}}/products/1

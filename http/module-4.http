@@ -1,0 +1,61 @@
+### Lab 4: Fast, Resilient, and Proven
+@baseUrl = https://localhost:7181
+
+# @name staffLogin
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{ "email": "barista@roastery.dev", "password": "Barista1!" }
+
+###
+@staffToken = {{staffLogin.response.body.$.accessToken}}
+
+# @name customerLogin
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{ "email": "sam@example.com", "password": "Customer1!" }
+
+###
+@customerToken = {{customerLogin.response.body.$.accessToken}}
+
+### Send three times: X-Elapsed-Ms drops and an Age header appears on the cached hit
+GET {{baseUrl}}/api/products
+
+### Update a product as staff — evicts the "products" tag
+PUT {{baseUrl}}/api/products/1
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "name": "Ethiopia Yirgacheffe", "roast": "Light", "price": 18.75, "stockQuantity": 24 }
+
+### Next GET is a cache miss again
+GET {{baseUrl}}/api/products
+
+### Place an order — goes through PaymentClient; watch the API log for retries
+# @name order
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{ "lines": [ { "productId": 2, "quantity": 1 } ] }
+
+### Advance to Roasting
+PUT {{baseUrl}}/api/orders/{{order.response.body.$.id}}/status
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "status": "Roasting" }
+
+### Advance to Ready — the OrderReadyNotifier logs about half a second later
+PUT {{baseUrl}}/api/orders/{{order.response.body.$.id}}/status
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "status": "Ready" }
+
+### Readiness — runs the DbContext check
+GET {{baseUrl}}/health
+
+### Liveness — runs no checks
+GET {{baseUrl}}/alive

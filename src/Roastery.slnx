@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Roastery.Api/Roastery.Api.csproj" />
+  <Project Path="Roastery.Payments/Roastery.Payments.csproj" />
+</Solution>

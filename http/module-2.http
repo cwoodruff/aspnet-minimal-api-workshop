@@ -1,0 +1,64 @@
+### Lab 2: Real Orders in a Real Database
+@baseUrl = https://localhost:7181
+
+### Products still work after the swap to EF Core — expect 200
+GET {{baseUrl}}/api/products
+
+### Place a valid order — expect 201
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "lines": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 2, "quantity": 1 }
+  ]
+}
+
+### Quantity 0 fails annotation validation — expect 400 ValidationProblem
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "lines": [ { "productId": 1, "quantity": 0 } ]
+}
+
+### Unknown product fails the stock check — expect 400 ValidationProblem
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "lines": [ { "productId": 999, "quantity": 1 } ]
+}
+
+### Duplicate product fails the cross-field rule — expect 400
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "lines": [ { "productId": 1, "quantity": 1 }, { "productId": 1, "quantity": 2 } ]
+}
+
+### Get an order — expect 200
+GET {{baseUrl}}/api/orders/1
+
+### List orders, paged — expect 200 with a PagedResult envelope
+GET {{baseUrl}}/api/orders?page=1&pageSize=10
+
+### List only pending orders
+GET {{baseUrl}}/api/orders?status=Pending
+
+### Binding failure — expect 400 ProblemDetails
+GET {{baseUrl}}/api/orders/abc
+
+### Legal transition Pending -> Roasting — expect 200
+PUT {{baseUrl}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Roasting" }
+
+### Illegal transition Roasting -> PickedUp — expect 409 ProblemDetails
+PUT {{baseUrl}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "PickedUp" }

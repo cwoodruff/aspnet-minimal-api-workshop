@@ -1,0 +1,93 @@
+### Lab 3: Customers and Baristas
+@baseUrl = https://localhost:7181
+
+### Identity's built-in login — works, but the token lacks our claims
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "sam@example.com", "password": "Customer1!" }
+
+### Our JWT for the customer
+# @name customerLogin
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{ "email": "sam@example.com", "password": "Customer1!" }
+
+###
+@customerToken = {{customerLogin.response.body.$.accessToken}}
+
+### Our JWT for staff
+# @name staffLogin
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{ "email": "barista@roastery.dev", "password": "Barista1!" }
+
+###
+@staffToken = {{staffLogin.response.body.$.accessToken}}
+
+### ---------- Verification block ----------
+
+### Public menu, no token — expect 200
+GET {{baseUrl}}/api/products
+
+### Create product, no token — expect 401
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{ "name": "Kenya AA", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
+
+### Create product as customer — expect 403
+POST {{baseUrl}}/api/products
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{ "name": "Kenya AA", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
+
+### Create product as staff — expect 201
+POST {{baseUrl}}/api/products
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "name": "Kenya AA", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
+
+### Place an order as customer; no customer id in the body — expect 201, order belongs to Sam
+# @name samOrder
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{ "lines": [ { "productId": 1, "quantity": 1 } ] }
+
+### Customer reads own order — expect 200
+GET {{baseUrl}}/api/orders/{{samOrder.response.body.$.id}}
+Authorization: Bearer {{customerToken}}
+
+### Customer reads someone else's order (seeded order 2 belongs to Jordan) — expect 404
+GET {{baseUrl}}/api/orders/2
+Authorization: Bearer {{customerToken}}
+
+### Staff reads the same order — expect 200
+GET {{baseUrl}}/api/orders/2
+Authorization: Bearer {{staffToken}}
+
+### Customer tries to change status — expect 403
+PUT {{baseUrl}}/api/orders/{{samOrder.response.body.$.id}}/status
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{ "status": "Roasting" }
+
+### Staff changes status — expect 200
+PUT {{baseUrl}}/api/orders/{{samOrder.response.body.$.id}}/status
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "status": "Roasting" }
+
+### Rate limit: send this six times within a minute; the sixth is 429
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{ "email": "sam@example.com", "password": "wrong" }
