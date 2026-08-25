@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Roastery.Api.Contracts;
+using Microsoft.AspNetCore.OutputCaching;
 using Roastery.Api.Services;
 
 namespace Roastery.Api.Endpoints;
@@ -13,8 +14,10 @@ public static class ProductEndpoints
         products.AddEndpointFilter(TimingFilter);
 
         products.MapGet("/", GetProducts).WithName("GetProducts")
+                .CacheOutput("Products")
                 .WithSummary("List products, optionally filtered by roast and stock.");
-        products.MapGet("/{id:int}", GetProduct).WithName("GetProduct");
+        products.MapGet("/{id:int}", GetProduct).WithName("GetProduct")
+                .CacheOutput("Products");
 
         // Staff-only writes. Applying the policy to the sub-group means any endpoint
         // added here later is protected by default.
@@ -49,23 +52,28 @@ public static class ProductEndpoints
     }
 
     static async Task<CreatedAtRoute<ProductDto>> CreateProduct(
-        CreateProductRequest request, IProductCatalog catalog, CancellationToken ct)
+        CreateProductRequest request, IProductCatalog catalog, IOutputCacheStore cache, CancellationToken ct)
     {
         var product = await catalog.AddAsync(request, ct);
+        await cache.EvictByTagAsync("products", ct);
         return TypedResults.CreatedAtRoute(product.ToDto(), "GetProduct", new { id = product.Id });
     }
 
     static async Task<Results<Ok<ProductDto>, NotFound>> UpdateProduct(
-        int id, CreateProductRequest request, IProductCatalog catalog, CancellationToken ct)
+        int id, CreateProductRequest request, IProductCatalog catalog, IOutputCacheStore cache, CancellationToken ct)
     {
         var updated = await catalog.UpdateAsync(id, request, ct);
-        return updated is null ? TypedResults.NotFound() : TypedResults.Ok(updated.ToDto());
+        if (updated is null) return TypedResults.NotFound();
+        await cache.EvictByTagAsync("products", ct);
+        return TypedResults.Ok(updated.ToDto());
     }
 
     static async Task<Results<NoContent, NotFound>> DeleteProduct(
-        int id, IProductCatalog catalog, CancellationToken ct)
+        int id, IProductCatalog catalog, IOutputCacheStore cache, CancellationToken ct)
     {
         var removed = await catalog.RemoveAsync(id, ct);
-        return removed ? TypedResults.NoContent() : TypedResults.NotFound();
+        if (!removed) return TypedResults.NotFound();
+        await cache.EvictByTagAsync("products", ct);
+        return TypedResults.NoContent();
     }
 }

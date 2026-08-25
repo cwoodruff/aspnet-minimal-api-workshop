@@ -1,11 +1,15 @@
 using System.Security.Claims;
+using System.Threading.Channels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Roastery.Api.Contracts;
 using Roastery.Api.Data;
+using Roastery.Api.Background;
 using Roastery.Api.Domain;
+using Roastery.Api.Payments;
 using Roastery.Api.Models;
+using Roastery.Api.Services;
 
 namespace Roastery.Api.Endpoints;
 
@@ -64,18 +68,20 @@ public static class OrderEndpoints
     }
 
     static async Task<Results<CreatedAtRoute<OrderDto>, ValidationProblem>> CreateOrder(
-        CreateOrderRequest request, ClaimsPrincipal user, RoasteryDbContext db, TimeProvider clock, CancellationToken ct)
+        CreateOrderRequest request, ClaimsPrincipal user, RoasteryDbContext db,
+        IProductPricing pricing, PaymentClient payments, TimeProvider clock, CancellationToken ct)
     {
-        var ids = request.Lines.Select(l => l.ProductId).ToList();
-        var products = await db.Products.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
-
         var errors = new Dictionary<string, string[]>();
+        var priced = new Dictionary<int, Product>();
         foreach (var (line, i) in request.Lines.Select((l, i) => (l, i)))
         {
-            if (!products.TryGetValue(line.ProductId, out var product))
+            var product = await pricing.GetAsync(line.ProductId, ct);
+            if (product is null)
                 errors[$"Lines[{i}].ProductId"] = ["Unknown product."];
             else if (product.StockQuantity < line.Quantity)
                 errors[$"Lines[{i}].Quantity"] = [$"Only {product.StockQuantity} in stock."];
+            else
+                priced[line.ProductId] = product;
         }
         if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
 
@@ -89,11 +95,19 @@ public static class OrderEndpoints
             PlacedAt = clock.GetUtcNow(),
             Lines = request.Lines.Select(l => new OrderLine
             {
-                ProductId = l.ProductId, Quantity = l.Quantity, UnitPrice = products[l.ProductId].Price
+                ProductId = l.ProductId, Quantity = l.Quantity, UnitPrice = priced[l.ProductId].Price
             }).ToList()
         };
         order.Total = order.Lines.Sum(l => l.Quantity * l.UnitPrice);
-        foreach (var line in order.Lines) products[line.ProductId].StockQuantity -= line.Quantity;
+
+        // Charge through the resilient payment client before committing the order.
+        await payments.ChargeAsync(order.Total, ct);
+
+        // Decrement stock on the tracked entities.
+        var trackedIds = order.Lines.Select(l => l.ProductId).ToList();
+        var tracked = await db.Products.Where(p => trackedIds.Contains(p.Id)).ToListAsync(ct);
+        foreach (var line in order.Lines)
+            tracked.First(p => p.Id == line.ProductId).StockQuantity -= line.Quantity;
 
         db.Orders.Add(order);
         await db.SaveChangesAsync(ct);
@@ -101,7 +115,8 @@ public static class OrderEndpoints
     }
 
     static async Task<Results<Ok<OrderDto>, NotFound, ValidationProblem>> ChangeStatus(
-        int id, ChangeOrderStatusRequest request, RoasteryDbContext db, CancellationToken ct)
+        int id, ChangeOrderStatusRequest request, RoasteryDbContext db,
+        Channel<OrderReadyMessage> notifications, CancellationToken ct)
     {
         if (!Enum.TryParse<OrderStatus>(request.Status, true, out var target))
             return TypedResults.ValidationProblem(new Dictionary<string, string[]>
@@ -117,6 +132,14 @@ public static class OrderEndpoints
 
         order.Status = target;
         await db.SaveChangesAsync(ct);
+
+        if (target == OrderStatus.Ready)
+        {
+            var email = await db.Customers.Where(c => c.Id == order.CustomerId)
+                                          .Select(c => c.Email).FirstAsync(ct);
+            await notifications.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);
+        }
+
         return TypedResults.Ok(order.ToDto());
     }
 }

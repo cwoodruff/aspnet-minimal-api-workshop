@@ -1,4 +1,5 @@
 using System.Text;
+using System.Threading.Channels;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -7,6 +8,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Roastery.Api.Auth;
+using Roastery.Api.Background;
+using Roastery.Api.Observability;
+using Roastery.Api.Payments;
 using Roastery.Api.Data;
 using Roastery.Api.Endpoints;
 using Roastery.Api.Errors;
@@ -23,6 +27,30 @@ builder.Services.AddDbContext<RoasteryDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Roastery")));
 builder.Services.AddScoped<IProductCatalog, EfProductCatalog>();
 builder.Services.AddSingleton(TimeProvider.System);
+
+// ----- Telemetry, caching, background work, resilient payments, health -----
+builder.AddRoasteryTelemetry();
+
+builder.Services.AddOutputCache(options =>
+{
+    options.AddPolicy("Products", policy => policy
+        .Expire(TimeSpan.FromMinutes(5))
+        .SetVaryByQuery("roast", "inStock")
+        .Tag("products"));
+});
+builder.Services.AddHybridCache();
+builder.Services.AddScoped<IProductPricing, HybridCacheProductPricing>();
+
+builder.Services.AddSingleton(Channel.CreateBounded<OrderReadyMessage>(
+    new BoundedChannelOptions(100) { FullMode = BoundedChannelFullMode.Wait }));
+builder.Services.AddHostedService<OrderReadyNotifier>();
+
+builder.Services.AddHttpClient<PaymentClient>(client =>
+        client.BaseAddress = new Uri(builder.Configuration["Payments:BaseUrl"] ?? "https://localhost:7281"))
+    .AddStandardResilienceHandler();
+
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<RoasteryDbContext>();
 
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
@@ -105,8 +133,10 @@ app.UseRateLimiter();
 app.UseCors(FrontendCors);
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseOutputCache();
 
-app.MapGet("/health", () => "Healthy").ExcludeFromDescription();
+app.MapHealthChecks("/health");
+app.MapHealthChecks("/alive", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions { Predicate = _ => false });
 app.MapProductEndpoints();
 app.MapOrderEndpoints();
 
@@ -119,3 +149,5 @@ app.MapOpenApi();
 app.MapScalarApiReference();
 
 app.Run();
+
+public partial class Program { }
