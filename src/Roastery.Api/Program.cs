@@ -1,11 +1,20 @@
+using Roastery.Api.Endpoints;
+using Roastery.Api.Services;
+using Scalar.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOpenApi();
+builder.Services.AddSingleton<IProductCatalog, InMemoryProductCatalog>();
 
 var app = builder.Build();
 
 app.UseHttpsRedirection();
 
-// BUG: wrong Produces — this endpoint returns a string, not an int.
-// You fix this in Lab 1, Step 5, and watch the OpenAPI document correct itself.
-app.MapGet("/health", () => "Healthy").Produces<int>(StatusCodes.Status200OK);
+app.MapGet("/health", () => "Healthy").ExcludeFromDescription();
+app.MapProductEndpoints();
+
+app.MapOpenApi();
+app.MapScalarApiReference();
 
 app.Run();
