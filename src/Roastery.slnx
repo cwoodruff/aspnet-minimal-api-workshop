@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Roastery.Api/Roastery.Api.csproj" />
+  <Project Path="Roastery.AppHost/Roastery.AppHost.csproj" />
+  <Project Path="Roastery.Payments/Roastery.Payments.csproj" />
+  <Project Path="Roastery.ServiceDefaults/Roastery.ServiceDefaults.csproj" />
+</Solution>

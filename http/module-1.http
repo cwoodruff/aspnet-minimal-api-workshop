@@ -1,0 +1,34 @@
+### Lab 1: The Public Menu
+@baseUrl = https://localhost:7181
+
+### Health check — expect 200 "Healthy"
+GET {{baseUrl}}/health
+
+### List all products — expect 200
+GET {{baseUrl}}/api/products
+
+### Filter by roast — expect 200, only Dark roasts
+GET {{baseUrl}}/api/products?roast=Dark
+
+### Filter by stock — expect 200, no out-of-stock items
+GET {{baseUrl}}/api/products?inStock=true
+
+### Single product — expect 200
+GET {{baseUrl}}/api/products/1
+
+### Unknown product — expect 404
+GET {{baseUrl}}/api/products/999
+
+### Create a product — expect 201 with a Location header
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Kenya AA",
+  "roast": "Light",
+  "price": 19.50,
+  "stockQuantity": 15
+}
+
+### OpenAPI document — expect 200 JSON
+GET {{baseUrl}}/openapi/v1.json
