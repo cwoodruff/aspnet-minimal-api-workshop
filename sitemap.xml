@@ -2,158 +2,65 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+  </url>
+  <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/schedule/</loc>
+  </url>
+  <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/prerequisites/</loc>
   </url>
   <url>
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/introduction/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/required-tech/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/welcome/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/installing-aspnet-core/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/installing-sqlite/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/installing-postman/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/setup/</loc>
   </url>
   <url>
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/about/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
   </url>
   <url>
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/license/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/welcome-setup/welcome/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-1-fundamentals/concepts/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/welcome-setup/setup/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-3-security/concepts/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/routing-controllers-and-dependency-injection/attribute-routing/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-2-data/concepts/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/routing-controllers-and-dependency-injection/controller-structure/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-1-fundamentals/lab/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/routing-controllers-and-dependency-injection/dependancy-injection/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-4-production/concepts/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/routing-controllers-and-dependency-injection/hands-on-routes-endpoints/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-2-data/lab/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/data-models-ef-core-and-crud/designing-domain-models/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-5-shipping/concepts/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/data-models-ef-core-and-crud/ef-core-basics/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-3-security/lab/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/data-models-ef-core-and-crud/validation-model-binding/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-4-production/lab/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/data-models-ef-core-and-crud/hands-on-implement-crud/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up/review/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/authentication-deep-dive/identity-overview/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-5-shipping/lab/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/authentication-deep-dive/cookie-auth-vs-token-auth/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up/retrospective/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/authentication-deep-dive/implement-jwt-auth/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/authentication-deep-dive/hands-on-secure-api-jwt/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/authorization-role-based-access-control/authorize-attribute-policies/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/authorization-role-based-access-control/role-based-claims-scopes/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/authorization-role-based-access-control/protecting-endpoints/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/authorization-role-based-access-control/hands-on-create-roles-access/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/secure-headers/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/https-enforcement/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/rate-limiting-throttling/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/owasp-threats-mitigations/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/api-security-best-practices/hands-on-security-middleware/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/testing-optimization-and-caching/unit-integration-testing/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/testing-optimization-and-caching/postman-swagger-testing/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/testing-optimization-and-caching/output-inmemory-caching/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/testing-optimization-and-caching/hands-on-writing-tests-caching-strategies/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up-qa/review-api-architecture/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up-qa/aspire/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up-qa/deploying-to-cloud/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
-  </url>
-  <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up-qa/resources-next-steps/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up/resources/</loc>
   </url>
 </urlset>
