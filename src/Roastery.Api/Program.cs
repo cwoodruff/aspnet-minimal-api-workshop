@@ -1,13 +1,24 @@
+using System.Text;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Roastery.Api.Auth;
 using Roastery.Api.Data;
 using Roastery.Api.Endpoints;
 using Roastery.Api.Errors;
+using Roastery.Api.Models;
+using Roastery.Api.Options;
 using Roastery.Api.Services;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+
 builder.Services.AddDbContext<RoasteryDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Roastery")));
 builder.Services.AddScoped<IProductCatalog, EfProductCatalog>();
@@ -18,6 +29,62 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 
+// ----- Identity -----
+builder.Services.AddIdentityCore<RoasteryUser>(o => o.User.RequireUniqueEmail = true)
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<RoasteryDbContext>()
+    .AddApiEndpoints();
+
+// ----- Authentication (JWT) -----
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
+var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateIssuerSigningKey = true,
+            ValidateLifetime = true,
+            ValidIssuer = jwt.Issuer,
+            ValidAudience = jwt.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+            ClockSkew = TimeSpan.FromSeconds(30),
+        };
+    });
+
+// ----- Authorization -----
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("Staff", p => p.RequireRole("Staff"))
+    .AddPolicy("OwnsOrder", p => p.AddRequirements(new OwnsOrderRequirement()));
+builder.Services.AddScoped<IAuthorizationHandler, OwnsOrderHandler>();
+
+// ----- Rate limiting -----
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("auth", o =>
+    {
+        o.Window = TimeSpan.FromMinutes(1);
+        o.PermitLimit = 5;
+        o.QueueLimit = 0;
+    });
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        RateLimitPartition.GetSlidingWindowLimiter(
+            context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+            _ => new SlidingWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromSeconds(10), PermitLimit = 100, SegmentsPerWindow = 5, QueueLimit = 0
+            }));
+});
+
+// ----- CORS -----
+const string FrontendCors = "Frontend";
+builder.Services.AddCors(options => options.AddPolicy(FrontendCors, policy =>
+    policy.WithOrigins("https://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -26,15 +93,27 @@ if (app.Environment.IsDevelopment())
     var db = scope.ServiceProvider.GetRequiredService<RoasteryDbContext>();
     await db.Database.MigrateAsync();
     await Seed.RunAsync(db);
+    await IdentitySeed.RunAsync(scope.ServiceProvider);
 }
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment()) app.UseHsts();
+app.UseSecurityHeaders();
+app.UseRateLimiter();
+app.UseCors(FrontendCors);
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/health", () => "Healthy").ExcludeFromDescription();
 app.MapProductEndpoints();
 app.MapOrderEndpoints();
+
+// Identity's register/login/refresh endpoints, plus our claims-carrying token endpoint.
+var auth = app.MapGroup("/api/auth").WithTags("Auth").RequireRateLimiting("auth");
+auth.MapIdentityApi<RoasteryUser>();
+auth.MapTokenEndpoint();
 
 app.MapOpenApi();
 app.MapScalarApiReference();

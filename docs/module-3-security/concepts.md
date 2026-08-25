@@ -161,7 +161,7 @@ Each of these is a few lines. The lab adds all of them.
 
 | Concern | What you add | Why |
 |---|---|---|
-| Brute force on login | `AddRateLimiter` with a fixed window on `/api/auth/*` | Five attempts a minute is plenty for a human and useless for a script |
+| Brute force on login | `AddRateLimiter` with a fixed window on `/api/auth/*` | A handful of attempts a minute is plenty for a human and useless for a script |
 | Abuse elsewhere | A global sliding-window limiter partitioned by client IP or user | Protects the database from any single caller |
 | Cross-origin calls | `AddCors` with an explicit origin list | `AllowAnyOrigin` with credentials is a vulnerability, not a convenience |
 | Transport | `UseHttpsRedirection` and `UseHsts` outside development | Tokens in transit are only as safe as the transport |

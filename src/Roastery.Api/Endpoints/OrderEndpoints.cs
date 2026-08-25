@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Roastery.Api.Contracts;
@@ -9,32 +11,40 @@ namespace Roastery.Api.Endpoints;
 
 public static class OrderEndpoints
 {
-    public static RouteGroupBuilder MapOrderEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/orders").WithTags("Orders");
+        // The whole group requires an authenticated caller.
+        var group = app.MapGroup("/api/orders").WithTags("Orders").RequireAuthorization();
 
         group.MapGet("/", ListOrders).WithName("ListOrders").WithSummary("List orders, paged.");
         group.MapGet("/{id:int}", GetOrder).WithName("GetOrder");
         group.MapPost("/", CreateOrder).WithName("CreateOrder").WithSummary("Place an order.");
-        group.MapPut("/{id:int}/status", ChangeStatus).WithName("ChangeOrderStatus")
-             .WithSummary("Advance an order through its lifecycle.");
 
-        return group;
+        // Advancing an order's status is staff-only.
+        group.MapPut("/{id:int}/status", ChangeStatus).WithName("ChangeOrderStatus")
+             .RequireAuthorization("Staff")
+             .WithSummary("Advance an order through its lifecycle (staff only).");
+
+        return app;
     }
 
     static async Task<Ok<PagedResult<OrderSummaryDto>>> ListOrders(
-        [AsParameters] OrderQuery query, RoasteryDbContext db, CancellationToken ct)
+        [AsParameters] OrderQuery query, ClaimsPrincipal user, RoasteryDbContext db, CancellationToken ct)
     {
         var page = Math.Max(1, query.Page);
         var pageSize = Math.Clamp(query.PageSize, 1, 100);
         OrderStatus? status = Enum.TryParse<OrderStatus>(query.Status, true, out var s) ? s : null;
 
         var orders = db.Orders.AsNoTracking()
-            .Where(o => status == null || o.Status == status)
-            .OrderByDescending(o => o.PlacedAt);
+            .Where(o => status == null || o.Status == status);
 
-        var total = await orders.CountAsync(ct);
-        var items = await orders
+        // Customers see only their own orders; staff see everything.
+        if (!user.IsInRole("Staff") && int.TryParse(user.FindFirstValue("customer_id"), out var cid))
+            orders = orders.Where(o => o.CustomerId == cid);
+
+        var ordered = orders.OrderByDescending(o => o.PlacedAt);
+        var total = await ordered.CountAsync(ct);
+        var items = await ordered
             .Skip((page - 1) * pageSize).Take(pageSize)
             .Select(o => new OrderSummaryDto(o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))
             .ToListAsync(ct);
@@ -42,14 +52,19 @@ public static class OrderEndpoints
         return TypedResults.Ok(new PagedResult<OrderSummaryDto>(items, page, pageSize, total));
     }
 
-    static async Task<Results<Ok<OrderDto>, NotFound>> GetOrder(int id, RoasteryDbContext db, CancellationToken ct)
+    static async Task<Results<Ok<OrderDto>, NotFound>> GetOrder(
+        int id, ClaimsPrincipal user, RoasteryDbContext db, IAuthorizationService auth, CancellationToken ct)
     {
         var order = await db.Orders.AsNoTracking().Include(o => o.Lines).FirstOrDefaultAsync(o => o.Id == id, ct);
-        return order is null ? TypedResults.NotFound() : TypedResults.Ok(order.ToDto());
+        if (order is null) return TypedResults.NotFound();
+
+        var result = await auth.AuthorizeAsync(user, order, "OwnsOrder");
+        // A customer asking for someone else's order gets 404, not 403: a 403 would confirm it exists.
+        return result.Succeeded ? TypedResults.Ok(order.ToDto()) : TypedResults.NotFound();
     }
 
     static async Task<Results<CreatedAtRoute<OrderDto>, ValidationProblem>> CreateOrder(
-        CreateOrderRequest request, RoasteryDbContext db, TimeProvider clock, CancellationToken ct)
+        CreateOrderRequest request, ClaimsPrincipal user, RoasteryDbContext db, TimeProvider clock, CancellationToken ct)
     {
         var ids = request.Lines.Select(l => l.ProductId).ToList();
         var products = await db.Products.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
@@ -64,9 +79,13 @@ public static class OrderEndpoints
         }
         if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
 
+        // Identity comes from the token, never the request body (OWASP API1).
+        var customerId = int.Parse(user.FindFirstValue("customer_id")
+            ?? throw new InvalidOperationException("Token is missing the customer_id claim."));
+
         var order = new Order
         {
-            CustomerId = 1, // TODO Module 3: read from the token's customer_id claim
+            CustomerId = customerId,
             PlacedAt = clock.GetUtcNow(),
             Lines = request.Lines.Select(l => new OrderLine
             {

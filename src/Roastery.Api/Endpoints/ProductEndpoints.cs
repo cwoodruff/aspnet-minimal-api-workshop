@@ -7,32 +7,31 @@ namespace Roastery.Api.Endpoints;
 
 public static class ProductEndpoints
 {
-    public static RouteGroupBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/products").WithTags("Products");
+        var products = app.MapGroup("/api/products").WithTags("Products");
+        products.AddEndpointFilter(TimingFilter);
 
-        group.MapGet("/", GetProducts)
-             .WithName("GetProducts")
-             .WithSummary("List products, optionally filtered by roast and stock.");
+        products.MapGet("/", GetProducts).WithName("GetProducts")
+                .WithSummary("List products, optionally filtered by roast and stock.");
+        products.MapGet("/{id:int}", GetProduct).WithName("GetProduct");
 
-        group.MapGet("/{id:int}", GetProduct)
-             .WithName("GetProduct")
-             .WithSummary("Get a single product.");
+        // Staff-only writes. Applying the policy to the sub-group means any endpoint
+        // added here later is protected by default.
+        var staff = products.MapGroup("/").RequireAuthorization("Staff");
+        staff.MapPost("/", CreateProduct).WithName("CreateProduct");
+        staff.MapPut("/{id:int}", UpdateProduct).WithName("UpdateProduct");
+        staff.MapDelete("/{id:int}", DeleteProduct).WithName("DeleteProduct");
 
-        group.MapPost("/", CreateProduct)
-             .WithName("CreateProduct")
-             .WithSummary("Add a product to the menu.");
+        return app;
+    }
 
-        // Endpoint filters run after routing and binding, inside any middleware.
-        group.AddEndpointFilter(async (context, next) =>
-        {
-            var sw = Stopwatch.StartNew();
-            var result = await next(context);
-            context.HttpContext.Response.Headers["X-Elapsed-Ms"] = sw.ElapsedMilliseconds.ToString();
-            return result;
-        });
-
-        return group;
+    static async ValueTask<object?> TimingFilter(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        var sw = Stopwatch.StartNew();
+        var result = await next(context);
+        context.HttpContext.Response.Headers["X-Elapsed-Ms"] = sw.ElapsedMilliseconds.ToString();
+        return result;
     }
 
     static async Task<Ok<List<ProductDto>>> GetProducts(
@@ -54,5 +53,19 @@ public static class ProductEndpoints
     {
         var product = await catalog.AddAsync(request, ct);
         return TypedResults.CreatedAtRoute(product.ToDto(), "GetProduct", new { id = product.Id });
+    }
+
+    static async Task<Results<Ok<ProductDto>, NotFound>> UpdateProduct(
+        int id, CreateProductRequest request, IProductCatalog catalog, CancellationToken ct)
+    {
+        var updated = await catalog.UpdateAsync(id, request, ct);
+        return updated is null ? TypedResults.NotFound() : TypedResults.Ok(updated.ToDto());
+    }
+
+    static async Task<Results<NoContent, NotFound>> DeleteProduct(
+        int id, IProductCatalog catalog, CancellationToken ct)
+    {
+        var removed = await catalog.RemoveAsync(id, ct);
+        return removed ? TypedResults.NoContent() : TypedResults.NotFound();
     }
 }

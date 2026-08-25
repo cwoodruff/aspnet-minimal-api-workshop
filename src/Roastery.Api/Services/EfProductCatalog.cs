@@ -34,4 +34,26 @@ public class EfProductCatalog(RoasteryDbContext db) : IProductCatalog
         await db.SaveChangesAsync(ct);
         return product;
     }
+
+    public async Task<Product?> UpdateAsync(int id, CreateProductRequest request, CancellationToken ct)
+    {
+        var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id, ct);
+        if (product is null) return null;
+
+        product.Name = request.Name;
+        product.Roast = Enum.Parse<Roast>(request.Roast, true);
+        product.Price = request.Price;
+        product.StockQuantity = request.StockQuantity;
+        await db.SaveChangesAsync(ct);
+        return product;
+    }
+
+    public async Task<bool> RemoveAsync(int id, CancellationToken ct)
+    {
+        var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id, ct);
+        if (product is null) return false;
+        db.Products.Remove(product);
+        await db.SaveChangesAsync(ct);
+        return true;
+    }
 }

@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Roastery.Api.Models;
 
 namespace Roastery.Api.Data;
 
-public class RoasteryDbContext(DbContextOptions<RoasteryDbContext> options) : DbContext(options)
+public class RoasteryDbContext(DbContextOptions<RoasteryDbContext> options) : IdentityDbContext<RoasteryUser>(options)
 {
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Customer> Customers => Set<Customer>();
