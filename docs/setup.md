@@ -56,7 +56,56 @@ cd aspnet-minimal-api-workshop
 git tag
 ```
 
-You should see `checkpoint-1` through `checkpoint-5`. During the day, if you fall behind, `git checkout checkpoint-N` puts you at the end of lab N.
+You should see `start` and `checkpoint-1` through `checkpoint-5`. These tags are the backbone of the day:
+
+- `start` is the empty starter, identical to the `src/00-start` project. Begin here.
+- `checkpoint-N` is the code exactly as it stands at the end of Lab N.
+
+During the day, if you fall behind or something breaks that you cannot fix in a minute, jump to the nearest checkpoint and keep going with the group:
+
+```bash
+git stash            # optional: keep your work to look at later
+git checkout checkpoint-2
+```
+
+When you want to return to the branch you were building on, `git switch -` takes you back.
+
+!!! warning Detached HEAD is expected
+`git checkout checkpoint-2` leaves you on a tag, not a branch, so Git prints a "detached HEAD" notice. That is fine for following along. If you want to keep commits from a checkpoint, branch first with `git switch -c my-lab2 checkpoint-2`.
+!!!
+
+## The source layout
+
+Everything you run during the day lives under `src/`, described in `src/README.md`:
+
+| Project | What it is |
+|---|---|
+| `Roastery.Api` | The API you build all day |
+| `Roastery.Payments` | A fake payment provider that fails ~30% of requests on purpose (Module 4) |
+| `Roastery.Tests` | Integration tests (Module 4) |
+| `Roastery.AppHost`, `Roastery.ServiceDefaults` | .NET Aspire orchestration (Module 5) |
+| `00-start` | A frozen copy of the starting point for the environment check |
+
+The `.http` request files for each module are in the `http/` folder at the repo root.
+
+## Verify the whole thing builds
+
+From the `start` tag (or any checkpoint), a full restore and build confirms your SDK and packages are healthy:
+
+```bash
+git checkout checkpoint-5     # the finished solution
+dotnet build src/Roastery.slnx
+dotnet test  src/Roastery.Tests
+```
+
+You should see a successful build and four passing tests. Then run the finished API to see where the day is headed:
+
+```bash
+dotnet run --project src/Roastery.Payments    # https://localhost:7281
+dotnet run --project src/Roastery.Api         # https://localhost:7181
+```
+
+Browse to `https://localhost:7181/scalar/v1` for the API document, and sign in with a seed account (listed in `src/README.md`, e.g. `barista@roastery.dev` / `Barista1!`). When you are done exploring, `git switch -` returns you to your own branch.
 
 ## Docker Desktop or Podman (recommended)
 
@@ -70,11 +119,28 @@ The .NET Aspire AppHost also uses a container runtime when you swap in a Postgre
 
 ## .NET Aspire
 
-Aspire templates and the dashboard ship as NuGet packages, so there is nothing extra to install. Module 5 adds the `Aspire.AppHost.Sdk` project and its packages restore on first build. If you want to pre-cache them, run the following in the `src/05-checkpoint` folder before the workshop:
+Module 5 uses .NET Aspire for local orchestration and the dashboard. The Aspire packages restore with the rest of the solution, but building and running the **AppHost** additionally needs the Aspire CLI (the dashboard and orchestrator bundle). Install it once:
+
++++ macOS / Linux
+```bash
+curl -sSL https://get.aspire.dev | bash
+aspire --version
+```
++++ Windows (PowerShell)
+```powershell
+iex "& { $(irm https://get.aspire.dev/install.ps1) }"
+aspire --version
+```
++++
+
+To pre-cache the Aspire packages before the day, restore the finished solution once:
 
 ```bash
-dotnet restore
+git checkout checkpoint-5
+dotnet restore src/Roastery.slnx
 ```
+
+The other four projects (API, Payments, Tests, ServiceDefaults) build and run without the Aspire CLI, so you can complete most of Module 5 even if this install gives you trouble; only running the AppHost and its dashboard depends on it.
 
 ## A lifeboat
 
