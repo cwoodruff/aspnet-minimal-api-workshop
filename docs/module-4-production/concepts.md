@@ -7,6 +7,8 @@ label: Concepts
 
 **2:30 – 3:45 PM** · Concepts 25 min · [Lab](lab.md) 45 min
 
+[▶ **Present this module**](../slides/module-4.html)
+
 ## Learning objectives
 
 By the end of this module you can cache safely at two layers, move slow work off the request path, make outbound calls resilient, add health checks and traces, and write integration tests that exercise the real pipeline including authentication.
@@ -139,7 +141,7 @@ app.MapHealthChecks("/alive", new() { Predicate = _ => false });   // liveness: 
 
 `/alive` runs no checks and answers "the process is running." `/health` runs all of them and answers "the process can do its job." Orchestrators use the first to decide whether to restart you and the second to decide whether to send you traffic.
 
-OpenTelemetry for ASP.NET Core, `HttpClient`, and EF Core is a handful of registrations. The lab puts them in place directly; in Module 5 they move into the `ServiceDefaults` project, which is the conventional Aspire home for exactly this code.
+OpenTelemetry for ASP.NET Core and `HttpClient` is a handful of registrations. The lab puts them in place directly; in Module 5 they move into the `ServiceDefaults` project, which is the conventional Aspire home for exactly this code.
 
 ## Testing the real thing
 

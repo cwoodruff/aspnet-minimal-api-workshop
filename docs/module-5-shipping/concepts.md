@@ -7,6 +7,8 @@ label: Concepts
 
 **3:45 – 4:40 PM** · Concepts 20 min · [Lab](lab.md) 30 min
 
+[▶ **Present this module**](../slides/module-5.html)
+
 ## Learning objectives
 
 By the end of this module you can add a .NET Aspire AppHost to orchestrate the API and its dependencies locally, see the day's telemetry in the dashboard, build a container image without a Dockerfile, version the API, and describe the path to a cloud deployment.
@@ -32,7 +34,7 @@ flowchart TB
 
 ## The two projects Aspire adds
 
-**`Roastery.AppHost`** is a tiny program that describes the system:
+**`Roastery.AppHost`** is a tiny program (`AppHost.cs`) that describes the system:
 
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);

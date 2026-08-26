@@ -7,6 +7,8 @@ label: Concepts
 
 **9:20 – 10:30 AM** · Concepts 25 min · [Lab](lab.md) 45 min
 
+[▶ **Present this module**](../slides/module-1.html)
+
 ## Learning objectives
 
 By the end of this module you can explain what happens between `WebApplication.CreateBuilder` and `app.Run()`, organize endpoints with route groups, bind parameters from every source, return strongly typed results, and read your API's OpenAPI document.
