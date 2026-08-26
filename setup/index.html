@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841020086645">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841020110425">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -39,12 +39,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../images/favicon.png" />
-    <link href="../resources/css/retype.css?v=4.6.0.841020086645" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.841020110425" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.841020086645" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.841020110425" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.841020086645" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.841020086645" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.841020110425" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.841020110425" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -275,7 +275,91 @@ dotnet ef --version</code></pre>
 cd aspnet-minimal-api-workshop
 git tag</code></pre>
 </doc-codeblock></div>
-<p>You should see <code translate="no" v-pre>checkpoint-1</code> through <code translate="no" v-pre>checkpoint-5</code>. During the day, if you fall behind, <code translate="no" v-pre>git checkout checkpoint-N</code> puts you at the end of lab N.</p>
+<p>You should see <code translate="no" v-pre>start</code> and <code translate="no" v-pre>checkpoint-1</code> through <code translate="no" v-pre>checkpoint-5</code>. These tags are the backbone of the day:</p>
+<ul>
+<li><code translate="no" v-pre>start</code> is the empty starter, identical to the <code translate="no" v-pre>src/00-start</code> project. Begin here.</li>
+<li><code translate="no" v-pre>checkpoint-N</code> is the code exactly as it stands at the end of Lab N.</li>
+</ul>
+<p>During the day, if you fall behind or something breaks that you cannot fix in a minute, jump to the nearest checkpoint and keep going with the group:</p>
+<div id="git-and-the-workshop-repo-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">git stash            # optional: keep your work to look at later
+git checkout checkpoint-2</code></pre>
+</doc-codeblock></div>
+<p>When you want to return to the branch you were building on, <code translate="no" v-pre>git switch -</code> takes you back.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning Detached HEAD is expected</h5>
+<p><code translate="no" v-pre>git checkout checkpoint-2</code> leaves you on a tag, not a branch, so Git prints a &quot;detached HEAD&quot; notice. That is fine for following along. If you want to keep commits from a checkpoint, branch first with <code translate="no" v-pre>git switch -c my-lab2 checkpoint-2</code>.</p>
+        </div>
+    </div>
+</div>
+<h2 id="the-source-layout">The source layout</h2>
+<p>Everything you run during the day lives under <code translate="no" v-pre>src/</code>, described in <code translate="no" v-pre>src/README.md</code>:</p>
+<retype-table copy-text="| Project | What it is |
+|---|---|
+| `Roastery.Api` | The API you build all day |
+| `Roastery.Payments` | A fake payment provider that fails ~30% of requests on purpose (Module 4) |
+| `Roastery.Tests` | Integration tests (Module 4) |
+| `Roastery.AppHost`, `Roastery.ServiceDefaults` | .NET Aspire orchestration (Module 5) |
+| `00-start` | A frozen copy of the starting point for the environment check |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Project</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>Roastery.Api</code></td>
+<td>The API you build all day</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>Roastery.Payments</code></td>
+<td>A fake payment provider that fails ~30% of requests on purpose (Module 4)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>Roastery.Tests</code></td>
+<td>Integration tests (Module 4)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>Roastery.AppHost</code>, <code translate="no" v-pre>Roastery.ServiceDefaults</code></td>
+<td>.NET Aspire orchestration (Module 5)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>00-start</code></td>
+<td>A frozen copy of the starting point for the environment check</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>The <code translate="no" v-pre>.http</code> request files for each module are in the <code translate="no" v-pre>http/</code> folder at the repo root.</p>
+<h2 id="verify-the-whole-thing-builds">Verify the whole thing builds</h2>
+<p>From the <code translate="no" v-pre>start</code> tag (or any checkpoint), a full restore and build confirms your SDK and packages are healthy:</p>
+<div id="verify-the-whole-thing-builds-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">git checkout checkpoint-5     # the finished solution
+dotnet build src/Roastery.slnx
+dotnet test  src/Roastery.Tests</code></pre>
+</doc-codeblock></div>
+<p>You should see a successful build and four passing tests. Then run the finished API to see where the day is headed:</p>
+<div id="verify-the-whole-thing-builds-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet run --project src/Roastery.Payments    # https://localhost:7281
+dotnet run --project src/Roastery.Api         # https://localhost:7181</code></pre>
+</doc-codeblock></div>
+<p>Browse to <code translate="no" v-pre>https://localhost:7181/scalar/v1</code> for the API document, and sign in with a seed account (listed in <code translate="no" v-pre>src/README.md</code>, e.g. <code translate="no" v-pre>barista@roastery.dev</code> / <code translate="no" v-pre>Barista1!</code>). When you are done exploring, <code translate="no" v-pre>git switch -</code> returns you to your own branch.</p>
 <h2 id="docker-desktop-or-podman-recommended">Docker Desktop or Podman (recommended)</h2>
 <p>Module 5 builds an OCI image with <code translate="no" v-pre>dotnet publish</code> and runs it locally. Install <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> or <a href="https://podman.io/">Podman</a> and confirm the daemon is running:</p>
 <div id="docker-desktop-or-podman-recommended-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -283,10 +367,29 @@ git tag</code></pre>
 </doc-codeblock></div>
 <p>The .NET Aspire AppHost also uses a container runtime when you swap in a Postgres resource during the Module 5 stretch goal.</p>
 <h2 id="net-aspire">.NET Aspire</h2>
-<p>Aspire templates and the dashboard ship as NuGet packages, so there is nothing extra to install. Module 5 adds the <code translate="no" v-pre>Aspire.AppHost.Sdk</code> project and its packages restore on first build. If you want to pre-cache them, run the following in the <code translate="no" v-pre>src/05-checkpoint</code> folder before the workshop:</p>
-<div id="net-aspire-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet restore</code></pre>
+<p>Module 5 uses .NET Aspire for local orchestration and the dashboard. The Aspire packages restore with the rest of the solution, but building and running the <strong>AppHost</strong> additionally needs the Aspire CLI (the dashboard and orchestrator bundle). Install it once:</p>
+<doc-tabs>
+<doc-tab v-cloak id="macos--linux">
+<template #title>macOS / Linux</template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">curl -sSL https://get.aspire.dev | bash
+aspire --version</code></pre>
 </doc-codeblock></div>
+</doc-tab>
+<doc-tab v-cloak id="windows-powershell">
+<template #title>Windows (PowerShell)</template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-powershell"><code v-pre class="language-powershell">iex &quot;&amp; { $(irm https://get.aspire.dev/install.ps1) }&quot;
+aspire --version</code></pre>
+</doc-codeblock></div>
+</doc-tab>
+</doc-tabs>
+<p>To pre-cache the Aspire packages before the day, restore the finished solution once:</p>
+<div id="net-aspire-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">git checkout checkpoint-5
+dotnet restore src/Roastery.slnx</code></pre>
+</doc-codeblock></div>
+<p>The other four projects (API, Payments, Tests, ServiceDefaults) build and run without the Aspire CLI, so you can complete most of Module 5 even if this install gives you trouble; only running the AppHost and its dashboard depends on it.</p>
 <h2 id="a-lifeboat">A lifeboat</h2>
 <p>If corporate policy blocks downloads on your laptop, ask the instructor at the start of the day. A shared drive with the SDK installers and a zipped copy of the repo is available in the room.</p>
 
