@@ -12,8 +12,13 @@ download the repo and open the HTML files directly.
 | [Module 3 — Security](slides/module-3.html) | Identity, JWT, policies, resource authz, hardening |
 | [Module 4 — Production Readiness](slides/module-4.html) | Caching, background work, resilience, health, tests |
 | [Module 5 — Shipping](slides/module-5.html) | Aspire, containers, versioning |
+| [**Print all decks**](slides/print-all.html) | Every slide stacked, one per page, for a single combined PDF |
 
 ## Presenting
+
+Bullet points **build in** one at a time: each press of <kbd>→</kbd> reveals the next
+bullet on a slide, then advances to the next slide. Deep links and the print view show
+every bullet at once.
 
 The decks are driven entirely by the keyboard:
 
@@ -34,8 +39,16 @@ slide, and a refresh keeps your place. On a touch screen, swipe left and right.
 
 ## Making a PDF handout
 
-Open a deck, press <kbd>p</kbd> (or your browser's Print), and choose **Save as PDF**. The
-print stylesheet lays every slide out one per page.
+For one deck: open it, press <kbd>p</kbd> (or your browser's Print), and choose **Save as
+PDF** — the print stylesheet lays every slide out one per page. For the whole set at once,
+open [Print all decks](slides/print-all.html) and use its **Print / Save as PDF** button.
+
+## Changing the logo
+
+The title slides and the print header use an inline SVG logo (it follows the theme colour).
+To use your own, replace the `LOGO_SVG` value at the top of `slides-src/build.py` with your
+inline SVG — use `currentColor` for fills/strokes so it adapts to light and dark — then
+regenerate.
 
 ## Editing the decks
 

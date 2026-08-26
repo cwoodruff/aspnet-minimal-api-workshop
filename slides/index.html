@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841020110425">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841057738382">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -39,12 +39,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../images/favicon.png" />
-    <link href="../resources/css/retype.css?v=4.6.0.841020110425" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.841057738382" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.841020110425" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.841057738382" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.841020110425" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.841020110425" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.841057738382" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.841057738382" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -235,7 +235,8 @@ download the repo and open the HTML files directly.</p>
 | [Module 2 — Data &amp; Validation](slides/module-2.html) | EF Core, DTOs, validation, `ProblemDetails`, paging |
 | [Module 3 — Security](slides/module-3.html) | Identity, JWT, policies, resource authz, hardening |
 | [Module 4 — Production Readiness](slides/module-4.html) | Caching, background work, resilience, health, tests |
-| [Module 5 — Shipping](slides/module-5.html) | Aspire, containers, versioning |">
+| [Module 5 — Shipping](slides/module-5.html) | Aspire, containers, versioning |
+| [**Print all decks**](slides/print-all.html) | Every slide stacked, one per page, for a single combined PDF |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -269,11 +270,18 @@ download the repo and open the HTML files directly.</p>
 <td><a href="module-5.html">Module 5 — Shipping</a></td>
 <td>Aspire, containers, versioning</td>
 </tr>
+<tr>
+<td><a href="print-all.html"><strong>Print all decks</strong></a></td>
+<td>Every slide stacked, one per page, for a single combined PDF</td>
+</tr>
 </tbody>
 </table>
 </div>
 </retype-table>
 <h2 id="presenting">Presenting</h2>
+<p>Bullet points <strong>build in</strong> one at a time: each press of <kbd>→</kbd> reveals the next
+bullet on a slide, then advances to the next slide. Deep links and the print view show
+every bullet at once.</p>
 <p>The decks are driven entirely by the keyboard:</p>
 <retype-table copy-text="| Key | Action |
 |---|---|
@@ -338,8 +346,14 @@ download the repo and open the HTML files directly.</p>
 <p>Slides deep-link by number (<code translate="no" v-pre>…/module-1.html#5</code>), so you can hand out a link to a specific
 slide, and a refresh keeps your place. On a touch screen, swipe left and right.</p>
 <h2 id="making-a-pdf-handout">Making a PDF handout</h2>
-<p>Open a deck, press <kbd>p</kbd> (or your browser&#x27;s Print), and choose <strong>Save as PDF</strong>. The
-print stylesheet lays every slide out one per page.</p>
+<p>For one deck: open it, press <kbd>p</kbd> (or your browser&#x27;s Print), and choose <strong>Save as
+PDF</strong> — the print stylesheet lays every slide out one per page. For the whole set at once,
+open <a href="print-all.html">Print all decks</a> and use its <strong>Print / Save as PDF</strong> button.</p>
+<h2 id="changing-the-logo">Changing the logo</h2>
+<p>The title slides and the print header use an inline SVG logo (it follows the theme colour).
+To use your own, replace the <code translate="no" v-pre>LOGO_SVG</code> value at the top of <code translate="no" v-pre>slides-src/build.py</code> with your
+inline SVG — use <code translate="no" v-pre>currentColor</code> for fills/strokes so it adapts to light and dark — then
+regenerate.</p>
 <h2 id="editing-the-decks">Editing the decks</h2>
 <p>The decks are generated from a single source so they stay consistent. Edit the content in
 <code translate="no" v-pre>slides-src/build.py</code> and regenerate:</p>
