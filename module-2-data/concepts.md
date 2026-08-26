@@ -2,6 +2,8 @@
 
 **10:45 AM – 12:00 PM** · Concepts 25 min · [Lab](lab.md) 45 min
 
+[▶ **Present this module**](../slides/module-2.html)
+
 ## Learning objectives
 
 By the end of this module you can persist the domain with EF Core and SQLite, separate entities from contracts, validate input using the .NET 10 built-in validation support, return consistent `ProblemDetails` errors, and page a collection properly.

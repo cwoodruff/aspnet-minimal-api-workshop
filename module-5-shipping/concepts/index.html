@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841006726590">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841020086645">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -39,12 +39,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../images/favicon.png" />
-    <link href="../../resources/css/retype.css?v=4.6.0.841006726590" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.841020086645" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.841006726590" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.841020086645" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.841006726590" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.841006726590" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.841020086645" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.841020086645" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -227,6 +227,7 @@
                 <!-- Page content  -->
 <h1 id="module-5-aspire-containers-and-shipping">Module 5: Aspire, Containers, and Shipping</h1>
 <p><strong>3:45 – 4:40 PM</strong> · Concepts 20 min · <a href="../lab/">Lab</a> 30 min</p>
+<p><a href="../../slides/module-5.html">▶ <strong>Present this module</strong></a></p>
 <h2 id="learning-objectives">Learning objectives</h2>
 <p>By the end of this module you can add a .NET Aspire AppHost to orchestrate the API and its dependencies locally, see the day&#x27;s telemetry in the dashboard, build a container image without a Dockerfile, version the API, and describe the path to a cloud deployment.</p>
 <h2 id="what-aspire-is-and-is-not">What Aspire is, and is not</h2>
@@ -243,7 +244,7 @@
     API -.-&gt;|OTLP| DASH
     PAY -.-&gt;|OTLP| DASH</pre></div>
 <h2 id="the-two-projects-aspire-adds">The two projects Aspire adds</h2>
-<p><strong><code translate="no" v-pre>Roastery.AppHost</code></strong> is a tiny program that describes the system:</p>
+<p><strong><code translate="no" v-pre>Roastery.AppHost</code></strong> is a tiny program (<code translate="no" v-pre>AppHost.cs</code>) that describes the system:</p>
 <div id="the-two-projects-aspire-adds-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var builder = DistributedApplication.CreateBuilder(args);
 

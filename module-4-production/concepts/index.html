@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841006726590">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841020086645">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -39,12 +39,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../images/favicon.png" />
-    <link href="../../resources/css/retype.css?v=4.6.0.841006726590" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.841020086645" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.841006726590" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.841020086645" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.841006726590" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.841006726590" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.841020086645" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.841020086645" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -226,6 +226,7 @@
                 <!-- Page content  -->
 <h1 id="module-4-performance-resilience-and-testing">Module 4: Performance, Resilience, and Testing</h1>
 <p><strong>2:30 – 3:45 PM</strong> · Concepts 25 min · <a href="../lab/">Lab</a> 45 min</p>
+<p><a href="../../slides/module-4.html">▶ <strong>Present this module</strong></a></p>
 <h2 id="learning-objectives">Learning objectives</h2>
 <p>By the end of this module you can cache safely at two layers, move slow work off the request path, make outbound calls resilient, add health checks and traces, and write integration tests that exercise the real pipeline including authentication.</p>
 <h2 id="where-the-time-actually-goes">Where the time actually goes</h2>
@@ -396,7 +397,7 @@ app.MapHealthChecks(&quot;/health&quot;);
 app.MapHealthChecks(&quot;/alive&quot;, new() { Predicate = _ =&gt; false });   // liveness: is the process up?</code></pre>
 </doc-codeblock></div>
 <p><code translate="no" v-pre>/alive</code> runs no checks and answers &quot;the process is running.&quot; <code translate="no" v-pre>/health</code> runs all of them and answers &quot;the process can do its job.&quot; Orchestrators use the first to decide whether to restart you and the second to decide whether to send you traffic.</p>
-<p>OpenTelemetry for ASP.NET Core, <code translate="no" v-pre>HttpClient</code>, and EF Core is a handful of registrations. The lab puts them in place directly; in Module 5 they move into the <code translate="no" v-pre>ServiceDefaults</code> project, which is the conventional Aspire home for exactly this code.</p>
+<p>OpenTelemetry for ASP.NET Core and <code translate="no" v-pre>HttpClient</code> is a handful of registrations. The lab puts them in place directly; in Module 5 they move into the <code translate="no" v-pre>ServiceDefaults</code> project, which is the conventional Aspire home for exactly this code.</p>
 <h2 id="testing-the-real-thing">Testing the real thing</h2>
 <p><code translate="no" v-pre>WebApplicationFactory&lt;Program&gt;</code> boots the full application in memory, pipeline and all, and gives you an <code translate="no" v-pre>HttpClient</code> pointed at it. Tests go through HTTP, the way clients do, so routing, binding, validation, filters, and authorization are all exercised.</p>
 <p>Two substitutions make it practical:</p>

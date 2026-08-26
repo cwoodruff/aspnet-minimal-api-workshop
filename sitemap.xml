@@ -16,6 +16,9 @@
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/welcome/</loc>
   </url>
   <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/</loc>
+  </url>
+  <url>
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/setup/</loc>
   </url>
   <url>
@@ -34,16 +37,16 @@
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-2-data/concepts/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-1-fundamentals/lab/</loc>
-  </url>
-  <url>
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-4-production/concepts/</loc>
   </url>
   <url>
-    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-2-data/lab/</loc>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-1-fundamentals/lab/</loc>
   </url>
   <url>
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-5-shipping/concepts/</loc>
+  </url>
+  <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-2-data/lab/</loc>
   </url>
   <url>
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-3-security/lab/</loc>
@@ -62,5 +65,29 @@
   </url>
   <url>
     <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/wrap-up/resources/</loc>
+  </url>
+  <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/module-1.html</loc>
+    <lastmod>2026-08-26T00:41:14Z</lastmod>
+  </url>
+  <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/module-2.html</loc>
+    <lastmod>2026-08-26T00:41:14Z</lastmod>
+  </url>
+  <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/module-3.html</loc>
+    <lastmod>2026-08-26T00:41:14Z</lastmod>
+  </url>
+  <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/module-4.html</loc>
+    <lastmod>2026-08-26T00:41:14Z</lastmod>
+  </url>
+  <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/module-5.html</loc>
+    <lastmod>2026-08-26T00:41:14Z</lastmod>
+  </url>
+  <url>
+    <loc>https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/welcome.html</loc>
+    <lastmod>2026-08-26T00:41:14Z</lastmod>
   </url>
 </urlset>

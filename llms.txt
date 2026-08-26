@@ -5,6 +5,7 @@
 - [Building Secure and Scalable Minimal APIs with ASP.NET 10](https://cwoodruff.github.io/aspnet-minimal-api-workshop/index.md): Building Secure and Scalable Minimal APIs with ASP.NET 10
 - [Introduction](https://cwoodruff.github.io/aspnet-minimal-api-workshop/introduction.md): Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. ASP.NET 10 Minimal APIs
 - [Schedule](https://cwoodruff.github.io/aspnet-minimal-api-workshop/schedule.md): The workshop runs from 9:00 AM to 5:00 PM with a morning break, lunch, and an afternoon break. Teaching time is five hours and fifty minutes.
+- [Presenter Slides](https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides.md): Each module has a self-contained slide deck. They open in the browser, work offline (no internet needed once the page loads), and print straight to PDF. Present from the site, or download the repo and open the HTML files directly.
 - [Prerequisites](https://cwoodruff.github.io/aspnet-minimal-api-workshop/prerequisites.md): Please have everything on this page installed and verified before the workshop. Conference Wi-Fi is not a place to download an SDK.
 - [Setting Up Your Machine](https://cwoodruff.github.io/aspnet-minimal-api-workshop/setup.md): This page walks through each install in more detail than the Prerequisites checklist.
 - [Welcome](https://cwoodruff.github.io/aspnet-minimal-api-workshop/welcome/welcome.md): 9:00 – 9:20 AM

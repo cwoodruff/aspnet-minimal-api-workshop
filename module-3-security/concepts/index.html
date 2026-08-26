@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841006726590">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.841020086645">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -39,12 +39,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../images/favicon.png" />
-    <link href="../../resources/css/retype.css?v=4.6.0.841006726590" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.841020086645" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.841006726590" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.841020086645" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.841006726590" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.841006726590" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.841020086645" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.841020086645" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -227,6 +227,7 @@
                 <!-- Page content  -->
 <h1 id="module-3-identity-tokens-and-authorization">Module 3: Identity, Tokens, and Authorization</h1>
 <p><strong>1:00 – 2:15 PM</strong> · Concepts 25 min · <a href="../lab/">Lab</a> 45 min</p>
+<p><a href="../../slides/module-3.html">▶ <strong>Present this module</strong></a></p>
 <h2 id="learning-objectives">Learning objectives</h2>
 <p>By the end of this module you can add ASP.NET Core Identity with token endpoints, protect endpoints with JWT bearer authentication, express permissions as policies rather than role checks scattered through code, and harden the API against the most common attacks.</p>
 <h2 id="authentication-and-authorization-are-different-questions">Authentication and authorization are different questions</h2>
@@ -361,7 +362,7 @@ staff.MapDelete(&quot;/{id:int}&quot;, DeleteProduct);</code></pre>
 <p>Each of these is a few lines. The lab adds all of them.</p>
 <retype-table copy-text="| Concern | What you add | Why |
 |---|---|---|
-| Brute force on login | `AddRateLimiter` with a fixed window on `/api/auth/*` | Five attempts a minute is plenty for a human and useless for a script |
+| Brute force on login | `AddRateLimiter` with a fixed window on `/api/auth/*` | A handful of attempts a minute is plenty for a human and useless for a script |
 | Abuse elsewhere | A global sliding-window limiter partitioned by client IP or user | Protects the database from any single caller |
 | Cross-origin calls | `AddCors` with an explicit origin list | `AllowAnyOrigin` with credentials is a vulnerability, not a convenience |
 | Transport | `UseHttpsRedirection` and `UseHsts` outside development | Tokens in transit are only as safe as the transport |
@@ -379,7 +380,7 @@ staff.MapDelete(&quot;/{id:int}&quot;, DeleteProduct);</code></pre>
 <tr>
 <td>Brute force on login</td>
 <td><code translate="no" v-pre>AddRateLimiter</code> with a fixed window on <code translate="no" v-pre>/api/auth/*</code></td>
-<td>Five attempts a minute is plenty for a human and useless for a script</td>
+<td>A handful of attempts a minute is plenty for a human and useless for a script</td>
 </tr>
 <tr>
 <td>Abuse elsewhere</td>
