@@ -6,6 +6,7 @@
 <title>Module 5 — Shipping</title>
 <style>
 
+
 :root{
   --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
   --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
@@ -121,7 +122,7 @@ body{overflow:hidden}
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Orchestrate the API and its dependencies locally with Aspire</li>
     <li class="frag">See the day's telemetry in the dashboard</li>
@@ -131,7 +132,7 @@ body{overflow:hidden}
 </section>
 <section class="slide" data-notes="Local dev-time composition. The manifest is the bridge to real infrastructure.">
   <h2>What Aspire is — and is not</h2>
-  
+
   <ul class="bullets">
     <li class="frag"><b>Is:</b> local orchestration, service discovery, a dashboard</li>
     <li class="frag"><b>Is not:</b> a deployment target</li>
@@ -161,7 +162,7 @@ app.MapDefaultEndpoints();      // /health and /alive</code></pre>
 </section>
 <section class="slide" data-notes="This is the reward for the instrumentation in Module 4.">
   <h2>The dashboard payoff</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Place an order → open <b>Traces</b></li>
     <li class="frag">The EF queries, the call to <code>payments</code>, the retry spans</li>

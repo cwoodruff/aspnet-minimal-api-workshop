@@ -6,6 +6,7 @@
 <title>Module 3 — Security</title>
 <style>
 
+
 :root{
   --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
   --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
@@ -121,7 +122,7 @@ body{overflow:hidden}
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Add ASP.NET Core Identity with token endpoints</li>
     <li class="frag">Protect endpoints with JWT bearer authentication</li>
@@ -141,7 +142,7 @@ app.MapProductEndpoints(); // endpoints come after both
 
 // no principal        -&gt; 401 Unauthorized
 // principal, denied   -&gt; 403 Forbidden</code></pre>
-  
+
 </section>
 <section class="slide" data-notes="Roastery uses both: Identity for accounts, a small /token endpoint for claims.">
   <h2>Two ways to get a token</h2>
@@ -189,7 +190,7 @@ staff.MapPost(&quot;/&quot;, CreateProduct);   // and PUT, DELETE</code></pre>
 </section>
 <section class="slide" data-notes="Broken Object Level Authorization. The fix is to refuse to read who-you-are from what-you-sent.">
   <h2>Never trust the body for identity</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Read the customer from the <b>token</b>, not the request</li>
     <li class="frag"><code>user.FindFirstValue("customer_id")</code></li>
@@ -200,7 +201,7 @@ staff.MapPost(&quot;/&quot;, CreateProduct);   // and PUT, DELETE</code></pre>
 <section class="slide" data-notes="Each is a few lines. The lab adds all of them.">
   <h2>Hardening quick hits</h2>
   <div class="tablewrap"><table><thead><tr><th>Concern</th><th>What you add</th></tr></thead><tbody><tr><td>Brute force on login</td><td>Rate limiter, fixed window on <code>/api/auth/*</code></td></tr><tr><td>Abuse elsewhere</td><td>Global sliding-window limiter</td></tr><tr><td>Cross-origin calls</td><td>CORS with an explicit origin list</td></tr><tr><td>Transport</td><td>HTTPS redirection + HSTS</td></tr><tr><td>Response headers</td><td>nosniff, Referrer-Policy, remove Server</td></tr></tbody></table></div>
-  
+
 </section>
 <section class="slide slide--lab">
   <div class="kicker">Lab</div>

@@ -6,6 +6,7 @@
 <title>Module 4 — Production Readiness</title>
 <style>
 
+
 :root{
   --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
   --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
@@ -121,7 +122,7 @@ body{overflow:hidden}
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Cache safely at two layers</li>
     <li class="frag">Move slow work off the request path</li>
@@ -172,7 +173,7 @@ await channel.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);</co
 </section>
 <section class="slide" data-notes="A test that calls a handler method directly skips binding, validation, filters, and authz.">
   <h2>Testing the real thing</h2>
-  
+
   <ul class="bullets">
     <li class="frag"><code>WebApplicationFactory&lt;Program&gt;</code> boots the full app in memory</li>
     <li class="frag">Tests go through <b>HTTP</b>, like real clients</li>
