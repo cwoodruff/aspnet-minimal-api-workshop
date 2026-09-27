@@ -6,6 +6,7 @@
 <title>All Decks — Minimal API Workshop</title>
 <style>
 
+
 :root{
   --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
   --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
@@ -113,7 +114,7 @@ pre.code code{color:var(--code-ink);white-space:pre}
 </section>
 <section class="slide" data-notes="Nobody is stuck at 2 PM because of a typo at 10 AM.">
   <h2>How each module works</h2>
-  
+
   <ul class="bullets">
     <li class="frag">~25 min concept demo — follow along or just watch</li>
     <li class="frag">~45 min lab — you build it at your own pace</li>
@@ -139,11 +140,11 @@ pre.code code{color:var(--code-ink);white-space:pre}
    +-------&gt;  Cancelled
 
 The API enforces every transition. Illegal moves return 409.</code></pre>
-  
+
 </section>
 <section class="slide">
   <h2>Ground rules</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Ask questions any time — interrupt me</li>
     <li class="frag">Pair up if you like</li>
@@ -169,7 +170,7 @@ The API enforces every transition. Illegal moves return 409.</code></pre>
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Explain the builder → services → pipeline → endpoints shape</li>
     <li class="frag">Organize endpoints with route groups and feature folders</li>
@@ -198,7 +199,7 @@ app.Run();</code></pre>
 <section class="slide" data-notes="What was implicit in a controller becomes an explicit choice. That&#x27;s the point.">
   <h2>Coming from controllers</h2>
   <div class="tablewrap"><table><thead><tr><th>Controller world</th><th>Minimal API world</th></tr></thead><tbody><tr><td><code>[Route("api/[controller]")]</code></td><td><code>app.MapGroup("/api/products")</code></td></tr><tr><td><code>[HttpGet("{id}")]</code></td><td><code>group.MapGet("/{id}", handler)</code></td></tr><tr><td><code>ActionResult&lt;T&gt;</code></td><td><code>Results&lt;Ok&lt;T&gt;, NotFound&gt;</code></td></tr><tr><td>Action filters</td><td>Endpoint filters</td></tr><tr><td><code>[Authorize]</code></td><td><code>.RequireAuthorization()</code></td></tr></tbody></table></div>
-  
+
 </section>
 <section class="slide slide--code" data-notes="This is how Module 3 locks down all staff endpoints in one line.">
   <h2>Route groups + feature folders</h2>
@@ -266,7 +267,7 @@ app.MapScalarApiReference();    // /scalar/v1  (browsable UI)</code></pre>
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Persist the domain with EF Core and SQLite</li>
     <li class="frag">Separate entities from contracts (DTOs)</li>
@@ -286,11 +287,11 @@ app.MapScalarApiReference();    // /scalar/v1  (browsable UI)</code></pre>
 
 builder.Services.AddDbContext&lt;RoasteryDbContext&gt;(o =&gt;
     o.UseSqlite(builder.Configuration.GetConnectionString(&quot;Roastery&quot;)));</code></pre>
-  
+
 </section>
 <section class="slide" data-notes="Migrations are the record of how the schema got here.">
   <h2>Migrations — even in a workshop</h2>
-  
+
   <ul class="bullets">
     <li class="frag"><code>dotnet ef migrations add InitialCreate</code></li>
     <li class="frag"><code>dotnet ef database update</code></li>
@@ -342,7 +343,7 @@ var items = await query.Skip((page-1)*size).Take(size)
 </section>
 <section class="slide" data-notes="SQLite needs a small trigger for row versions — that&#x27;s the stretch goal.">
   <h2>Concurrency in one slide</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Two baristas update the same order at once</li>
     <li class="frag">Add a <code>RowVersion</code> concurrency token</li>
@@ -368,7 +369,7 @@ var items = await query.Skip((page-1)*size).Take(size)
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Add ASP.NET Core Identity with token endpoints</li>
     <li class="frag">Protect endpoints with JWT bearer authentication</li>
@@ -388,7 +389,7 @@ app.MapProductEndpoints(); // endpoints come after both
 
 // no principal        -&gt; 401 Unauthorized
 // principal, denied   -&gt; 403 Forbidden</code></pre>
-  
+
 </section>
 <section class="slide" data-notes="Roastery uses both: Identity for accounts, a small /token endpoint for claims.">
   <h2>Two ways to get a token</h2>
@@ -436,7 +437,7 @@ staff.MapPost(&quot;/&quot;, CreateProduct);   // and PUT, DELETE</code></pre>
 </section>
 <section class="slide" data-notes="Broken Object Level Authorization. The fix is to refuse to read who-you-are from what-you-sent.">
   <h2>Never trust the body for identity</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Read the customer from the <b>token</b>, not the request</li>
     <li class="frag"><code>user.FindFirstValue("customer_id")</code></li>
@@ -447,7 +448,7 @@ staff.MapPost(&quot;/&quot;, CreateProduct);   // and PUT, DELETE</code></pre>
 <section class="slide" data-notes="Each is a few lines. The lab adds all of them.">
   <h2>Hardening quick hits</h2>
   <div class="tablewrap"><table><thead><tr><th>Concern</th><th>What you add</th></tr></thead><tbody><tr><td>Brute force on login</td><td>Rate limiter, fixed window on <code>/api/auth/*</code></td></tr><tr><td>Abuse elsewhere</td><td>Global sliding-window limiter</td></tr><tr><td>Cross-origin calls</td><td>CORS with an explicit origin list</td></tr><tr><td>Transport</td><td>HTTPS redirection + HSTS</td></tr><tr><td>Response headers</td><td>nosniff, Referrer-Policy, remove Server</td></tr></tbody></table></div>
-  
+
 </section>
 <section class="slide slide--lab">
   <div class="kicker">Lab</div>
@@ -467,7 +468,7 @@ staff.MapPost(&quot;/&quot;, CreateProduct);   // and PUT, DELETE</code></pre>
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Cache safely at two layers</li>
     <li class="frag">Move slow work off the request path</li>
@@ -518,7 +519,7 @@ await channel.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);</co
 </section>
 <section class="slide" data-notes="A test that calls a handler method directly skips binding, validation, filters, and authz.">
   <h2>Testing the real thing</h2>
-  
+
   <ul class="bullets">
     <li class="frag"><code>WebApplicationFactory&lt;Program&gt;</code> boots the full app in memory</li>
     <li class="frag">Tests go through <b>HTTP</b>, like real clients</li>
@@ -554,7 +555,7 @@ return AuthenticateResult.Success(new(new ClaimsPrincipal(id), Scheme));</code><
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Orchestrate the API and its dependencies locally with Aspire</li>
     <li class="frag">See the day's telemetry in the dashboard</li>
@@ -564,7 +565,7 @@ return AuthenticateResult.Success(new(new ClaimsPrincipal(id), Scheme));</code><
 </section>
 <section class="slide" data-notes="Local dev-time composition. The manifest is the bridge to real infrastructure.">
   <h2>What Aspire is — and is not</h2>
-  
+
   <ul class="bullets">
     <li class="frag"><b>Is:</b> local orchestration, service discovery, a dashboard</li>
     <li class="frag"><b>Is not:</b> a deployment target</li>
@@ -594,7 +595,7 @@ app.MapDefaultEndpoints();      // /health and /alive</code></pre>
 </section>
 <section class="slide" data-notes="This is the reward for the instrumentation in Module 4.">
   <h2>The dashboard payoff</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Place an order → open <b>Traces</b></li>
     <li class="frag">The EF queries, the call to <code>payments</code>, the retry spans</li>

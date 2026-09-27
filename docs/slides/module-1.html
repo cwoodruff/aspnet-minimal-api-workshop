@@ -6,6 +6,7 @@
 <title>Module 1 — Fundamentals</title>
 <style>
 
+
 :root{
   --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
   --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
@@ -121,7 +122,7 @@ body{overflow:hidden}
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-  
+
   <ul class="bullets">
     <li class="frag">Explain the builder → services → pipeline → endpoints shape</li>
     <li class="frag">Organize endpoints with route groups and feature folders</li>
@@ -150,7 +151,7 @@ app.Run();</code></pre>
 <section class="slide" data-notes="What was implicit in a controller becomes an explicit choice. That&#x27;s the point.">
   <h2>Coming from controllers</h2>
   <div class="tablewrap"><table><thead><tr><th>Controller world</th><th>Minimal API world</th></tr></thead><tbody><tr><td><code>[Route("api/[controller]")]</code></td><td><code>app.MapGroup("/api/products")</code></td></tr><tr><td><code>[HttpGet("{id}")]</code></td><td><code>group.MapGet("/{id}", handler)</code></td></tr><tr><td><code>ActionResult&lt;T&gt;</code></td><td><code>Results&lt;Ok&lt;T&gt;, NotFound&gt;</code></td></tr><tr><td>Action filters</td><td>Endpoint filters</td></tr><tr><td><code>[Authorize]</code></td><td><code>.RequireAuthorization()</code></td></tr></tbody></table></div>
-  
+
 </section>
 <section class="slide slide--code" data-notes="This is how Module 3 locks down all staff endpoints in one line.">
   <h2>Route groups + feature folders</h2>
