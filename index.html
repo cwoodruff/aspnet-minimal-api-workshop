@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.843856866468">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846085509897">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
+    <meta name="robots" content="noindex">
 
     <!-- Primary Meta Tags -->
     <title>Building Secure and Scalable Minimal APIs with ASP.NET 10</title>
     <meta name="title" content="Building Secure and Scalable Minimal APIs with ASP.NET 10">
-    <meta name="description" content="A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/">
@@ -23,7 +23,6 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/">
     <meta property="og:title" content="Building Secure and Scalable Minimal APIs with ASP.NET 10">
-    <meta property="og:description" content="A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.">
     <meta property="og:site_name" content="Minimal API Workshop">
     <meta property="og:locale" content="en_US">
 
@@ -31,7 +30,6 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/">
     <meta name="twitter:title" content="Building Secure and Scalable Minimal APIs with ASP.NET 10">
-    <meta name="twitter:description" content="A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/index.md">
@@ -39,11 +37,11 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="images/favicon.png" />
-    <link href="resources/css/retype.css?v=4.6.0.843856866468" rel="stylesheet">
+    <link href="resources/css/retype.css?v=4.6.0.846085509897" rel="stylesheet">
 
-    <script data-cfasync="false" src="resources/js/config.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="resources/js/config.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="resources/js/lunr.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="resources/js/lunr.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -223,76 +221,27 @@
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
-<h1 id="building-secure-and-scalable-minimal-apis-with-aspnet-10">Building Secure and Scalable Minimal APIs with ASP.NET 10</h1>
-<p>A full-day, hands-on workshop in which you build <strong>Roastery</strong>, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.</p>
-<div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
-    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
-        <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
-                <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
-                </g></g>
-            </svg>
+
+<div id="protected-content" data="4730.aNhtdLpdcHsNAvRAsHzU+Q==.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" class="text-center mt-12 pb-16">
+    <div class="inline-block bg-gray-200 dark:bg-dark-550 dark:text-white p-6 rounded-lg">
+        <div class="-mt-2 pb-6 text-2xl">
+            This page is password protected
         </div>
-        <div class="pr-5 ml-3 w-full">
-            <h5>Start here</h5>
-<p>New to the workshop? Read the <a href="introduction/">Introduction</a>, check the <a href="schedule/">Schedule</a>, and complete the <a href="prerequisites/">Prerequisites</a> before the day begins. The pre-work takes about fifteen minutes and catches almost every environment problem in advance.</p>
+        <div>
+            Enter password:
+            <br>
+            <input id="protected-content-password" type="password" class="border-4 h-8 pl-1 rounded text-2xl text-gray-700 w-75" onkeyup="if (event.keyCode === 13){ document.getElementById('protected-content-ok').click(); }">
+        </div>
+        <div id="protected-content-error" class="transition-opacity opacity-0 text-danger-600">
+            Wrong password!
+        </div>
+        <div class="mt-4">
+            <button id="protected-content-ok" class="no-link inline-flex align-middle items-center font-medium cursor-pointer transition-colors duration-200 ease-out focus:outline-hidden bg-button-primary hover:bg-button-primary-hover text-white px-3 h-8 text-sm rounded">
+                Unlock
+            </button>
         </div>
     </div>
 </div>
-<h2 id="what-you-will-build">What you will build</h2>
-<p>Roastery has three sides:</p>
-<retype-table copy-text="| Side | Who uses it | What it does |
-|---|---|---|
-| **Menu** | Anyone | Browse coffee products, filter by roast, check stock |
-| **Orders** | Signed-in customers | Place orders, watch them move through the lifecycle |
-| **Fulfillment** | Staff (baristas) | Manage products, advance orders from `Pending` to `PickedUp` |">
-<div class="table-wrapper scrollbar overflow-hidden">
-<table class="comfortable">
-<thead>
-<tr>
-<th>Side</th>
-<th>Who uses it</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Menu</strong></td>
-<td>Anyone</td>
-<td>Browse coffee products, filter by roast, check stock</td>
-</tr>
-<tr>
-<td><strong>Orders</strong></td>
-<td>Signed-in customers</td>
-<td>Place orders, watch them move through the lifecycle</td>
-</tr>
-<tr>
-<td><strong>Fulfillment</strong></td>
-<td>Staff (baristas)</td>
-<td>Manage products, advance orders from <code translate="no" v-pre>Pending</code> to <code translate="no" v-pre>PickedUp</code></td>
-</tr>
-</tbody>
-</table>
-</div>
-</retype-table>
-<p>Every module of the day adds something real to this API. By 5 PM it is persisted with EF Core, secured with JWT bearer tokens and authorization policies, cached, resilient to a flaky payment provider, covered by integration tests, and running in the Aspire dashboard.</p>
-<h2 id="the-five-modules">The five modules</h2>
-<ol>
-<li><a href="module-1-fundamentals/concepts/">Fundamentals and the endpoint pipeline</a></li>
-<li><a href="module-2-data/concepts/">Data, validation, and the shape of a good API</a></li>
-<li><a href="module-3-security/concepts/">Identity, tokens, and authorization</a></li>
-<li><a href="module-4-production/concepts/">Performance, resilience, and testing</a></li>
-<li><a href="module-5-shipping/concepts/">Aspire, containers, and shipping</a></li>
-</ol>
-<p>Each module is a short instructor-led segment followed by a lab, and each lab ends at a git checkpoint tag so you can always catch up.</p>
-<h2 id="source-code">Source code</h2>
-<p>The starter, the five checkpoints, and the stretch-goal solutions live in the <a href="https://github.com/cwoodruff/aspnet-minimal-api-workshop">ASP.NET Minimal API Workshop</a> GitHub repo.</p>
-<p>Interested in running this workshop for your team or conference? Email <a href="mailto:cwoodruff@live.com">cwoodruff@live.com</a>.</p>
-
                 
                 <!-- Required only on API pages -->
                 <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>

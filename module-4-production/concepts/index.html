@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.843856866468">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846085509897">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
+    <meta name="robots" content="noindex">
 
     <!-- Primary Meta Tags -->
     <title>Module 4: Performance, Resilience, and Testing</title>
@@ -39,12 +40,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../images/favicon.png" />
-    <link href="../../resources/css/retype.css?v=4.6.0.843856866468" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846085509897" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.843856866468" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846085509897" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -221,221 +222,56 @@
             <div class="relative retype-markdown" id="retype-content">
                 <!-- Rendered if sidebar right is enabled -->
                 <div id="retype-sidebar-right-toggle"></div>
+                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
+                    <ol role="list">
+                        <li class="pr-4">
+                            <a href="../../" class="pr-4">
+                                Workshop Home
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <span class="pr-4">
+                                Module 4: Production Readiness
+                            </span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <a href="../../module-4-production/concepts/" class="pr-4">
+                                Concepts
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
-<h1 id="module-4-performance-resilience-and-testing">Module 4: Performance, Resilience, and Testing</h1>
-<p><strong>2:30 – 3:45 PM</strong> · Concepts 25 min · <a href="../lab/">Lab</a> 45 min</p>
-<p><a href="../../slides/module-4.html">▶ <strong>Present this module</strong></a></p>
-<h2 id="learning-objectives">Learning objectives</h2>
-<p>By the end of this module you can cache safely at two layers, move slow work off the request path, make outbound calls resilient, add health checks and traces, and write integration tests that exercise the real pipeline including authentication.</p>
-<h2 id="where-the-time-actually-goes">Where the time actually goes</h2>
-<p>Before caching anything, measure. The <code translate="no" v-pre>X-Elapsed-Ms</code> header from Lab 1 is still there. The menu endpoint on the instructor&#x27;s machine:</p>
-<retype-table copy-text="| Version | Elapsed |
-|---|---|
-| Tracking query, entities, mapped in memory | ~9 ms |
-| `AsNoTracking()` + `Select` projection (Lab 2) | ~3 ms |
-| Output cached | &lt; 1 ms |">
-<div class="table-wrapper scrollbar overflow-hidden">
-<table class="comfortable">
-<thead>
-<tr>
-<th>Version</th>
-<th>Elapsed</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Tracking query, entities, mapped in memory</td>
-<td>~9 ms</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>AsNoTracking()</code> + <code translate="no" v-pre>Select</code> projection (Lab 2)</td>
-<td>~3 ms</td>
-</tr>
-<tr>
-<td>Output cached</td>
-<td>&lt; 1 ms</td>
-</tr>
-</tbody>
-</table>
-</div>
-</retype-table>
-<p>The first two rows are the same HTTP contract; the difference is what EF Core is asked to do. Caching is what you reach for after the query is already good.</p>
-<h2 id="output-caching-cache-the-response">Output caching: cache the response</h2>
-<p>Output caching stores the whole HTTP response and serves it without running your handler.</p>
-<div id="output-caching-cache-the-response-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddOutputCache(options =&gt;
-{
-    options.AddPolicy(&quot;Products&quot;, p =&gt; p
-        .Expire(TimeSpan.FromMinutes(5))
-        .SetVaryByQuery(&quot;roast&quot;, &quot;inStock&quot;)
-        .Tag(&quot;products&quot;));
-});
-// …
-app.UseOutputCache();                  // after UseRouting/UseCors, before endpoints
-products.CacheOutput(&quot;Products&quot;);       // on the public group</code></pre>
-</doc-codeblock></div>
-<p>When a barista changes a product, evict everything with the tag:</p>
-<div id="output-caching-cache-the-response-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">await cache.EvictByTagAsync(&quot;products&quot;, ct);   // IOutputCacheStore</code></pre>
-</doc-codeblock></div>
-<p>Two rules the framework enforces for you: responses to requests carrying an <code translate="no" v-pre>Authorization</code> header are not cached, and only <code translate="no" v-pre>GET</code> and <code translate="no" v-pre>HEAD</code> are cached. Both are the right default; caching a customer&#x27;s order list and serving it to another customer is the kind of bug that ends careers.</p>
-<h2 id="hybridcache-cache-the-data">HybridCache: cache the data</h2>
-<p><code translate="no" v-pre>HybridCache</code> caches <em>inside</em> a handler, for data you need in the middle of a request: the product prices used to total an order, for example. It combines an in-process L1 with an optional distributed L2, and it protects against cache stampedes, where a hundred concurrent misses all hit the database at once.</p>
-<div id="hybridcache-cache-the-data-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHybridCache();
 
-// in the handler:
-var product = await cache.GetOrCreateAsync(
-    $&quot;product:{id}&quot;,
-    async ct =&gt; await db.Products.AsNoTracking().FirstOrDefaultAsync(p =&gt; p.Id == id, ct),
-    new HybridCacheEntryOptions { Expiration = TimeSpan.FromMinutes(5) },
-    tags: [&quot;products&quot;],
-    cancellationToken: ct);</code></pre>
-</doc-codeblock></div>
-<p>Use output caching for whole public responses. Use <code translate="no" v-pre>HybridCache</code> for lookups inside authenticated handlers. Roastery uses both, and they share the <code translate="no" v-pre>products</code> tag so one eviction clears both.</p>
-<h2 id="move-slow-work-off-the-request">Move slow work off the request</h2>
-<p>When an order becomes <code translate="no" v-pre>Ready</code>, the customer gets a notification. Sending it inside the <code translate="no" v-pre>PUT /status</code> request makes the barista wait on an email provider. Instead, drop a message on a channel and let a background service do the work:</p>
-<div id="move-slow-work-off-the-request-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public record OrderReadyMessage(int OrderId, string CustomerEmail);
-
-builder.Services.AddSingleton(Channel.CreateBounded&lt;OrderReadyMessage&gt;(100));
-builder.Services.AddHostedService&lt;OrderReadyNotifier&gt;();</code></pre>
-</doc-codeblock></div>
-<div id="move-slow-work-off-the-request-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public class OrderReadyNotifier(Channel&lt;OrderReadyMessage&gt; channel, ILogger&lt;OrderReadyNotifier&gt; log)
-    : BackgroundService
-{
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        await foreach (var message in channel.Reader.ReadAllAsync(stoppingToken))
-        {
-            try
-            {
-                log.LogInformation(&quot;Order {OrderId} is ready; notifying {Email}&quot;, message.OrderId, message.CustomerEmail);
-                await Task.Delay(500, stoppingToken); // stand-in for the real send
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                log.LogError(ex, &quot;Failed to notify for order {OrderId}&quot;, message.OrderId);
-            }
-        }
-    }
-}</code></pre>
-</doc-codeblock></div>
-<div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
-    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
-        <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
-                <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
-                </g></g>
-            </svg>
+<div id="protected-content" data="16515.VoqOAF0BdbAJ5BpXTWaI9w==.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" class="text-center mt-12 pb-16">
+    <div class="inline-block bg-gray-200 dark:bg-dark-550 dark:text-white p-6 rounded-lg">
+        <div class="-mt-2 pb-6 text-2xl">
+            This page is password protected
         </div>
-        <div class="pr-5 ml-3 w-full">
-            <h5>warning</h5>
-<p>An unhandled exception inside <code translate="no" v-pre>ExecuteAsync</code> stops the background service, and by default stops the host. The <code translate="no" v-pre>try/catch</code> around each message is not optional.</p>
+        <div>
+            Enter password:
+            <br>
+            <input id="protected-content-password" type="password" class="border-4 h-8 pl-1 rounded text-2xl text-gray-700 w-75" onkeyup="if (event.keyCode === 13){ document.getElementById('protected-content-ok').click(); }">
+        </div>
+        <div id="protected-content-error" class="transition-opacity opacity-0 text-danger-600">
+            Wrong password!
+        </div>
+        <div class="mt-4">
+            <button id="protected-content-ok" class="no-link inline-flex align-middle items-center font-medium cursor-pointer transition-colors duration-200 ease-out focus:outline-hidden bg-button-primary hover:bg-button-primary-hover text-white px-3 h-8 text-sm rounded">
+                Unlock
+            </button>
         </div>
     </div>
 </div>
-<p>For operations whose result the client needs, return <code translate="no" v-pre>202 Accepted</code> with a <code translate="no" v-pre>Location</code> the client can poll. For fire-and-forget side effects like this one, the request completes normally.</p>
-<h2 id="outbound-resilience">Outbound resilience</h2>
-<p>Roastery charges the card through a payment provider. The workshop&#x27;s <code translate="no" v-pre>Roastery.Payments</code> project fails 30% of the time on purpose. One line gives the typed client a retry, a circuit breaker, and a timeout:</p>
-<div id="outbound-resilience-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Http.Resilience</code></pre>
-</doc-codeblock></div>
-<div id="outbound-resilience-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHttpClient&lt;PaymentClient&gt;(c =&gt; c.BaseAddress = new Uri(&quot;https://localhost:7281&quot;))
-    .AddStandardResilienceHandler();</code></pre>
-</doc-codeblock></div>
-<retype-table copy-text="| Strategy | Protects against |
-|---|---|
-| Retry (3 attempts, exponential backoff with jitter) | Transient failures |
-| Circuit breaker | A dependency that is down; stop hammering it and fail fast |
-| Attempt timeout (10 s) and total timeout (30 s) | A dependency that hangs |
-| Rate limiter | Overwhelming the dependency from your side |">
-<div class="table-wrapper scrollbar overflow-hidden">
-<table class="comfortable">
-<thead>
-<tr>
-<th>Strategy</th>
-<th>Protects against</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Retry (3 attempts, exponential backoff with jitter)</td>
-<td>Transient failures</td>
-</tr>
-<tr>
-<td>Circuit breaker</td>
-<td>A dependency that is down; stop hammering it and fail fast</td>
-</tr>
-<tr>
-<td>Attempt timeout (10 s) and total timeout (30 s)</td>
-<td>A dependency that hangs</td>
-</tr>
-<tr>
-<td>Rate limiter</td>
-<td>Overwhelming the dependency from your side</td>
-</tr>
-</tbody>
-</table>
-</div>
-</retype-table>
-<p>Every retry shows up as a span in the trace, which is how you will see it in the Aspire dashboard in Module 5.</p>
-<h2 id="health-checks-and-telemetry">Health checks and telemetry</h2>
-<div id="health-checks-and-telemetry-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHealthChecks()
-    .AddDbContextCheck&lt;RoasteryDbContext&gt;();
-
-app.MapHealthChecks(&quot;/health&quot;);
-app.MapHealthChecks(&quot;/alive&quot;, new() { Predicate = _ =&gt; false });   // liveness: is the process up?</code></pre>
-</doc-codeblock></div>
-<p><code translate="no" v-pre>/alive</code> runs no checks and answers &quot;the process is running.&quot; <code translate="no" v-pre>/health</code> runs all of them and answers &quot;the process can do its job.&quot; Orchestrators use the first to decide whether to restart you and the second to decide whether to send you traffic.</p>
-<p>OpenTelemetry for ASP.NET Core and <code translate="no" v-pre>HttpClient</code> is a handful of registrations. The lab puts them in place directly; in Module 5 they move into the <code translate="no" v-pre>ServiceDefaults</code> project, which is the conventional Aspire home for exactly this code.</p>
-<h2 id="testing-the-real-thing">Testing the real thing</h2>
-<p><code translate="no" v-pre>WebApplicationFactory&lt;Program&gt;</code> boots the full application in memory, pipeline and all, and gives you an <code translate="no" v-pre>HttpClient</code> pointed at it. Tests go through HTTP, the way clients do, so routing, binding, validation, filters, and authorization are all exercised.</p>
-<p>Two substitutions make it practical:</p>
-<p><strong>A test database.</strong> SQLite in-memory mode, with a connection kept open for the life of the factory:</p>
-<div id="testing-the-real-thing-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.ConfigureServices(services =&gt;
-{
-    services.RemoveAll&lt;DbContextOptions&lt;RoasteryDbContext&gt;&gt;();
-    _connection = new SqliteConnection(&quot;DataSource=:memory:&quot;);
-    _connection.Open();
-    services.AddDbContext&lt;RoasteryDbContext&gt;(o =&gt; o.UseSqlite(_connection));
-});</code></pre>
-</doc-codeblock></div>
-<p><strong>A test authentication handler.</strong> Rather than issuing real JWTs in tests, register a scheme that reads the desired identity from a header:</p>
-<div id="testing-the-real-thing-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public class TestAuthHandler(IOptionsMonitor&lt;AuthenticationSchemeOptions&gt; o, ILoggerFactory l, UrlEncoder e)
-    : AuthenticationHandler&lt;AuthenticationSchemeOptions&gt;(o, l, e)
-{
-    protected override Task&lt;AuthenticateResult&gt; HandleAuthenticateAsync()
-    {
-        if (!Request.Headers.TryGetValue(&quot;X-Test-User&quot;, out var spec))
-            return Task.FromResult(AuthenticateResult.NoResult());
-
-        // &quot;staff&quot; or &quot;customer:1&quot;
-        var claims = new List&lt;Claim&gt; { new(ClaimTypes.Name, spec!) };
-        if (spec == &quot;staff&quot;) claims.Add(new(ClaimTypes.Role, &quot;Staff&quot;));
-        else claims.Add(new(&quot;customer_id&quot;, spec.ToString().Split(':')[1]));
-
-        var identity = new ClaimsIdentity(claims, Scheme.Name);
-        return Task.FromResult(AuthenticateResult.Success(
-            new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name)));
-    }
-}</code></pre>
-</doc-codeblock></div>
-<p>The policies from Module 3 run unchanged against whatever identity the header describes, so the tests verify the real authorization rules.</p>
-<h2 id="head-to-the-lab">Head to the lab</h2>
-<p><a href="../lab/">Lab 4: Fast, Resilient, and Proven</a></p>
-
                 
                 <!-- Required only on API pages -->
                 <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>

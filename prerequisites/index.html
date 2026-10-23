@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.843856866468">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846085509897">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
+    <meta name="robots" content="noindex">
 
     <!-- Primary Meta Tags -->
     <title>Prerequisites</title>
     <meta name="title" content="Prerequisites">
-    <meta name="description" content="Please have everything on this page installed and verified before the workshop. Conference Wi-Fi is not a place to download an SDK.">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/prerequisites/">
@@ -23,7 +23,6 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/prerequisites/">
     <meta property="og:title" content="Prerequisites">
-    <meta property="og:description" content="Please have everything on this page installed and verified before the workshop. Conference Wi-Fi is not a place to download an SDK.">
     <meta property="og:site_name" content="Minimal API Workshop">
     <meta property="og:locale" content="en_US">
 
@@ -31,7 +30,6 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/prerequisites/">
     <meta name="twitter:title" content="Prerequisites">
-    <meta name="twitter:description" content="Please have everything on this page installed and verified before the workshop. Conference Wi-Fi is not a place to download an SDK.">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/prerequisites.md">
@@ -39,12 +37,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../images/favicon.png" />
-    <link href="../resources/css/retype.css?v=4.6.0.843856866468" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.846085509897" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.843856866468" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.846085509897" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -221,143 +219,48 @@
             <div class="relative retype-markdown" id="retype-content">
                 <!-- Rendered if sidebar right is enabled -->
                 <div id="retype-sidebar-right-toggle"></div>
+                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
+                    <ol role="list">
+                        <li class="pr-4">
+                            <a href="../" class="pr-4">
+                                Workshop Home
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <a href="../prerequisites/" class="pr-4">
+                                Prerequisites
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
-<h1 id="prerequisites">Prerequisites</h1>
-<p>Please have everything on this page installed and verified <strong>before</strong> the workshop. Conference Wi-Fi is not a place to download an SDK.</p>
-<h2 id="required">Required</h2>
-<retype-table copy-text="| Tool | Notes | Download |
-|---|---|---|
-| .NET 10 SDK | Verify with `dotnet --list-sdks` | [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/10.0) |
-| An editor | Visual Studio 2026, VS Code with the C# Dev Kit, or JetBrains Rider | [VS](https://visualstudio.microsoft.com/) · [VS Code](https://code.visualstudio.com/) · [Rider](https://www.jetbrains.com/rider/) |
-| Git | Any recent version | [git-scm.com](https://git-scm.com/downloads) |
-| The workshop repo | `git clone https://github.com/cwoodruff/aspnet-minimal-api-workshop.git` | [GitHub](https://github.com/cwoodruff/aspnet-minimal-api-workshop) |">
-<div class="table-wrapper scrollbar overflow-hidden">
-<table class="comfortable">
-<thead>
-<tr>
-<th>Tool</th>
-<th>Notes</th>
-<th>Download</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>.NET 10 SDK</td>
-<td>Verify with <code translate="no" v-pre>dotnet --list-sdks</code></td>
-<td><a href="https://dotnet.microsoft.com/download/dotnet/10.0">dotnet.microsoft.com</a></td>
-</tr>
-<tr>
-<td>An editor</td>
-<td>Visual Studio 2026, VS Code with the C# Dev Kit, or JetBrains Rider</td>
-<td><a href="https://visualstudio.microsoft.com/">VS</a> · <a href="https://code.visualstudio.com/">VS Code</a> · <a href="https://www.jetbrains.com/rider/">Rider</a></td>
-</tr>
-<tr>
-<td>Git</td>
-<td>Any recent version</td>
-<td><a href="https://git-scm.com/downloads">git-scm.com</a></td>
-</tr>
-<tr>
-<td>The workshop repo</td>
-<td><code translate="no" v-pre>git clone https://github.com/cwoodruff/aspnet-minimal-api-workshop.git</code></td>
-<td><a href="https://github.com/cwoodruff/aspnet-minimal-api-workshop">GitHub</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</retype-table>
-<p>SQLite itself needs no separate install: the EF Core provider bundles the native library.</p>
-<h2 id="recommended">Recommended</h2>
-<retype-table copy-text="| Tool | Why | Download |
-|---|---|---|
-| Docker Desktop or Podman | Module 5 builds and runs a container image. Without it you can still follow the Aspire portion. | [Docker](https://www.docker.com/products/docker-desktop/) · [Podman](https://podman.io/) |
-| A SQLite browser | Handy for peeking at the database during Module 2. SQLiteStudio or the VS Code *SQLite Viewer* extension both work. | [SQLiteStudio](https://sqlitestudio.pl/) |">
-<div class="table-wrapper scrollbar overflow-hidden">
-<table class="comfortable">
-<thead>
-<tr>
-<th>Tool</th>
-<th>Why</th>
-<th>Download</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Docker Desktop or Podman</td>
-<td>Module 5 builds and runs a container image. Without it you can still follow the Aspire portion.</td>
-<td><a href="https://www.docker.com/products/docker-desktop/">Docker</a> · <a href="https://podman.io/">Podman</a></td>
-</tr>
-<tr>
-<td>A SQLite browser</td>
-<td>Handy for peeking at the database during Module 2. SQLiteStudio or the VS Code <em>SQLite Viewer</em> extension both work.</td>
-<td><a href="https://sqlitestudio.pl/">SQLiteStudio</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</retype-table>
-<h2 id="http-client">HTTP client</h2>
-<p>Every lab ships with a <code translate="no" v-pre>.http</code> file that contains the requests you need, with variables for the base URL and the tokens from Module 3, so nobody types a JWT by hand. Visual Studio, VS Code (with the REST Client extension), and Rider all run <code translate="no" v-pre>.http</code> files natively. If you prefer Postman, the same requests are available as a collection in the repo.</p>
-<h2 id="pre-work-about-15-minutes">Pre-work (about 15 minutes)</h2>
-<ol>
-<li>
-<p>Install the .NET 10 SDK and confirm it:</p>
-<div class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet --list-sdks</code></pre>
-</doc-codeblock></div>
-<p>You should see a line beginning with <code translate="no" v-pre>10.0.</code>.</p>
-</li>
-<li>
-<p>Clone the repo and run the starter:</p>
-<div class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">git clone https://github.com/cwoodruff/aspnet-minimal-api-workshop.git
-cd aspnet-minimal-api-workshop/src/00-start
-dotnet run</code></pre>
-</doc-codeblock></div>
-</li>
-<li>
-<p>Open <code translate="no" v-pre>https://localhost:7181/health</code> in a browser. You should see <code translate="no" v-pre>Healthy</code>.</p>
-</li>
-</ol>
-<div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
-    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
-        <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
-                <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
-                </g></g>
-            </svg>
-        </div>
-        <div class="pr-5 ml-3 w-full">
-            <h5>success</h5>
-<p>If <code translate="no" v-pre>/health</code> returns <code translate="no" v-pre>Healthy</code>, your machine is ready. That one check exercises the SDK, the HTTPS development certificate, and the project restore, which covers nearly every environment problem we see on the day.</p>
-        </div>
-    </div>
-</div>
-<div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
-    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
-        <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
-                <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
-                </g></g>
-            </svg>
-        </div>
-        <div class="pr-5 ml-3 w-full">
-            <h5>warning Trouble with HTTPS?</h5>
-<p>If the browser complains about the certificate, run <code translate="no" v-pre>dotnet dev-certs https --trust</code> once and restart the app. On Linux, follow the <a href="https://learn.microsoft.com/aspnet/core/security/enforcing-ssl">dev-certs guidance</a> for your distribution.</p>
-        </div>
-    </div>
-</div>
-<p>Detailed installation steps for the SDK and the supporting tools are on the <a href="../setup/">Setting Up Your Machine</a> page.</p>
 
+<div id="protected-content" data="15899.vXsVv8r3VgxwGNqZv5X5Sg==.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" class="text-center mt-12 pb-16">
+    <div class="inline-block bg-gray-200 dark:bg-dark-550 dark:text-white p-6 rounded-lg">
+        <div class="-mt-2 pb-6 text-2xl">
+            This page is password protected
+        </div>
+        <div>
+            Enter password:
+            <br>
+            <input id="protected-content-password" type="password" class="border-4 h-8 pl-1 rounded text-2xl text-gray-700 w-75" onkeyup="if (event.keyCode === 13){ document.getElementById('protected-content-ok').click(); }">
+        </div>
+        <div id="protected-content-error" class="transition-opacity opacity-0 text-danger-600">
+            Wrong password!
+        </div>
+        <div class="mt-4">
+            <button id="protected-content-ok" class="no-link inline-flex align-middle items-center font-medium cursor-pointer transition-colors duration-200 ease-out focus:outline-hidden bg-button-primary hover:bg-button-primary-hover text-white px-3 h-8 text-sm rounded">
+                Unlock
+            </button>
+        </div>
+    </div>
+</div>
                 
                 <!-- Required only on API pages -->
                 <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>

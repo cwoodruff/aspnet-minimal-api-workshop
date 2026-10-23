@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.843856866468">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846085509897">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
+    <meta name="robots" content="noindex">
 
     <!-- Primary Meta Tags -->
     <title>Retrospective</title>
@@ -39,11 +40,11 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../images/favicon.png" />
-    <link href="../../resources/css/retype.css?v=4.6.0.843856866468" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846085509897" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -220,27 +221,56 @@
             <div class="relative retype-markdown" id="retype-content">
                 <!-- Rendered if sidebar right is enabled -->
                 <div id="retype-sidebar-right-toggle"></div>
+                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
+                    <ol role="list">
+                        <li class="pr-4">
+                            <a href="../../" class="pr-4">
+                                Workshop Home
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <span class="pr-4">
+                                Wrap-​up
+                            </span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <a href="../../wrap-up/retrospective/" class="pr-4">
+                                Retrospective
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
-<h1 id="retrospective">Retrospective</h1>
-<p><strong>4:48 – 4:55 PM</strong></p>
-<p>Go around the room. Each person answers one question in a sentence:</p>
-<blockquote>
-<p>What is one thing you will change in an API you own, on Monday?</p>
-</blockquote>
-<p>The instructor collects the answers on the shared board. The most common ones, from previous runs of this workshop, in order:</p>
-<ol>
-<li>Move authorization from endpoints to groups</li>
-<li>Add integration tests through <code translate="no" v-pre>WebApplicationFactory</code></li>
-<li>Stop reading the caller&#x27;s identity from the request body</li>
-<li>Adopt <code translate="no" v-pre>ProblemDetails</code> everywhere</li>
-<li>Replace hand-rolled retry loops with the standard resilience handler</li>
-<li>Add an AppHost to the solution just for the dashboard</li>
-</ol>
-<h2 id="feedback">Feedback</h2>
-<p>Please fill in the two-minute survey before you leave; the link and QR code are on the screen. It shapes the next run of this workshop more than anything else does.</p>
 
+<div id="protected-content" data="1037.J1hih53zNfKQXnpB0ZA+RQ==.pDbC3foNf1NUu/jl+lIEzVxt8a61xj1lEr+Nqk/pUXTkHae0GbXyZ0AUn1r7+dSDr9HqB12aquSgnNRraVpVKF12EshNW/C0yhSLP2LPDYzb8jjs9kbFmofCdH7DKpzOaH6U7tI5y9qR1+vX2jzTBs+AQPm0rDP7y4o7rvCoU1WvsbaTrhn1x1CkWUM2kPNe8KHEXMKpBUU9eCgvI4ZYgKb3iI1V8CirI+EwR9uud7BBd5N31LOyUqDk1luL/g+RZo1OmnYREdtBOp1YuciMsC7jXfRADHkqI0QAkbbwUkJ6c/Nvljw0rLpMxK10IpdwqjBre/CSMFMpFBljjdKQ1EOW9rSG9vg2O+HW0Jq8631uMGfOAcGrDzDyMo1MszGnJypfRiNKkovct8W/fsPhQVWm+Caa2ontxTEHW+RGu0fSJzjBXYEAdwJnhjtXin62NfTXxiI2r4b/U1o+NvThEzkkDq5lWa4jaAkmLtXxp5V5kJEq6USStfKlp31/RnCLtLLn6qBTpFeIp17HQCodb6YTW1yBPeYvs8qcqMb8QVFmIpKv2uBGmeIL+16jrGSf7apfvg4pyi2qHVXFGmsKRsM/ZO+iWAx5ftLzLNKLLyt+rBg+PJ/PQ+7+MonPr/rZD0C708lurcFAijd8IGbyY/oqZVVlifk2SL+V9NLpUKoQ4iyHTlXT/g5DWPLtaFCEBJJYYL069gLGU3Iq+s1X3lxj92SlNET0WnorMhLCEkVT/bGberw+zWSG9lFbYJ+mEYxE+ev4iDb0JJ7i5mVX2c2ynb6V/iba0UhgsgTMQYvJeFR6LT+Jlb/SwpWnImm9bLfj1pJIelOGrKZaqCc3jhtbRhuVKz7cH5eh/XTfpg5qNvWWOwoDWcqh/DcbobSbUbmy1Vy9zeBc39UXylNyJI4FRU+r1swdk0dZ5Ao1AG+JbGok0XO4JTUDOxoBSIGs37zbKjMaOZAqikesG+YPfLzIxcBcxQro+psAzXKD4xOLUJeVDF9PGrU6oY4F8d/C176Y5+fxeqwkioCeRLDFeX0hJTwodWzAJREfGE6JU3D9kiGPJxCXIm0L9gr/3wWhNfQ0SCbIYUrPSnq6Fg+UDInuY9hwab/nVloebzw0pLEgdj2rTfy3SMgLb/Hr4VRGSabY9AlwEWiy7Zm7uLr4nryoSe2GiOuGODmdSXurpm7gD7g+JcAqFBJWezjiNWt6W6d/bbpRG3LNtu2TX5OzbpsDVWJbOwzV7gBsk33T4ZPy/Lz61UqvEaRT7WA6nPHW09K0fLmTGD0jqbPhCb6N2MiJWlp6cx0PHZut/SkVLOk4U4G7yPt7w5jkzMgewrk+5jd2jS6z3UlHSuGwabd3bjZsoFxO4Exr0pnPMp3Zv9M=" class="text-center mt-12 pb-16">
+    <div class="inline-block bg-gray-200 dark:bg-dark-550 dark:text-white p-6 rounded-lg">
+        <div class="-mt-2 pb-6 text-2xl">
+            This page is password protected
+        </div>
+        <div>
+            Enter password:
+            <br>
+            <input id="protected-content-password" type="password" class="border-4 h-8 pl-1 rounded text-2xl text-gray-700 w-75" onkeyup="if (event.keyCode === 13){ document.getElementById('protected-content-ok').click(); }">
+        </div>
+        <div id="protected-content-error" class="transition-opacity opacity-0 text-danger-600">
+            Wrong password!
+        </div>
+        <div class="mt-4">
+            <button id="protected-content-ok" class="no-link inline-flex align-middle items-center font-medium cursor-pointer transition-colors duration-200 ease-out focus:outline-hidden bg-button-primary hover:bg-button-primary-hover text-white px-3 h-8 text-sm rounded">
+                Unlock
+            </button>
+        </div>
+    </div>
+</div>
                 
                 <!-- Required only on API pages -->
                 <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>

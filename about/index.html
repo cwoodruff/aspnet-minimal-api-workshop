@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.843856866468">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846085509897">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
+    <meta name="robots" content="noindex">
 
     <!-- Primary Meta Tags -->
     <title>About the Workshop</title>
     <meta name="title" content="About the Workshop">
-    <meta name="description" content="Building Secure and Scalable Minimal APIs with ASP.NET 10 is a full-day, hands-on workshop by Chris Woodruff. Attendees build one complete API, Roastery, from an empty project through data, security, performance, testing, and deployment, with a git checkpoint at the end of every lab.">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/about/">
@@ -23,7 +23,6 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/about/">
     <meta property="og:title" content="About the Workshop">
-    <meta property="og:description" content="Building Secure and Scalable Minimal APIs with ASP.NET 10 is a full-day, hands-on workshop by Chris Woodruff. Attendees build one complete API, Roastery, from an empty project through data, security, performance, testing, and deployment, with a git checkpoint at the end of every lab.">
     <meta property="og:site_name" content="Minimal API Workshop">
     <meta property="og:locale" content="en_US">
 
@@ -31,7 +30,6 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/about/">
     <meta name="twitter:title" content="About the Workshop">
-    <meta name="twitter:description" content="Building Secure and Scalable Minimal APIs with ASP.NET 10 is a full-day, hands-on workshop by Chris Woodruff. Attendees build one complete API, Roastery, from an empty project through data, security, performance, testing, and deployment, with a git checkpoint at the end of every lab.">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/about.md">
@@ -39,11 +37,11 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../images/favicon.png" />
-    <link href="../resources/css/retype.css?v=4.6.0.843856866468" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.846085509897" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -220,23 +218,48 @@
             <div class="relative retype-markdown" id="retype-content">
                 <!-- Rendered if sidebar right is enabled -->
                 <div id="retype-sidebar-right-toggle"></div>
+                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
+                    <ol role="list">
+                        <li class="pr-4">
+                            <a href="../" class="pr-4">
+                                Workshop Home
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <a href="../about/" class="pr-4">
+                                ABOUT
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
-<h1 id="about-the-workshop">About the Workshop</h1>
-<p><em>Building Secure and Scalable Minimal APIs with ASP.NET 10</em> is a full-day, hands-on workshop by Chris Woodruff. Attendees build one complete API, Roastery, from an empty project through data, security, performance, testing, and deployment, with a git checkpoint at the end of every lab.</p>
-<p>The workshop covers:</p>
-<ul>
-<li>Minimal API fundamentals: route groups, binding, typed results, endpoint filters, and OpenAPI</li>
-<li>EF Core with SQLite, DTOs, .NET 10 built-in validation, and <code translate="no" v-pre>ProblemDetails</code></li>
-<li>ASP.NET Core Identity, JWT bearer authentication, and policy- and resource-based authorization</li>
-<li>API hardening: rate limiting, CORS, HTTPS, secure headers, and the OWASP API Top 10</li>
-<li>Output caching and <code translate="no" v-pre>HybridCache</code>, background services, resilient <code translate="no" v-pre>HttpClient</code>, health checks, and OpenTelemetry</li>
-<li>Integration testing with <code translate="no" v-pre>WebApplicationFactory</code></li>
-<li>.NET Aspire, container images, and API versioning</li>
-</ul>
-<p>Interested in bringing this workshop to your conference or team? Email <a href="mailto:cwoodruff@live.com">cwoodruff@live.com</a>.</p>
 
+<div id="protected-content" data="1282.FLJTiR4BGvhcRGkdlEdhGQ==.sLTeie2B6ATQBEwa5PAGk8JV19w9wECqgEE/E6mNb3zeWj40iEFNntYIx1liQVvu7rVRvfkCy2PQEGvPZd3aKYvjNaJudl1rEJwB3zsFTCwvs7v3mOt4u/8QCtjweNS542a3qEXKpz7zrbggCXfUKBH1/5ApWyQGPAtDMtwj38MseF5lR+UuKvxsX2LOSq2r8AjZivl7Q1YLiIvsycRHKcur/BVTcIwbyolna6YuDXpG7o889T66hNXfX8TW+RChq8bfKkhyGmZswjKodMUXHpawrTHKWWpuF5cqaQLNmBZNOzCnYhpS0cmDrvUXw+0dSVAzrfKkMMepQ1c1B8WPWTQyv5+HOhJU/9Zmo++XgiqW+WmJZF3C6A1ji/jB7LFQ6rj9QimyVrI/JUEASsB+1q6PAttLe3ih3vXKhk5odGJoKHB1tHLHL2oOgab0FQ+HUsSO/Hum8jJYeYCFYnuqeD1u4CSKYONY80HoLWYyABV2pEFBNw/dtFEZsesQwp3PxUylx7t+IqPHtpB1Kw3NbWO9wrPLyRSMt6SCltDvdoy5ojRL9QDGTDcGEh9VTV88c0IAzD9uHsx+6Rda3Mtp/TGLYHM8ygvXb/bjfgq7xX0Q1odfj9HELTURLDjBH4AoJcj3bgqf8T/m4eC/+YURiM0wULbGNMMnegYEHu1OjndpHX4byciwpXR163TKdB+8QlqK7tbqmHjpCwjNboXxrN+AkXJqjXK9YbAwETZCOb3zl05rplJ6FSMLRH/yufcHpoWRF7tEugzfdF+DZyaurvIFiWZRmS+4KkmJ/fZhUjgMCL1G5EtKqTG2HFO8F7cdyi0ajl8edeZ8AkSJJmUJbeRa9RAVyNl2QL3l3WhzELrjnWRTl5Jg6Yf/3L/WPS5RlBkk9RS5LsweWumXtnDqBhbY5y6o3xVDilYz0wIEGe2tHjuaIk6i8+4YNZKJRjOKfevXonO0d/yMWef7wEXRLfMXTSaSfRQveJMqf+g4bRXtLSFA8bDTmjtlZ7RsQ7OL0e2Mn8B/0yGCYPfupHlBs9SOgV5JXGntKFNvuFnfV9o9mLiR/egI/MFQ4awwD+H2sZmPb3zF5Y8Av4b5GYBnFvCQV+REkmQ/tgCpkh2WdRp5FeuuuzacP8N7QWo3BdY+mSH9ddy+R0udEeuf3AyyO2CsU8O/WaW5dYsPy2QU93kumGDFRtBAaf/GEFey0Epfa6CJC7+fuGaXGaa2EiH/fj3qgCVZZ5A9TzFdoYZ97sXwfoqKiNH6gPAlInQ+iYCzW9jZI1P0C05va0cjGTUI1nOP0xL07PWn9lX5WF+4oKcVmKVHXZ4Gm7jsWA0lnpLVytILwRbtCdbRITD2lF6adS1wJMXbv/jKnXQqavQUOVGkwPrtI/f2Mjw2YcFYmc+OH1/CL3LhkgQoK20SjQwAIbYFhRw2CclQSlLwlsQwoLt5u+ByGGVjJar1poKHVCvHyAfeOo0NX9hmupciYtRj9btg/yFSxURpSOBt7anac0SQZRfhUfVB1Gysl0z8TdWvFnlTRdinT4tjRI+zR8oPPjWL7jbKTobas/31xlVDxaf8Hg5XyN0lOWmubeQaHqMk1t2qEp2Ziaa/2spEUa+w1c/2NMN4TYPDkfySorM/kJCzTmFFaLuJ+5JtGaUHRBHyJwX2eURLSZLgwNAxuAMZbWNYfmcLpQAIUzvkUaSCZt0iYYofmC7p1qrOI7G6Zf4u" class="text-center mt-12 pb-16">
+    <div class="inline-block bg-gray-200 dark:bg-dark-550 dark:text-white p-6 rounded-lg">
+        <div class="-mt-2 pb-6 text-2xl">
+            This page is password protected
+        </div>
+        <div>
+            Enter password:
+            <br>
+            <input id="protected-content-password" type="password" class="border-4 h-8 pl-1 rounded text-2xl text-gray-700 w-75" onkeyup="if (event.keyCode === 13){ document.getElementById('protected-content-ok').click(); }">
+        </div>
+        <div id="protected-content-error" class="transition-opacity opacity-0 text-danger-600">
+            Wrong password!
+        </div>
+        <div class="mt-4">
+            <button id="protected-content-ok" class="no-link inline-flex align-middle items-center font-medium cursor-pointer transition-colors duration-200 ease-out focus:outline-hidden bg-button-primary hover:bg-button-primary-hover text-white px-3 h-8 text-sm rounded">
+                Unlock
+            </button>
+        </div>
+    </div>
+</div>
                 
                 <!-- Required only on API pages -->
                 <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>

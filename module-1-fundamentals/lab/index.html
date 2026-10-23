@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.843856866468">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846085509897">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
+    <meta name="robots" content="noindex">
 
     <!-- Primary Meta Tags -->
     <title>Lab 1: The Public Menu</title>
@@ -39,12 +40,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../images/favicon.png" />
-    <link href="../../resources/css/retype.css?v=4.6.0.843856866468" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846085509897" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.843856866468" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.843856866468" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846085509897" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846085509897" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -221,155 +222,56 @@
             <div class="relative retype-markdown" id="retype-content">
                 <!-- Rendered if sidebar right is enabled -->
                 <div id="retype-sidebar-right-toggle"></div>
+                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
+                    <ol role="list">
+                        <li class="pr-4">
+                            <a href="../../" class="pr-4">
+                                Workshop Home
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <span class="pr-4">
+                                Module 1: Fundamentals
+                            </span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <a href="../../module-1-fundamentals/lab/" class="pr-4">
+                                Lab 1
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
-<h1 id="lab-1-the-public-menu">Lab 1: The Public Menu</h1>
-<p><strong>45 minutes</strong> · Ends at <code translate="no" v-pre>checkpoint-1</code></p>
-<p>In this lab you build the read side of Roastery: a product catalog served from an in-memory list. Persistence comes in Module 2; the HTTP contract you define here will not change when it does.</p>
-<h2 id="starting-point">Starting point</h2>
-<div id="starting-point-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">cd src/00-start
-dotnet run</code></pre>
-</doc-codeblock></div>
-<p>Open <code translate="no" v-pre>http/module-1.http</code> in your editor. Every request in this lab is already written there.</p>
-<h2 id="step-1-the-domain-and-a-catalog-service">Step 1: The domain and a catalog service</h2>
-<p>Create <code translate="no" v-pre>Models/Product.cs</code>:</p>
-<div id="step-1-the-domain-and-a-catalog-service-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">namespace Roastery.Api.Models;
 
-public enum Roast { Light, Medium, Dark }
-
-public class Product
-{
-    public int Id { get; set; }
-    public required string Name { get; set; }
-    public Roast Roast { get; set; }
-    public decimal Price { get; set; }
-    public int StockQuantity { get; set; }
-}</code></pre>
-</doc-codeblock></div>
-<p>Create <code translate="no" v-pre>Contracts/ProductDto.cs</code> and a query record:</p>
-<div id="step-1-the-domain-and-a-catalog-service-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">namespace Roastery.Api.Contracts;
-
-public record ProductDto(int Id, string Name, string Roast, decimal Price, bool InStock);
-public record CreateProductRequest(string Name, string Roast, decimal Price, int StockQuantity);
-public record ProductQuery(string? Roast, bool? InStock);</code></pre>
-</doc-codeblock></div>
-<p>Create <code translate="no" v-pre>Services/IProductCatalog.cs</code> with an in-memory implementation seeded with four or five products (the starter has a seed list in <code translate="no" v-pre>Data/Seed.cs</code> you can copy). Register it:</p>
-<div id="step-1-the-domain-and-a-catalog-service-code-3" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddSingleton&lt;IProductCatalog, InMemoryProductCatalog&gt;();</code></pre>
-</doc-codeblock></div>
-<h2 id="step-2-the-products-group">Step 2: The products group</h2>
-<p>Create <code translate="no" v-pre>Endpoints/ProductEndpoints.cs</code>:</p>
-<div id="step-2-the-products-group-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public static class ProductEndpoints
-{
-    public static RouteGroupBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
-    {
-        var group = app.MapGroup(&quot;/api/products&quot;).WithTags(&quot;Products&quot;);
-
-        group.MapGet(&quot;/&quot;, GetProducts).WithName(&quot;GetProducts&quot;)
-             .WithSummary(&quot;List products, optionally filtered by roast and stock.&quot;);
-        group.MapGet(&quot;/{id:int}&quot;, GetProduct).WithName(&quot;GetProduct&quot;);
-        group.MapPost(&quot;/&quot;, CreateProduct).WithName(&quot;CreateProduct&quot;);
-
-        return group;
-    }
-
-    static async Task&lt;Ok&lt;List&lt;ProductDto&gt;&gt;&gt; GetProducts(
-        [AsParameters] ProductQuery query, IProductCatalog catalog, CancellationToken ct)
-    {
-        var products = await catalog.ListAsync(query.Roast, query.InStock, ct);
-        return TypedResults.Ok(products.Select(p =&gt; p.ToDto()).ToList());
-    }
-
-    static async Task&lt;Results&lt;Ok&lt;ProductDto&gt;, NotFound&gt;&gt; GetProduct(
-        int id, IProductCatalog catalog, CancellationToken ct)
-    {
-        var product = await catalog.FindAsync(id, ct);
-        return product is null ? TypedResults.NotFound() : TypedResults.Ok(product.ToDto());
-    }
-
-    static async Task&lt;CreatedAtRoute&lt;ProductDto&gt;&gt; CreateProduct(
-        CreateProductRequest request, IProductCatalog catalog, CancellationToken ct)
-    {
-        var product = await catalog.AddAsync(request, ct);
-        return TypedResults.CreatedAtRoute(product.ToDto(), &quot;GetProduct&quot;, new { id = product.Id });
-    }
-}</code></pre>
-</doc-codeblock></div>
-<p>Add the <code translate="no" v-pre>ToDto()</code> extension in <code translate="no" v-pre>Contracts/Mapping.cs</code>, then call <code translate="no" v-pre>app.MapProductEndpoints();</code> in <code translate="no" v-pre>Program.cs</code>.</p>
-<p>Run the app and send the first three requests in <code translate="no" v-pre>module-1.http</code>. You should see a list, a single product, and a <code translate="no" v-pre>404</code> for id <code translate="no" v-pre>999</code>.</p>
-<h2 id="step-3-create-and-link">Step 3: Create and link</h2>
-<p>Send the <code translate="no" v-pre>POST</code> request. Confirm the response is <code translate="no" v-pre>201 Created</code> with a <code translate="no" v-pre>Location</code> header that points at the new product, then <code translate="no" v-pre>GET</code> that location.</p>
-<div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
-    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
-        <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
-                <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
-                </g></g>
-            </svg>
+<div id="protected-content" data="12674.s5fG+Xi28CUeEZz2TvH1mg==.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" class="text-center mt-12 pb-16">
+    <div class="inline-block bg-gray-200 dark:bg-dark-550 dark:text-white p-6 rounded-lg">
+        <div class="-mt-2 pb-6 text-2xl">
+            This page is password protected
         </div>
-        <div class="pr-5 ml-3 w-full">
-            <h5>warning</h5>
-<p>If you get an exception mentioning a route named <code translate="no" v-pre>GetProduct</code>, the <code translate="no" v-pre>.WithName(&quot;GetProduct&quot;)</code> call is missing or misspelled. <code translate="no" v-pre>CreatedAtRoute</code> resolves the name at runtime.</p>
+        <div>
+            Enter password:
+            <br>
+            <input id="protected-content-password" type="password" class="border-4 h-8 pl-1 rounded text-2xl text-gray-700 w-75" onkeyup="if (event.keyCode === 13){ document.getElementById('protected-content-ok').click(); }">
+        </div>
+        <div id="protected-content-error" class="transition-opacity opacity-0 text-danger-600">
+            Wrong password!
+        </div>
+        <div class="mt-4">
+            <button id="protected-content-ok" class="no-link inline-flex align-middle items-center font-medium cursor-pointer transition-colors duration-200 ease-out focus:outline-hidden bg-button-primary hover:bg-button-primary-hover text-white px-3 h-8 text-sm rounded">
+                Unlock
+            </button>
         </div>
     </div>
 </div>
-<h2 id="step-4-a-timing-filter-on-the-group">Step 4: A timing filter on the group</h2>
-<p>Add this to <code translate="no" v-pre>MapProductEndpoints</code> before <code translate="no" v-pre>return group;</code>:</p>
-<div id="step-4-a-timing-filter-on-the-group-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">group.AddEndpointFilter(async (context, next) =&gt;
-{
-    var sw = Stopwatch.StartNew();
-    var result = await next(context);
-    context.HttpContext.Response.Headers[&quot;X-Elapsed-Ms&quot;] = sw.ElapsedMilliseconds.ToString();
-    return result;
-});</code></pre>
-</doc-codeblock></div>
-<p>Send any request and look for <code translate="no" v-pre>X-Elapsed-Ms</code> in the response headers. Then add a <code translate="no" v-pre>Console.WriteLine</code> at the top of the filter and another in a small inline middleware in <code translate="no" v-pre>Program.cs</code> (<code translate="no" v-pre>app.Use(async (ctx, next) =&gt; { … await next(); })</code>) and watch the order in which they print.</p>
-<h2 id="step-5-read-the-openapi-document">Step 5: Read the OpenAPI document</h2>
-<p>Add the packages and wiring:</p>
-<div id="step-5-read-the-openapi-document-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.AspNetCore.OpenApi
-dotnet add package Scalar.AspNetCore</code></pre>
-</doc-codeblock></div>
-<div id="step-5-read-the-openapi-document-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddOpenApi();
-// …
-app.MapOpenApi();
-app.MapScalarApiReference();</code></pre>
-</doc-codeblock></div>
-<p>Browse to <code translate="no" v-pre>https://localhost:7181/scalar/v1</code>. Find <code translate="no" v-pre>GetProduct</code> and confirm it shows both <code translate="no" v-pre>200</code> (with the <code translate="no" v-pre>ProductDto</code> schema) and <code translate="no" v-pre>404</code>.</p>
-<p>Now find the endpoint in the starter marked <code translate="no" v-pre>// BUG: wrong Produces</code>. It declares <code translate="no" v-pre>.Produces&lt;Product&gt;(200)</code> on an endpoint that returns a <code translate="no" v-pre>ProductDto</code>. Remove the attribute, since <code translate="no" v-pre>TypedResults</code> already describes the response, and refresh the document to see the schema correct itself.</p>
-<h2 id="step-6-exercise-everything">Step 6: Exercise everything</h2>
-<p>Run through every request in <code translate="no" v-pre>module-1.http</code> one more time. The expected status for each is written in a comment above the request.</p>
-<h2 id="stretch-goals">Stretch goals</h2>
-<ul>
-<li>Add <code translate="no" v-pre>GET /api/products/{id}/image</code> that returns <code translate="no" v-pre>TypedResults.PhysicalFile(...)</code> for an image in <code translate="no" v-pre>wwwroot/images</code>, with <code translate="no" v-pre>404</code> if the file is missing.</li>
-<li>Add <code translate="no" v-pre>app.MapFallback(...)</code> that returns a <code translate="no" v-pre>ProblemDetails</code> with status <code translate="no" v-pre>404</code> and a friendly message for any unmatched route.</li>
-<li>Add a route constraint so <code translate="no" v-pre>/{id:int:min(1)}</code> rejects zero and negative ids, and see what the client receives.</li>
-</ul>
-<h2 id="common-pitfalls">Common pitfalls</h2>
-<ul>
-<li><strong>Ambiguous routes.</strong> If you add <code translate="no" v-pre>/featured</code> alongside <code translate="no" v-pre>/{id}</code>, the <code translate="no" v-pre>int</code> constraint on <code translate="no" v-pre>id</code> is what keeps them apart. Without it, <code translate="no" v-pre>/featured</code> fails to bind and returns <code translate="no" v-pre>400</code>.</li>
-<li><strong><code translate="no" v-pre>Results</code> versus <code translate="no" v-pre>TypedResults</code>.</strong> Both compile; only the typed version populates OpenAPI and gives you a compile-time contract.</li>
-<li><strong>Filters versus middleware.</strong> Filters run after binding and can see arguments; middleware runs before routing and cannot. Choose based on what you need to see.</li>
-</ul>
-<h2 id="checkpoint">Checkpoint</h2>
-<div id="checkpoint-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">git add -A &amp;&amp; git commit -m &quot;Lab 1 complete&quot;
-# or, if you fell behind:
-git checkout checkpoint-1</code></pre>
-</doc-codeblock></div>
-<p>Next: <a href="../../module-2-data/concepts/">Module 2: Data, Validation, and the Shape of a Good API</a></p>
-
                 
                 <!-- Required only on API pages -->
                 <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>
