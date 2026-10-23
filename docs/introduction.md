@@ -1,7 +1,6 @@
 ---
 order: 90
 icon: comment
-visibility: protected
 ---
 # Introduction
 

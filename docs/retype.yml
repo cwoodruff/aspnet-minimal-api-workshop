@@ -5,8 +5,6 @@ cname: minimalapiworkshop.com
 branding:
   title: Minimal API Workshop
   label: .NET 10
-  logo: images/gear-earth.png
-  logoDark: images/gear-earth-dark.png
 edit:
   repo: github.com/cwoodruff/aspnet-minimal-api-workshop
   branch: main
@@ -46,7 +44,6 @@ footer:
       icon: shield-check
 editor:
   enabled: false
-favicon: images/favicon.png
 search:
     hotkeys:
         - "/"

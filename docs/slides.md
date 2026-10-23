@@ -2,7 +2,6 @@
 order: 75
 icon: play
 label: Slides
-visibility: protected
 ---
 # Presenter Slides
 

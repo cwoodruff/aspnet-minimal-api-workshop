@@ -1,7 +1,6 @@
 ---
 order: 70
 icon: checklist
-visibility: protected
 ---
 # Prerequisites
 
