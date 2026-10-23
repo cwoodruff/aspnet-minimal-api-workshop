@@ -21,12 +21,14 @@ jobs:
           RETYPE_KEY: ${{ secrets.RETYPE_KEY }}
           RETYPE_PASSWORD: ${{ secrets.RETYPE_PASSWORD }}
         run: |
-          if [ -z "$RETYPE_PASSWORD" ]; then
-            echo "::error::Set the RETYPE_PASSWORD Actions secret to build protected workshop pages."
-            exit 1
-          fi
-          if [ -z "$RETYPE_KEY" ]; then
-            echo "::error::Set the RETYPE_KEY Actions secret to a valid Retype Key for protected workshop pages."
+          missing=false
+          for secret in RETYPE_KEY RETYPE_PASSWORD; do
+            if [[ -z "${!secret}" ]]; then
+              echo "::error::Set the ${secret} repository Actions secret to build the protected workshop site."
+              missing=true
+            fi
+          done
+          if [[ "$missing" == true ]]; then
             exit 1
           fi
 
