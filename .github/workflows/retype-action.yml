@@ -16,7 +16,20 @@ jobs:
         with:
           fetch-depth: 0
  
+      - name: Validate Retype password
+        env:
+          RETYPE_PASSWORD: ${{ secrets.RETYPE_PASSWORD }}
+        run: |
+          if [[ -z "$RETYPE_PASSWORD" ]]; then
+            echo "::error::Set the RETYPE_PASSWORD repository Actions secret to build the protected workshop site."
+            exit 1
+          fi
+
       - uses: retypeapp/action-build@latest
+        with:
+          # Public GitHub Pages community key: https://retype.com/community/
+          key: dEVPBhEAT01MR0NBQ0xBT0VHR0NDR0dGT09PRUFDTEZARE9PT09FRERET15aEx0AHAEWWh0bT0Q-pId4N7uwS11nfzalpH2MG9Wql5Jtoc9vFnQMJJeh0WfKhv7CHrYPeg
+          password: ${{ secrets.RETYPE_PASSWORD }}
  
       - uses: retypeapp/action-github-pages@latest
         with:
