@@ -4,44 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846086013349">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846093361099">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
-    <meta name="robots" content="noindex">
 
     <!-- Primary Meta Tags -->
     <title>Introduction</title>
     <meta name="title" content="Introduction">
+    <meta name="description" content="Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. ASP.NET 10 Minimal APIs">
 
     <!-- Canonical -->
-    <link rel="canonical" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/introduction/">
-    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/sitemap.xml">
+    <link rel="canonical" href="https://minimalapiworkshop.com/introduction/">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://minimalapiworkshop.com/sitemap.xml">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/introduction/">
+    <meta property="og:url" content="https://minimalapiworkshop.com/introduction/">
     <meta property="og:title" content="Introduction">
+    <meta property="og:description" content="Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. ASP.NET 10 Minimal APIs">
     <meta property="og:site_name" content="Minimal API Workshop">
     <meta property="og:locale" content="en_US">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/introduction/">
+    <meta name="twitter:url" content="https://minimalapiworkshop.com/introduction/">
     <meta name="twitter:title" content="Introduction">
+    <meta name="twitter:description" content="Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. ASP.NET 10 Minimal APIs">
 
     <!-- Alternate Markdown -->
-    <link rel="alternate" type="text/markdown" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/introduction.md">
+    <link rel="alternate" type="text/markdown" href="https://minimalapiworkshop.com/introduction.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link id="retype-favicon" rel="icon" href="../images/favicon.png" />
-    <link href="../resources/css/retype.css?v=4.6.0.846086013349" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.846093361099" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.846086013349" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.846093361099" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.846086013349" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.846093361099" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -56,7 +56,7 @@
             <!-- Logo -->
             <div class="flex items-center justify-between h-full py-2 md:w-75">
                 <div class="flex items-center px-2 md:px-6">
-                    <a id="retype-branding-logo" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/" class="flex items-center leading-snug text-xl">
+                    <a id="retype-branding-logo" href="https://minimalapiworkshop.com/" class="flex items-center leading-snug text-xl">
                         <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Minimal API Workshop</span>
                     </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 10</span>
                 </div>
@@ -218,48 +218,30 @@
             <div class="relative retype-markdown" id="retype-content">
                 <!-- Rendered if sidebar right is enabled -->
                 <div id="retype-sidebar-right-toggle"></div>
-                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
-                    <ol role="list">
-                        <li class="pr-4">
-                            <a href="../" class="pr-4">
-                                Workshop Home
-                            </a>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
-                            </svg>
-                        </li>
-                        <li class="pr-4">
-                            <a href="../introduction/" class="pr-4">
-                                Introduction
-                            </a>
-                        </li>
-                    </ol>
-                </nav>
-
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
+<h1 id="introduction">Introduction</h1>
+<p>Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. ASP.NET 10 Minimal APIs give you the fastest, leanest way to build them, and this full-day, hands-on workshop shows you how to do it right from the first line of code to the moment you ship.</p>
+<p>You will start with a clean development environment and build a complete RESTful API from the ground up. Along the way you will design clear, resource-oriented endpoints; model your data and implement full CRUD with EF Core; lock the API down with JWT authentication, role- and policy-based authorization, and the security practices OWASP recommends; and finish by adding output caching, automated tests, and OpenAPI tooling so your API is fast, verifiable, and ready for production. We close by running the day&#x27;s work under .NET Aspire, building a container image, and looking at the path to the cloud.</p>
+<p>This is a workshop, not a lecture. Every module pairs core concepts with a guided lab, so you leave with a working codebase, patterns you can reuse on Monday morning, and feedback from an experienced instructor and your fellow developers.</p>
+<h2 id="how-the-day-is-designed">How the day is designed</h2>
+<p><strong>One product, built end to end.</strong> You build a single API all day: <em>Roastery</em>, an ordering service for a small coffee roaster. That shape was chosen deliberately. It gives a natural reason for every topic of the day: a public, read-heavy menu to cache; an authenticated write path for orders; two roles that need different permissions; and a slow payment call that needs resilience and background work. Nobody spends the afternoon on a to-do app.</p>
+<p><strong>Concept, then lab, then checkpoint.</strong> Each module is roughly twenty-five minutes of instructor-led demonstration followed by forty-five minutes of lab. Every lab ends at a git tag, <code translate="no" v-pre>checkpoint-1</code> through <code translate="no" v-pre>checkpoint-5</code>, so anyone who falls behind can check out the checkpoint and continue with the group. Nobody is stuck at 2 PM because of a typo at 10 AM.</p>
+<p><strong>Production readiness is the through-line.</strong> Security, testing, observability, and deployment are woven into the build rather than saved for the last hour when energy is lowest. The final module is the reward: seeing the day&#x27;s work light up in the Aspire dashboard.</p>
+<h2 id="who-this-is-for">Who this is for</h2>
+<p>Whether you are new to Minimal APIs or you have been building them since .NET 6 and want to sharpen your security and scalability skills, you will walk away with a comprehensive understanding of how to design, secure, test, and scale Web APIs on the latest .NET platform. Developers coming from ASP.NET Core MVC controllers are especially welcome; Module 1 spends time on exactly that transition.</p>
+<h2 id="what-you-will-learn-to-do">What you will learn to do</h2>
+<ul>
+<li>Design and implement RESTful endpoints with route groups, parameter binding, typed results, and endpoint filters</li>
+<li>Persist a domain with EF Core and SQLite, validate input with the .NET 10 built-in validation support, and return consistent <code translate="no" v-pre>ProblemDetails</code> errors</li>
+<li>Secure endpoints with ASP.NET Core Identity, JWT bearer authentication, and policy- and resource-based authorization</li>
+<li>Apply API hardening: rate limiting, CORS, HTTPS and HSTS, secure headers, and the OWASP API Top 10</li>
+<li>Cache at the output and data layers, move slow work to a background service, make outbound calls resilient, and add health checks and OpenTelemetry</li>
+<li>Write integration tests that exercise the real pipeline, including authentication</li>
+<li>Orchestrate locally with .NET Aspire, build an OCI container image with no Dockerfile, and version the API before the first client arrives</li>
+</ul>
 
-<div id="protected-content" data="4969.aFeSRI6iAfOhoL5H/OydNw==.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" class="text-center mt-12 pb-16">
-    <div class="inline-block bg-gray-200 dark:bg-dark-550 dark:text-white p-6 rounded-lg">
-        <div class="-mt-2 pb-6 text-2xl">
-            This page is password protected
-        </div>
-        <div>
-            Enter password:
-            <br>
-            <input id="protected-content-password" type="password" class="border-4 h-8 pl-1 rounded text-2xl text-gray-700 w-75" onkeyup="if (event.keyCode === 13){ document.getElementById('protected-content-ok').click(); }">
-        </div>
-        <div id="protected-content-error" class="transition-opacity opacity-0 text-danger-600">
-            Wrong password!
-        </div>
-        <div class="mt-4">
-            <button id="protected-content-ok" class="no-link inline-flex align-middle items-center font-medium cursor-pointer transition-colors duration-200 ease-out focus:outline-hidden bg-button-primary hover:bg-button-primary-hover text-white px-3 h-8 text-sm rounded">
-                Unlock
-            </button>
-        </div>
-    </div>
-</div>
                 
                 <!-- Required only on API pages -->
                 <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>

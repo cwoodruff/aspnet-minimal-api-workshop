@@ -4,12 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846086013349">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846093361099">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
-    <meta name="robots" content="noindex">
 
     <!-- Primary Meta Tags -->
     <title>Lab 5: Run It Like Production</title>
@@ -17,12 +15,12 @@
     <meta name="description" content="30 minutes · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)">
 
     <!-- Canonical -->
-    <link rel="canonical" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-5-shipping/lab/">
-    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/sitemap.xml">
+    <link rel="canonical" href="https://minimalapiworkshop.com/module-5-shipping/lab/">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://minimalapiworkshop.com/sitemap.xml">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-5-shipping/lab/">
+    <meta property="og:url" content="https://minimalapiworkshop.com/module-5-shipping/lab/">
     <meta property="og:title" content="Lab 5: Run It Like Production">
     <meta property="og:description" content="30 minutes · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)">
     <meta property="og:site_name" content="Minimal API Workshop">
@@ -30,22 +28,21 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-5-shipping/lab/">
+    <meta name="twitter:url" content="https://minimalapiworkshop.com/module-5-shipping/lab/">
     <meta name="twitter:title" content="Lab 5: Run It Like Production">
     <meta name="twitter:description" content="30 minutes · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)">
 
     <!-- Alternate Markdown -->
-    <link rel="alternate" type="text/markdown" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/module-5-shipping/lab.md">
+    <link rel="alternate" type="text/markdown" href="https://minimalapiworkshop.com/module-5-shipping/lab.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link id="retype-favicon" rel="icon" href="../../images/favicon.png" />
-    <link href="../../resources/css/retype.css?v=4.6.0.846086013349" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846093361099" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846086013349" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846093361099" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846086013349" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846086013349" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846093361099" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846093361099" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -60,7 +57,7 @@
             <!-- Logo -->
             <div class="flex items-center justify-between h-full py-2 md:w-75">
                 <div class="flex items-center px-2 md:px-6">
-                    <a id="retype-branding-logo" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/" class="flex items-center leading-snug text-xl">
+                    <a id="retype-branding-logo" href="https://minimalapiworkshop.com/" class="flex items-center leading-snug text-xl">
                         <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Minimal API Workshop</span>
                     </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 10</span>
                 </div>
@@ -222,56 +219,96 @@
             <div class="relative retype-markdown" id="retype-content">
                 <!-- Rendered if sidebar right is enabled -->
                 <div id="retype-sidebar-right-toggle"></div>
-                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
-                    <ol role="list">
-                        <li class="pr-4">
-                            <a href="../../" class="pr-4">
-                                Workshop Home
-                            </a>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
-                            </svg>
-                        </li>
-                        <li class="pr-4">
-                            <span class="pr-4">
-                                Module 5: Shipping
-                            </span>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
-                            </svg>
-                        </li>
-                        <li class="pr-4">
-                            <a href="../../module-5-shipping/lab/" class="pr-4">
-                                Lab 5
-                            </a>
-                        </li>
-                    </ol>
-                </nav>
-
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
-
-<div id="protected-content" data="10850.DGSCqICOtT+I4XMdqMRvfg==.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" class="text-center mt-12 pb-16">
-    <div class="inline-block bg-gray-200 dark:bg-dark-550 dark:text-white p-6 rounded-lg">
-        <div class="-mt-2 pb-6 text-2xl">
-            This page is password protected
+<h1 id="lab-5-run-it-like-production">Lab 5: Run It Like Production</h1>
+<p><strong>30 minutes</strong> · Starts from <code translate="no" v-pre>checkpoint-4</code> · Ends at <code translate="no" v-pre>checkpoint-5</code> (the finished Roastery API)</p>
+<p>Steps 1 and 2 need only the SDK. Step 3 needs Docker or Podman. Step 4 is the first to be cut if the day is running long.</p>
+<h2 id="step-1-add-the-aspire-projects">Step 1: Add the Aspire projects</h2>
+<p>From the <code translate="no" v-pre>src</code> folder:</p>
+<div id="step-1-add-the-aspire-projects-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet new aspire-apphost -n Roastery.AppHost
+dotnet new aspire-servicedefaults -n Roastery.ServiceDefaults
+dotnet sln add Roastery.AppHost Roastery.ServiceDefaults
+cd Roastery.AppHost
+dotnet add reference ../Roastery.Api ../Roastery.Payments
+cd ../Roastery.Api
+dotnet add reference ../Roastery.ServiceDefaults
+cd ../Roastery.Payments
+dotnet add reference ../Roastery.ServiceDefaults</code></pre>
+</doc-codeblock></div>
+<p>Replace the AppHost&#x27;s <code translate="no" v-pre>Program.cs</code> with the version on the concepts page.</p>
+<p>In both the API and the payments project, add <code translate="no" v-pre>builder.AddServiceDefaults();</code> immediately after <code translate="no" v-pre>CreateBuilder</code>, and <code translate="no" v-pre>app.MapDefaultEndpoints();</code> near the other <code translate="no" v-pre>Map</code> calls. Then <strong>remove</strong> the hand-written OpenTelemetry block and the two <code translate="no" v-pre>MapHealthChecks</code> lines from Lab 4; <code translate="no" v-pre>ServiceDefaults</code> now owns them. Keep the <code translate="no" v-pre>AddDbContextCheck</code> registration; <code translate="no" v-pre>ServiceDefaults</code> adds the endpoints, not your checks.</p>
+<p>Change the payment client&#x27;s base address to <code translate="no" v-pre>https://payments</code> and delete the <code translate="no" v-pre>Payments:BaseUrl</code> setting.</p>
+<h2 id="step-2-run-it-and-read-the-trace">Step 2: Run it and read the trace</h2>
+<p>Set <code translate="no" v-pre>Roastery.AppHost</code> as the startup project and run it (or <code translate="no" v-pre>dotnet run --project src/Roastery.AppHost</code>). The dashboard opens in the browser.</p>
+<ol>
+<li>Confirm both <code translate="no" v-pre>api</code> and <code translate="no" v-pre>payments</code> show <strong>Running</strong> and both health endpoints are green.</li>
+<li>Using <code translate="no" v-pre>module-5.http</code> (the base URL variable now points at the address shown in the dashboard), get a staff token and a customer token, then place an order as the customer.</li>
+<li>Open <strong>Traces</strong>, find <code translate="no" v-pre>POST /api/orders</code>, and identify: the EF Core spans, the outbound call to <code translate="no" v-pre>payments</code>, and any retry spans. Place a few more orders until you catch a retry.</li>
+<li>Advance the order to <code translate="no" v-pre>Ready</code> as staff, then open <strong>Structured logs</strong> and find the <code translate="no" v-pre>OrderReadyNotifier</code> entry. Click its trace id and confirm it links back to the <code translate="no" v-pre>PUT</code> request that caused it.</li>
+</ol>
+<h2 id="step-3-build-and-run-the-container">Step 3: Build and run the container</h2>
+<div id="step-3-build-and-run-the-container-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet publish src/Roastery.Api -c Release --os linux --arch x64 /t:PublishContainer -p:ContainerRepository=roastery-api
+docker images roastery-api</code></pre>
+</doc-codeblock></div>
+<p>Run it with configuration supplied as environment variables. Because the container cannot reach the Aspire-hosted payments service by name, point it at the standalone payments process from Lab 4 (start it in another terminal first):</p>
+<div id="step-3-build-and-run-the-container-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">docker run --rm -p 8080:8080 \
+  -e ASPNETCORE_ENVIRONMENT=Development \
+  -e ConnectionStrings__Roastery=&quot;Data Source=/tmp/roastery.db&quot; \
+  -e Jwt__SigningKey=&quot;roastery-dev-signing-key-change-me-32-bytes!!&quot; \
+  -e Jwt__Issuer=roastery -e Jwt__Audience=roastery \
+  -e services__payments__https__0=&quot;https://host.docker.internal:7281&quot; \
+  roastery-api</code></pre>
+</doc-codeblock></div>
+<p>Browse to <code translate="no" v-pre>http://localhost:8080/api/products</code>. It is the same code, the same configuration keys, and a different environment.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
         </div>
-        <div>
-            Enter password:
-            <br>
-            <input id="protected-content-password" type="password" class="border-4 h-8 pl-1 rounded text-2xl text-gray-700 w-75" onkeyup="if (event.keyCode === 13){ document.getElementById('protected-content-ok').click(); }">
-        </div>
-        <div id="protected-content-error" class="transition-opacity opacity-0 text-danger-600">
-            Wrong password!
-        </div>
-        <div class="mt-4">
-            <button id="protected-content-ok" class="no-link inline-flex align-middle items-center font-medium cursor-pointer transition-colors duration-200 ease-out focus:outline-hidden bg-button-primary hover:bg-button-primary-hover text-white px-3 h-8 text-sm rounded">
-                Unlock
-            </button>
+        <div class="pr-5 ml-3 w-full">
+            <h5>tip</h5>
+<p><code translate="no" v-pre>docker inspect roastery-api</code> shows the user the SDK chose (<code translate="no" v-pre>app</code>, not root) and the exposed port. Neither required a line of Dockerfile.</p>
         </div>
     </div>
 </div>
+<h2 id="step-4-version-the-api">Step 4: Version the API</h2>
+<div id="step-4-version-the-api-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">cd src/Roastery.Api &amp;&amp; dotnet add package Asp.Versioning.Http</code></pre>
+</doc-codeblock></div>
+<p>Add the <code translate="no" v-pre>AddApiVersioning</code> registration and the version set from the concepts page. Move the <code translate="no" v-pre>MapProductEndpoints()</code> and <code translate="no" v-pre>MapOrderEndpoints()</code> calls under the versioned group so every URL becomes <code translate="no" v-pre>/api/v1/...</code>. Update the base path variable in <code translate="no" v-pre>module-5.http</code>.</p>
+<p>Add one <code translate="no" v-pre>v2</code> endpoint: <code translate="no" v-pre>GET /api/v2/products/{id}</code> that returns the <code translate="no" v-pre>ProductDto</code> plus an <code translate="no" v-pre>Origin</code> string. Map it with <code translate="no" v-pre>.MapToApiVersion(2)</code>. Refresh Scalar and confirm both <code translate="no" v-pre>v1</code> and <code translate="no" v-pre>v2</code> documents exist and the <code translate="no" v-pre>Api-Supported-Versions</code> header appears on responses.</p>
+<h2 id="stretch-goals">Stretch goals</h2>
+<ul>
+<li>Replace SQLite with Postgres: <code translate="no" v-pre>builder.AddPostgres(&quot;db&quot;).AddDatabase(&quot;roastery&quot;)</code> in the AppHost, <code translate="no" v-pre>.WithReference(db)</code> on the API, the <code translate="no" v-pre>Npgsql</code> EF Core provider, and a fresh migration. Note how little of the API changed.</li>
+<li>Deploy: <code translate="no" v-pre>azd init</code> in the <code translate="no" v-pre>src</code> folder, choose the AppHost, then <code translate="no" v-pre>azd up</code>. Requires an Azure subscription and about ten minutes.</li>
+<li>Add the Aspire Redis resource and switch <code translate="no" v-pre>HybridCache</code> to use it as the L2 with <code translate="no" v-pre>AddRedisDistributedCache(&quot;cache&quot;)</code>.</li>
+</ul>
+<h2 id="common-pitfalls">Common pitfalls</h2>
+<ul>
+<li><strong>Health endpoints 404 under Aspire.</strong> <code translate="no" v-pre>MapDefaultEndpoints()</code> is missing, or you deleted the <code translate="no" v-pre>AddDbContextCheck</code> registration along with the old <code translate="no" v-pre>MapHealthChecks</code> lines.</li>
+<li><strong><code translate="no" v-pre>payments</code> does not resolve.</strong> <code translate="no" v-pre>AddServiceDefaults()</code> is not called in the API (it registers service discovery), or <code translate="no" v-pre>WithReference(payments)</code> is missing in the AppHost.</li>
+<li><strong>Container starts and immediately exits.</strong> Read <code translate="no" v-pre>docker logs</code>; it is almost always a missing <code translate="no" v-pre>Jwt__SigningKey</code>.</li>
+<li><strong>Versioned routes 404.</strong> The route template must be <code translate="no" v-pre>/api/v{version:apiVersion}</code> exactly, and the group needs <code translate="no" v-pre>WithApiVersionSet</code>.</li>
+</ul>
+<h2 id="checkpoint">Checkpoint</h2>
+<div id="checkpoint-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">git add -A &amp;&amp; git commit -m &quot;Lab 5 complete&quot;
+# or: git checkout checkpoint-5</code></pre>
+</doc-codeblock></div>
+<p>That is the finished Roastery API. Head to the <a href="../../wrap-up/review/">Wrap-up</a>.</p>
+
                 
                 <!-- Required only on API pages -->
                 <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>

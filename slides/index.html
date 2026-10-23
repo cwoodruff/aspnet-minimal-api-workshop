@@ -4,45 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-root" content="/aspnet-minimal-api-workshop">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846086013349">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846093361099">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
-    <meta name="robots" content="noindex">
 
     <!-- Primary Meta Tags -->
     <title>Presenter Slides</title>
     <meta name="title" content="Presenter Slides">
+    <meta name="description" content="Each module has a self-contained slide deck. They open in the browser, work offline (no internet needed once the page loads), and print straight to PDF. Present from the site, or download the repo and open the HTML files directly.">
 
     <!-- Canonical -->
-    <link rel="canonical" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/">
-    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/sitemap.xml">
+    <link rel="canonical" href="https://minimalapiworkshop.com/slides/">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://minimalapiworkshop.com/sitemap.xml">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/">
+    <meta property="og:url" content="https://minimalapiworkshop.com/slides/">
     <meta property="og:title" content="Presenter Slides">
+    <meta property="og:description" content="Each module has a self-contained slide deck. They open in the browser, work offline (no internet needed once the page loads), and print straight to PDF. Present from the site, or download the repo and open the HTML files directly.">
     <meta property="og:site_name" content="Minimal API Workshop">
     <meta property="og:locale" content="en_US">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides/">
+    <meta name="twitter:url" content="https://minimalapiworkshop.com/slides/">
     <meta name="twitter:title" content="Presenter Slides">
+    <meta name="twitter:description" content="Each module has a self-contained slide deck. They open in the browser, work offline (no internet needed once the page loads), and print straight to PDF. Present from the site, or download the repo and open the HTML files directly.">
 
     <!-- Alternate Markdown -->
-    <link rel="alternate" type="text/markdown" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/slides.md">
+    <link rel="alternate" type="text/markdown" href="https://minimalapiworkshop.com/slides.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link id="retype-favicon" rel="icon" href="../images/favicon.png" />
-    <link href="../resources/css/retype.css?v=4.6.0.846086013349" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.846093361099" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.846086013349" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.846093361099" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.846086013349" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.846086013349" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.846093361099" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.846093361099" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -57,7 +57,7 @@
             <!-- Logo -->
             <div class="flex items-center justify-between h-full py-2 md:w-75">
                 <div class="flex items-center px-2 md:px-6">
-                    <a id="retype-branding-logo" href="https://cwoodruff.github.io/aspnet-minimal-api-workshop/" class="flex items-center leading-snug text-xl">
+                    <a id="retype-branding-logo" href="https://minimalapiworkshop.com/" class="flex items-center leading-snug text-xl">
                         <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Minimal API Workshop</span>
                     </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 10</span>
                 </div>
@@ -219,48 +219,148 @@
             <div class="relative retype-markdown" id="retype-content">
                 <!-- Rendered if sidebar right is enabled -->
                 <div id="retype-sidebar-right-toggle"></div>
-                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
-                    <ol role="list">
-                        <li class="pr-4">
-                            <a href="../" class="pr-4">
-                                Workshop Home
-                            </a>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
-                            </svg>
-                        </li>
-                        <li class="pr-4">
-                            <a href="../slides/" class="pr-4">
-                                Slides
-                            </a>
-                        </li>
-                    </ol>
-                </nav>
-
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
-
-<div id="protected-content" data="5547.kfSTNjtrAX3zKt/9RPHPAw==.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" class="text-center mt-12 pb-16">
-    <div class="inline-block bg-gray-200 dark:bg-dark-550 dark:text-white p-6 rounded-lg">
-        <div class="-mt-2 pb-6 text-2xl">
-            This page is password protected
-        </div>
-        <div>
-            Enter password:
-            <br>
-            <input id="protected-content-password" type="password" class="border-4 h-8 pl-1 rounded text-2xl text-gray-700 w-75" onkeyup="if (event.keyCode === 13){ document.getElementById('protected-content-ok').click(); }">
-        </div>
-        <div id="protected-content-error" class="transition-opacity opacity-0 text-danger-600">
-            Wrong password!
-        </div>
-        <div class="mt-4">
-            <button id="protected-content-ok" class="no-link inline-flex align-middle items-center font-medium cursor-pointer transition-colors duration-200 ease-out focus:outline-hidden bg-button-primary hover:bg-button-primary-hover text-white px-3 h-8 text-sm rounded">
-                Unlock
-            </button>
-        </div>
-    </div>
+<h1 id="presenter-slides">Presenter Slides</h1>
+<p>Each module has a self-contained slide deck. They open in the browser, work offline (no
+internet needed once the page loads), and print straight to PDF. Present from the site, or
+download the repo and open the HTML files directly.</p>
+<retype-table copy-text="| Deck | Covers |
+|---|---|
+| [Welcome &amp; the Roastery Tour](slides/welcome.html) | The day, the domain, the checkpoint system |
+| [Module 1 — Fundamentals](slides/module-1.html) | Route groups, binding, `TypedResults`, filters, OpenAPI |
+| [Module 2 — Data &amp; Validation](slides/module-2.html) | EF Core, DTOs, validation, `ProblemDetails`, paging |
+| [Module 3 — Security](slides/module-3.html) | Identity, JWT, policies, resource authz, hardening |
+| [Module 4 — Production Readiness](slides/module-4.html) | Caching, background work, resilience, health, tests |
+| [Module 5 — Shipping](slides/module-5.html) | Aspire, containers, versioning |
+| [**Print all decks**](slides/print-all.html) | Every slide stacked, one per page, for a single combined PDF |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Deck</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="welcome.html">Welcome &amp; the Roastery Tour</a></td>
+<td>The day, the domain, the checkpoint system</td>
+</tr>
+<tr>
+<td><a href="module-1.html">Module 1 — Fundamentals</a></td>
+<td>Route groups, binding, <code translate="no" v-pre>TypedResults</code>, filters, OpenAPI</td>
+</tr>
+<tr>
+<td><a href="module-2.html">Module 2 — Data &amp; Validation</a></td>
+<td>EF Core, DTOs, validation, <code translate="no" v-pre>ProblemDetails</code>, paging</td>
+</tr>
+<tr>
+<td><a href="module-3.html">Module 3 — Security</a></td>
+<td>Identity, JWT, policies, resource authz, hardening</td>
+</tr>
+<tr>
+<td><a href="module-4.html">Module 4 — Production Readiness</a></td>
+<td>Caching, background work, resilience, health, tests</td>
+</tr>
+<tr>
+<td><a href="module-5.html">Module 5 — Shipping</a></td>
+<td>Aspire, containers, versioning</td>
+</tr>
+<tr>
+<td><a href="print-all.html"><strong>Print all decks</strong></a></td>
+<td>Every slide stacked, one per page, for a single combined PDF</td>
+</tr>
+</tbody>
+</table>
 </div>
+</retype-table>
+<h2 id="presenting">Presenting</h2>
+<p>Bullet points <strong>build in</strong> one at a time: each press of <kbd>→</kbd> reveals the next
+bullet on a slide, then advances to the next slide. Deep links and the print view show
+every bullet at once.</p>
+<p>The decks are driven entirely by the keyboard:</p>
+<retype-table copy-text="| Key | Action |
+|---|---|
+| &lt;kbd&gt;→&lt;/kbd&gt; &lt;kbd&gt;Space&lt;/kbd&gt; | Next slide |
+| &lt;kbd&gt;←&lt;/kbd&gt; | Previous slide |
+| &lt;kbd&gt;Home&lt;/kbd&gt; / &lt;kbd&gt;End&lt;/kbd&gt; | First / last slide |
+| &lt;kbd&gt;g&lt;/kbd&gt; | Overview grid (click a slide to jump) |
+| &lt;kbd&gt;s&lt;/kbd&gt; | Speaker notes |
+| &lt;kbd&gt;t&lt;/kbd&gt; | Light / dark theme |
+| &lt;kbd&gt;f&lt;/kbd&gt; | Fullscreen |
+| &lt;kbd&gt;p&lt;/kbd&gt; | Print (use your browser's &quot;Save as PDF&quot;) |
+| &lt;kbd&gt;?&lt;/kbd&gt; | Keyboard help |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><kbd>→</kbd> <kbd>Space</kbd></td>
+<td>Next slide</td>
+</tr>
+<tr>
+<td><kbd>←</kbd></td>
+<td>Previous slide</td>
+</tr>
+<tr>
+<td><kbd>Home</kbd> / <kbd>End</kbd></td>
+<td>First / last slide</td>
+</tr>
+<tr>
+<td><kbd>g</kbd></td>
+<td>Overview grid (click a slide to jump)</td>
+</tr>
+<tr>
+<td><kbd>s</kbd></td>
+<td>Speaker notes</td>
+</tr>
+<tr>
+<td><kbd>t</kbd></td>
+<td>Light / dark theme</td>
+</tr>
+<tr>
+<td><kbd>f</kbd></td>
+<td>Fullscreen</td>
+</tr>
+<tr>
+<td><kbd>p</kbd></td>
+<td>Print (use your browser&#x27;s &quot;Save as PDF&quot;)</td>
+</tr>
+<tr>
+<td><kbd>?</kbd></td>
+<td>Keyboard help</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>Slides deep-link by number (<code translate="no" v-pre>…/module-1.html#5</code>), so you can hand out a link to a specific
+slide, and a refresh keeps your place. On a touch screen, swipe left and right.</p>
+<h2 id="making-a-pdf-handout">Making a PDF handout</h2>
+<p>For one deck: open it, press <kbd>p</kbd> (or your browser&#x27;s Print), and choose <strong>Save as
+PDF</strong> — the print stylesheet lays every slide out one per page. For the whole set at once,
+open <a href="print-all.html">Print all decks</a> and use its <strong>Print / Save as PDF</strong> button.</p>
+<h2 id="changing-the-logo">Changing the logo</h2>
+<p>The title slides and the print header use an inline SVG logo (it follows the theme colour).
+To use your own, replace the <code translate="no" v-pre>LOGO_SVG</code> value at the top of <code translate="no" v-pre>slides-src/build.py</code> with your
+inline SVG — use <code translate="no" v-pre>currentColor</code> for fills/strokes so it adapts to light and dark — then
+regenerate.</p>
+<h2 id="editing-the-decks">Editing the decks</h2>
+<p>The decks are generated from a single source so they stay consistent. Edit the content in
+<code translate="no" v-pre>slides-src/build.py</code> and regenerate:</p>
+<div id="editing-the-decks-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">python3 slides-src/build.py</code></pre>
+</doc-codeblock></div>
+<p>This rewrites the HTML files in <code translate="no" v-pre>docs/slides/</code>. There are no build dependencies beyond
+Python 3.</p>
+
                 
                 <!-- Required only on API pages -->
                 <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>
