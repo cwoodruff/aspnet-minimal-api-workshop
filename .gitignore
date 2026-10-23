@@ -60,3 +60,4 @@ nunit-*.xml
 
 .idea*
 /docs/.retype
+/docs/retype.manifest
