@@ -2,3 +2,4 @@ label: Welcome
 order: 50
 icon: book
 expanded: false
+visibility: protected

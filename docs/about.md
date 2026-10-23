@@ -1,6 +1,7 @@
 ---
 label: ABOUT
 layout: page
+visibility: protected
 ---
 # About the Workshop
 

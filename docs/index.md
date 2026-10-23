@@ -2,6 +2,7 @@
 order: 100
 icon: home
 label: Workshop Home
+visibility: protected
 ---
 # Building Secure and Scalable Minimal APIs with ASP.NET 10
 

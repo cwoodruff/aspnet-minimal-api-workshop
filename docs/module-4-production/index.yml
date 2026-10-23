@@ -2,3 +2,4 @@ label: "Module 4: Production Readiness"
 order: 37
 icon: pulse
 expanded: false
+visibility: protected

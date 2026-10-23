@@ -1,6 +1,7 @@
 ---
 label: LICENSE
 layout: page
+visibility: protected
 ---
 # License for the Workshop
 

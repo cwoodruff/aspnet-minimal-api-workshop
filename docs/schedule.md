@@ -1,6 +1,7 @@
 ---
 order: 80
 icon: calendar
+visibility: protected
 ---
 # Schedule
 

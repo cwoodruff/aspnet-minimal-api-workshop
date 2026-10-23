@@ -2,6 +2,7 @@
 order: 60
 icon: desktop-download
 label: Setting Up Your Machine
+visibility: protected
 ---
 # Setting Up Your Machine
 
