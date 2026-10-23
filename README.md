@@ -137,15 +137,21 @@ retype watch --key "$RETYPE_KEY" --password "$RETYPE_PASSWORD" # live preview
 GitHub Actions publishes it to GitHub Pages on every push to `main`
 (`.github/workflows/retype-action.yml`).
 
-The workshop pages are protected and require a Retype Pro license. Before publishing,
-configure these repository **Settings → Secrets and variables → Actions** secrets:
+The workshop pages use `visibility: protected` and require a Retype Pro license.
+Before publishing, configure these repository **Settings → Secrets and variables →
+Actions** secrets:
 
 - `RETYPE_KEY`: a valid Retype license key for `cwoodruff.github.io`.
 - `RETYPE_PASSWORD`: the password attendees use to unlock protected pages.
 
 The workflow checks that both secrets are set and passes them to the Retype build
 action's `key` and `password` inputs. Do not commit either value to the repository.
-For local builds and previews, export both variables before running the commands above.
+For local builds and previews, set both environment variables and pass them without
+saving credentials in `docs/retype.yml`:
+
+```bash
+retype build --key "$RETYPE_KEY" --password "$RETYPE_PASSWORD"   # run from docs
+```
 
 ## License
 
