@@ -1,0 +1,156 @@
+{
+  "version": "4.6.0",
+  "created": "2026-10-23T13:27:39Z",
+  "files": [
+    {
+      "path": ".nojekyll"
+    },
+    {
+      "path": "404.html"
+    },
+    {
+      "path": "about.md"
+    },
+    {
+      "path": "index.md"
+    },
+    {
+      "path": "introduction.md"
+    },
+    {
+      "path": "license.md"
+    },
+    {
+      "path": "llms.txt"
+    },
+    {
+      "path": "module-1-fundamentals/concepts.md"
+    },
+    {
+      "path": "module-1-fundamentals/lab.md"
+    },
+    {
+      "path": "module-2-data/concepts.md"
+    },
+    {
+      "path": "module-2-data/lab.md"
+    },
+    {
+      "path": "module-3-security/concepts.md"
+    },
+    {
+      "path": "module-3-security/lab.md"
+    },
+    {
+      "path": "module-4-production/concepts.md"
+    },
+    {
+      "path": "module-4-production/lab.md"
+    },
+    {
+      "path": "module-5-shipping/concepts.md"
+    },
+    {
+      "path": "module-5-shipping/lab.md"
+    },
+    {
+      "path": "prerequisites.md"
+    },
+    {
+      "path": "resources/css/retype.css"
+    },
+    {
+      "path": "resources/fonts/Inter-italic-latin-var.woff2"
+    },
+    {
+      "path": "resources/fonts/Inter-roman-latin-var.woff2"
+    },
+    {
+      "path": "resources/js/config.js"
+    },
+    {
+      "path": "resources/js/instagram.js"
+    },
+    {
+      "path": "resources/js/lunr.js"
+    },
+    {
+      "path": "resources/js/mermaid.js"
+    },
+    {
+      "path": "resources/js/prism.js"
+    },
+    {
+      "path": "resources/js/retype.js"
+    },
+    {
+      "path": "resources/js/search.json"
+    },
+    {
+      "path": "resources/lunr.js.LICENSE.txt"
+    },
+    {
+      "path": "resources/mermaid.js.LICENSE.txt"
+    },
+    {
+      "path": "resources/prism.js.LICENSE.txt"
+    },
+    {
+      "path": "resources/retype.js.LICENSE.txt"
+    },
+    {
+      "path": "resources/retype.LICENSE.txt"
+    },
+    {
+      "path": "robots.txt"
+    },
+    {
+      "path": "schedule.md"
+    },
+    {
+      "path": "setup.md"
+    },
+    {
+      "path": "sitemap.xml"
+    },
+    {
+      "path": "slides.md"
+    },
+    {
+      "path": "slides/module-1.html"
+    },
+    {
+      "path": "slides/module-2.html"
+    },
+    {
+      "path": "slides/module-3.html"
+    },
+    {
+      "path": "slides/module-4.html"
+    },
+    {
+      "path": "slides/module-5.html"
+    },
+    {
+      "path": "slides/print-all.html"
+    },
+    {
+      "path": "slides/welcome.html"
+    },
+    {
+      "path": "welcome/index.html"
+    },
+    {
+      "path": "welcome/welcome.md"
+    },
+    {
+      "path": "wrap-up/resources.md"
+    },
+    {
+      "path": "wrap-up/retrospective.md"
+    },
+    {
+      "path": "wrap-up/review.md"
+    }
+  ]
+}
