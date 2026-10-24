@@ -33,7 +33,9 @@ flowchart LR
 
 **`MapIdentityApi<TUser>()`** gives you register, login, refresh, confirm-email, password-reset, and account-management endpoints for free. It is a superb starting point for account management.
 
-Its `/login` endpoint, however, signs in through Identity's own bearer-token scheme (`Identity.Bearer`). That scheme is registered by `AddIdentityApiEndpoints<TUser>()`, the all-in-one setup. Roastery uses the leaner `AddIdentityCore<TUser>().AddApiEndpoints()` instead, because we want JWT bearer to be the *only* authentication scheme. `AddApiEndpoints()` registers what the endpoints need (token providers, a no-op email sender), but **not** the `Identity.Bearer` scheme. So in Roastery, `/register` works and `/login` returns `500` with "No sign-in authentication handlers are registered… Identity.Bearer". That is expected, and it is a useful lesson: the two setup methods look interchangeable and are not.
+Its `/login` endpoint, however, signs in through Identity's own bearer-token scheme (`Identity.Bearer`), and the token it returns is an opaque, data-protected string, not a JWT. The all-in-one `AddIdentityApiEndpoints<TUser>()` registers that scheme for you. Roastery uses the leaner `AddIdentityCore<TUser>().AddApiEndpoints()`, which registers what the endpoints need (sign-in manager, token providers, a no-op email sender) but **not** the scheme. Without it, `/login` fails with `500` and "No sign-in authentication handlers are registered… Identity.Bearer". So we register it ourselves with one call, `.AddBearerToken(IdentityConstants.BearerScheme)`, next to JWT bearer (shown below). The two setup methods look interchangeable and are not.
+
+JWT bearer stays the **default** scheme, so the endpoints only accept our JWTs. An Identity token from `/login` gets `401` from `/api/orders`: it carries none of our claims, and nothing is configured to read it.
 
 **Issuing your own JWT** gives you control over the claims. Roastery needs a `customer_id` claim and a `role` claim so that authorization can work without a database round-trip on every request.
 
@@ -101,7 +103,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
             ClockSkew = TimeSpan.FromSeconds(30),
         };
-    });
+    })
+    // Lets MapIdentityApi's /login and /refresh work. JWT stays the default scheme.
+    .AddBearerToken(IdentityConstants.BearerScheme);
 ```
 
 The signing key never lives in `appsettings.json`. In development, use user secrets (run this in `src/Roastery.Api`, the project folder):

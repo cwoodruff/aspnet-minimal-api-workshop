@@ -126,8 +126,8 @@ auth.MapIdentityApi<RoasteryUser>();
 
 Run the app and open Scalar: you now have `/api/auth/register`, `/login`, `/refresh`, `/manage/info`, and more.
 
-!!! warning Skip the `/login` request in `module-3.http`
-The first request in the file, `POST /api/auth/login`, returns `500` ("No sign-in authentication handlers are registered… Identity.Bearer"). That is expected. Identity's `/login` signs in with the `Identity.Bearer` scheme, which `AddIdentityApiEndpoints<TUser>()` registers and `AddIdentityCore<TUser>().AddApiEndpoints()` does not. We chose `AddIdentityCore` on purpose so JWT bearer is our only scheme; the price is that `/login` cannot work. Use Identity's endpoints for account management, and get tokens from `POST /api/auth/token`, which you build next.
+!!! warning `/login` returns `500` until Step 3
+The first request in the file, `POST /api/auth/login`, fails for now with "No sign-in authentication handlers are registered… Identity.Bearer". Identity's `/login` signs in through its own `Identity.Bearer` scheme, and `AddIdentityCore<TUser>().AddApiEndpoints()` does not register it. Step 3 adds it with `.AddBearerToken(IdentityConstants.BearerScheme)`. After that, `/login` returns `200` with an opaque Identity token that our endpoints reject with `401`, because they only accept the JWTs from `POST /api/auth/token`, which you build next.
 !!!
 
 ## Step 2: Issue a JWT with roles and customer id
@@ -257,7 +257,7 @@ Some editors do not resolve `{{customerLogin.response.body.$.accessToken}}` (or 
 
 ## Step 3: Validate tokens and declare policies
 
-Add the `AddAuthentication().AddJwtBearer(...)` block from the concepts page (it uses the `jwt` variable from Step 2), then the policies:
+Add the `AddAuthentication().AddJwtBearer(...).AddBearerToken(IdentityConstants.BearerScheme)` block from the concepts page (it uses the `jwt` variable from Step 2). Send the `/login` request again: it now returns `200` with an opaque Identity token (`CfDJ8…`, not a three-part JWT). Copy it; in Step 6 you will see the locked-down endpoints reject it. Then add the policies:
 
 ```csharp
 builder.Services.AddAuthorizationBuilder()
@@ -481,6 +481,7 @@ Send the verification block in `module-3.http`. Every request has its expected s
 | `POST /api/products` with no token | `401` |
 | `POST /api/products` with `@customerToken` | `403` |
 | `POST /api/products` with `@staffToken` | `201` |
+| `GET /api/orders` with the Identity token from `/login` (paste it as `Authorization: Bearer …`) | `401`: our endpoints accept only our JWTs |
 | `POST /api/orders` with `@customerToken`, body carries no customer id | `201`, and the order belongs to Sam (`customerId: 1`) |
 | `GET /api/orders/{that order's id}` with `@customerToken` | `200` |
 | `GET /api/orders/2` (Jordan's order) with `@customerToken` | `404` |
@@ -503,7 +504,7 @@ That is OWASP API1 again, and the checkpoint ships with it on purpose. Fix it so
 
 ## Stretch goals
 
-- Add refresh tokens to `/api/auth/token`: return a `refreshToken` alongside `accessToken`, store it against the user, and add `POST /api/auth/token/refresh`. Set `Jwt:LifetimeMinutes` to `2` to test it. (Identity's own `/api/auth/refresh` only accepts tokens from its `Identity.Bearer` scheme, which Step 1 explains we do not register.)
+- Add refresh tokens to `/api/auth/token`: return a `refreshToken` alongside `accessToken`, store it against the user, and add `POST /api/auth/token/refresh`. Set `Jwt:LifetimeMinutes` to `2` to test it. (Identity's own `/api/auth/refresh` works, but it refreshes Identity's opaque tokens, not our JWTs.)
 - Add an `ApiKey` authentication scheme for a partner integration (a header, a lookup in configuration) and show that a single endpoint can accept either scheme with `.RequireAuthorization(p => p.AddAuthenticationSchemes("Bearer", "ApiKey").RequireAuthenticatedUser())`.
 - Replace `RequireRole("Staff")` with a claims-based `permission` scheme (`orders:write`, `products:write`) and issue the claims in the token.
 
@@ -511,7 +512,8 @@ That is OWASP API1 again, and the checkpoint ships with it on purpose. Fix it so
 
 - **Everything returns 401 even with a token.** `UseAuthorization` is before `UseAuthentication`, or the `Use` calls come after the `Map` calls.
 - **`IDX10653: The encryption algorithm … key size`.** The signing key is shorter than 32 bytes.
-- **`/api/auth/login` returns 500.** Expected with `AddIdentityCore`; see Step 1. Use `/api/auth/token`.
+- **`/api/auth/login` returns 500.** The `.AddBearerToken(IdentityConstants.BearerScheme)` call from Step 3 is missing. `AddIdentityCore` does not register Identity's bearer scheme for you.
+- **The `/login` token gets `401` everywhere.** Expected: the endpoints accept only our JWTs. Use `/api/auth/token`.
 - **`user-secrets` says it cannot find a project.** Run it in `src/Roastery.Api`, not the repo root.
 - **`CreatedAtRoute` throws "No route matches the supplied values".** `GetProduct` lost its `.WithName("GetProduct")` in the restructure.
 - **Sudden `429` on a token request.** The `"auth"` window is shared by every `/api/auth/*` call; wait a minute.

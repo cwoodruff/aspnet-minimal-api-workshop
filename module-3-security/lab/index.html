@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194921809">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846195261240">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846194921809" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846195261240" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194921809" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846195261240" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194921809" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194921809" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846195261240" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846195261240" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -341,8 +341,8 @@ auth.MapIdentityApi&lt;RoasteryUser&gt;();</code></pre>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>warning Skip the <code translate="no" v-pre>/login</code> request in <code translate="no" v-pre>module-3.http</code></h5>
-<p>The first request in the file, <code translate="no" v-pre>POST /api/auth/login</code>, returns <code translate="no" v-pre>500</code> (&quot;No sign-in authentication handlers are registered… Identity.Bearer&quot;). That is expected. Identity&#x27;s <code translate="no" v-pre>/login</code> signs in with the <code translate="no" v-pre>Identity.Bearer</code> scheme, which <code translate="no" v-pre>AddIdentityApiEndpoints&lt;TUser&gt;()</code> registers and <code translate="no" v-pre>AddIdentityCore&lt;TUser&gt;().AddApiEndpoints()</code> does not. We chose <code translate="no" v-pre>AddIdentityCore</code> on purpose so JWT bearer is our only scheme; the price is that <code translate="no" v-pre>/login</code> cannot work. Use Identity&#x27;s endpoints for account management, and get tokens from <code translate="no" v-pre>POST /api/auth/token</code>, which you build next.</p>
+            <h5>warning <code translate="no" v-pre>/login</code> returns <code translate="no" v-pre>500</code> until Step 3</h5>
+<p>The first request in the file, <code translate="no" v-pre>POST /api/auth/login</code>, fails for now with &quot;No sign-in authentication handlers are registered… Identity.Bearer&quot;. Identity&#x27;s <code translate="no" v-pre>/login</code> signs in through its own <code translate="no" v-pre>Identity.Bearer</code> scheme, and <code translate="no" v-pre>AddIdentityCore&lt;TUser&gt;().AddApiEndpoints()</code> does not register it. Step 3 adds it with <code translate="no" v-pre>.AddBearerToken(IdentityConstants.BearerScheme)</code>. After that, <code translate="no" v-pre>/login</code> returns <code translate="no" v-pre>200</code> with an opaque Identity token that our endpoints reject with <code translate="no" v-pre>401</code>, because they only accept the JWTs from <code translate="no" v-pre>POST /api/auth/token</code>, which you build next.</p>
         </div>
     </div>
 </div>
@@ -485,7 +485,7 @@ auth.MapTokenEndpoint();</code></pre>
     </div>
 </div>
 <h2 id="step-3-validate-tokens-and-declare-policies">Step 3: Validate tokens and declare policies</h2>
-<p>Add the <code translate="no" v-pre>AddAuthentication().AddJwtBearer(...)</code> block from the concepts page (it uses the <code translate="no" v-pre>jwt</code> variable from Step 2), then the policies:</p>
+<p>Add the <code translate="no" v-pre>AddAuthentication().AddJwtBearer(...).AddBearerToken(IdentityConstants.BearerScheme)</code> block from the concepts page (it uses the <code translate="no" v-pre>jwt</code> variable from Step 2). Send the <code translate="no" v-pre>/login</code> request again: it now returns <code translate="no" v-pre>200</code> with an opaque Identity token (<code translate="no" v-pre>CfDJ8…</code>, not a three-part JWT). Copy it; in Step 6 you will see the locked-down endpoints reject it. Then add the policies:</p>
 <div id="step-3-validate-tokens-and-declare-policies-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddAuthorizationBuilder()
     .AddPolicy(&quot;Staff&quot;, p =&gt; p.RequireRole(&quot;Staff&quot;))
@@ -689,6 +689,7 @@ app.MapScalarApiReference();</code></pre>
 | `POST /api/products` with no token | `401` |
 | `POST /api/products` with `@customerToken` | `403` |
 | `POST /api/products` with `@staffToken` | `201` |
+| `GET /api/orders` with the Identity token from `/login` (paste it as `Authorization: Bearer …`) | `401`: our endpoints accept only our JWTs |
 | `POST /api/orders` with `@customerToken`, body carries no customer id | `201`, and the order belongs to Sam (`customerId: 1`) |
 | `GET /api/orders/{that order's id}` with `@customerToken` | `200` |
 | `GET /api/orders/2` (Jordan's order) with `@customerToken` | `404` |
@@ -720,6 +721,10 @@ app.MapScalarApiReference();</code></pre>
 <tr>
 <td><code translate="no" v-pre>POST /api/products</code> with <code translate="no" v-pre>@staffToken</code></td>
 <td><code translate="no" v-pre>201</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/orders</code> with the Identity token from <code translate="no" v-pre>/login</code> (paste it as <code translate="no" v-pre>Authorization: Bearer …</code>)</td>
+<td><code translate="no" v-pre>401</code>: our endpoints accept only our JWTs</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>POST /api/orders</code> with <code translate="no" v-pre>@customerToken</code>, body carries no customer id</td>
@@ -793,7 +798,7 @@ app.MapScalarApiReference();</code></pre>
 </div>
 <h2 id="stretch-goals">Stretch goals</h2>
 <ul>
-<li>Add refresh tokens to <code translate="no" v-pre>/api/auth/token</code>: return a <code translate="no" v-pre>refreshToken</code> alongside <code translate="no" v-pre>accessToken</code>, store it against the user, and add <code translate="no" v-pre>POST /api/auth/token/refresh</code>. Set <code translate="no" v-pre>Jwt:LifetimeMinutes</code> to <code translate="no" v-pre>2</code> to test it. (Identity&#x27;s own <code translate="no" v-pre>/api/auth/refresh</code> only accepts tokens from its <code translate="no" v-pre>Identity.Bearer</code> scheme, which Step 1 explains we do not register.)</li>
+<li>Add refresh tokens to <code translate="no" v-pre>/api/auth/token</code>: return a <code translate="no" v-pre>refreshToken</code> alongside <code translate="no" v-pre>accessToken</code>, store it against the user, and add <code translate="no" v-pre>POST /api/auth/token/refresh</code>. Set <code translate="no" v-pre>Jwt:LifetimeMinutes</code> to <code translate="no" v-pre>2</code> to test it. (Identity&#x27;s own <code translate="no" v-pre>/api/auth/refresh</code> works, but it refreshes Identity&#x27;s opaque tokens, not our JWTs.)</li>
 <li>Add an <code translate="no" v-pre>ApiKey</code> authentication scheme for a partner integration (a header, a lookup in configuration) and show that a single endpoint can accept either scheme with <code translate="no" v-pre>.RequireAuthorization(p =&gt; p.AddAuthenticationSchemes(&quot;Bearer&quot;, &quot;ApiKey&quot;).RequireAuthenticatedUser())</code>.</li>
 <li>Replace <code translate="no" v-pre>RequireRole(&quot;Staff&quot;)</code> with a claims-based <code translate="no" v-pre>permission</code> scheme (<code translate="no" v-pre>orders:write</code>, <code translate="no" v-pre>products:write</code>) and issue the claims in the token.</li>
 </ul>
@@ -801,7 +806,8 @@ app.MapScalarApiReference();</code></pre>
 <ul>
 <li><strong>Everything returns 401 even with a token.</strong> <code translate="no" v-pre>UseAuthorization</code> is before <code translate="no" v-pre>UseAuthentication</code>, or the <code translate="no" v-pre>Use</code> calls come after the <code translate="no" v-pre>Map</code> calls.</li>
 <li><strong><code translate="no" v-pre>IDX10653: The encryption algorithm … key size</code>.</strong> The signing key is shorter than 32 bytes.</li>
-<li><strong><code translate="no" v-pre>/api/auth/login</code> returns 500.</strong> Expected with <code translate="no" v-pre>AddIdentityCore</code>; see Step 1. Use <code translate="no" v-pre>/api/auth/token</code>.</li>
+<li><strong><code translate="no" v-pre>/api/auth/login</code> returns 500.</strong> The <code translate="no" v-pre>.AddBearerToken(IdentityConstants.BearerScheme)</code> call from Step 3 is missing. <code translate="no" v-pre>AddIdentityCore</code> does not register Identity&#x27;s bearer scheme for you.</li>
+<li><strong>The <code translate="no" v-pre>/login</code> token gets <code translate="no" v-pre>401</code> everywhere.</strong> Expected: the endpoints accept only our JWTs. Use <code translate="no" v-pre>/api/auth/token</code>.</li>
 <li><strong><code translate="no" v-pre>user-secrets</code> says it cannot find a project.</strong> Run it in <code translate="no" v-pre>src/Roastery.Api</code>, not the repo root.</li>
 <li><strong><code translate="no" v-pre>CreatedAtRoute</code> throws &quot;No route matches the supplied values&quot;.</strong> <code translate="no" v-pre>GetProduct</code> lost its <code translate="no" v-pre>.WithName(&quot;GetProduct&quot;)</code> in the restructure.</li>
 <li><strong>Sudden <code translate="no" v-pre>429</code> on a token request.</strong> The <code translate="no" v-pre>&quot;auth&quot;</code> window is shared by every <code translate="no" v-pre>/api/auth/*</code> call; wait a minute.</li>

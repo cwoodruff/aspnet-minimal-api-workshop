@@ -392,12 +392,12 @@ app.MapProductEndpoints(); // endpoints come after both
 // principal, denied   -&gt; 403 Forbidden</code></pre>
   
 </section>
-<section class="slide" data-notes="Roastery uses both: Identity for accounts, a small /api/auth/token endpoint for tokens. AddIdentityCore().AddApiEndpoints() does not register Identity.Bearer, so Identity&#x27;s /login returns 500 here. That is expected; the two setup methods are not interchangeable.">
+<section class="slide" data-notes="Roastery uses both: Identity for accounts, a small /api/auth/token endpoint for tokens. AddIdentityCore().AddApiEndpoints() does not register the Identity.Bearer scheme, so we add .AddBearerToken(IdentityConstants.BearerScheme); without it /login returns 500. JWT stays the default, so the /login token gets 401 from our endpoints.">
   <h2>Two ways to get a token</h2>
   <div class="cols">
     <div class="col frag"><h3>MapIdentityApi&lt;T&gt;()</h3><ul class="bullets"><li>Register, confirm, reset for free</li>
 <li>Great for account management</li>
-<li><code>/login</code> needs the <code>Identity.Bearer</code> scheme</li></ul></div>
+<li><code>/login</code> returns an opaque token, not a JWT</li></ul></div>
     <div class="col frag"><h3>Issue your own JWT</h3><ul class="bullets"><li>Control the claims</li>
 <li>Add <code>role</code> + <code>customer_id</code></li>
 <li>Authz without a DB hit</li></ul></div>
