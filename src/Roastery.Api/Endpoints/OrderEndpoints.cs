@@ -43,8 +43,13 @@ public static class OrderEndpoints
             .Where(o => status == null || o.Status == status);
 
         // Customers see only their own orders; staff see everything.
-        if (!user.IsInRole("Staff") && int.TryParse(user.FindFirstValue("customer_id"), out var cid))
+        if (!user.IsInRole("Staff"))
+        {
+            // Fail closed: an account with no customer record (e.g. fresh from /register) sees nothing, not everything.
+            if (!int.TryParse(user.FindFirstValue("customer_id"), out var cid))
+                return TypedResults.Ok(new PagedResult<OrderSummaryDto>([], page, pageSize, 0));
             orders = orders.Where(o => o.CustomerId == cid);
+        }
 
         var ordered = orders.OrderByDescending(o => o.PlacedAt);
         var total = await ordered.CountAsync(ct);
@@ -67,10 +72,14 @@ public static class OrderEndpoints
         return result.Succeeded ? TypedResults.Ok(order.ToDto()) : TypedResults.NotFound();
     }
 
-    static async Task<Results<CreatedAtRoute<OrderDto>, ValidationProblem>> CreateOrder(
+    static async Task<Results<CreatedAtRoute<OrderDto>, ValidationProblem, ForbidHttpResult>> CreateOrder(
         CreateOrderRequest request, ClaimsPrincipal user, RoasteryDbContext db,
         IProductPricing pricing, PaymentClient payments, TimeProvider clock, CancellationToken ct)
     {
+        // Identity comes from the token, never the request body (OWASP API1). No customer record, no orders.
+        if (!int.TryParse(user.FindFirstValue("customer_id"), out var customerId))
+            return TypedResults.Forbid();
+
         var errors = new Dictionary<string, string[]>();
         var priced = new Dictionary<int, Product>();
         foreach (var (line, i) in request.Lines.Select((l, i) => (l, i)))
@@ -84,10 +93,6 @@ public static class OrderEndpoints
                 priced[line.ProductId] = product;
         }
         if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
-
-        // Identity comes from the token, never the request body (OWASP API1).
-        var customerId = int.Parse(user.FindFirstValue("customer_id")
-            ?? throw new InvalidOperationException("Token is missing the customer_id claim."));
 
         var order = new Order
         {

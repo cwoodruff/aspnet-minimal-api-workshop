@@ -706,7 +706,7 @@ def deck_m3():
             ["Issue JWTs with role and <code>customer_id</code> claims",
              "Lock products to Staff; orders to the authenticated customer",
              "Verify: 401 · 403 · 404-not-403 · 429 all behave",
-             "Discuss: a self-registered user with no <code>customer_id</code> — fail closed"],
+             "Fail closed: no <code>customer_id</code> → empty list, 403 on create"],
             "checkpoint-3"),
     ]
     return build_deck("module-3.html", "Module 3 — Security", s)
