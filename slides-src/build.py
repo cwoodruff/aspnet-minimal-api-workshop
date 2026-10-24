@@ -655,10 +655,10 @@ def deck_m3():
              notes="A very common bug: UseAuthorization before UseAuthentication."),
         twocol("Two ways to get a token",
                "MapIdentityApi<T>()",
-               ["Register, confirm, reset for free", "Great for account management", "<code>/login</code> needs the <code>Identity.Bearer</code> scheme"],
+               ["Register, confirm, reset for free", "Great for account management", "<code>/login</code> returns an opaque token, not a JWT"],
                "Issue your own JWT",
                ["Control the claims", "Add <code>role</code> + <code>customer_id</code>", "Authz without a DB hit"],
-               notes="Roastery uses both: Identity for accounts, a small /api/auth/token endpoint for tokens. AddIdentityCore().AddApiEndpoints() does not register Identity.Bearer, so Identity's /login returns 500 here. That is expected; the two setup methods are not interchangeable."),
+               notes="Roastery uses both: Identity for accounts, a small /api/auth/token endpoint for tokens. AddIdentityCore().AddApiEndpoints() does not register the Identity.Bearer scheme, so we add .AddBearerToken(IdentityConstants.BearerScheme); without it /login returns 500. JWT stays the default, so the /login token gets 401 from our endpoints."),
         code("Validating the token", "csharp",
              "builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n"
              "    .AddJwtBearer(o => o.TokenValidationParameters = new()\n"
