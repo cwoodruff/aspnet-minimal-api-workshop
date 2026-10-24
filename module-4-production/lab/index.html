@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846195738017">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846195899359">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846195738017" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846195899359" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846195738017" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846195899359" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846195738017" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846195738017" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846195899359" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846195899359" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -402,7 +402,8 @@ public class PaymentDeclinedException(string reason) : Exception(reason);
 /// &lt;summary&gt;Typed client for the (deliberately flaky) Roastery.Payments service.&lt;/summary&gt;
 public class PaymentClient(HttpClient http, ILogger&lt;PaymentClient&gt; log)
 {
-    public async Task&lt;ChargeReceipt&gt; ChargeAsync(decimal amount, CancellationToken ct)
+    // Virtual so tests can substitute a client that never calls the network.
+    public virtual async Task&lt;ChargeReceipt&gt; ChargeAsync(decimal amount, CancellationToken ct)
     {
         var response = await http.PostAsJsonAsync(&quot;/charge&quot;, new ChargeRequest(amount), ct);
         if (!response.IsSuccessStatusCode)
@@ -522,7 +523,7 @@ dotnet sln src/Roastery.slnx add src/Roastery.Tests   # optional: lets your IDE 
 <p>Create three files in <code translate="no" v-pre>src/Roastery.Tests</code>:</p>
 <ul>
 <li><strong><code translate="no" v-pre>TestAuthHandler.cs</code></strong>: the handler from the concepts page, plus <code translate="no" v-pre>AsStaff()</code> / <code translate="no" v-pre>AsCustomer(int id)</code> extensions on <code translate="no" v-pre>HttpClient</code> that set the <code translate="no" v-pre>X-Test-User</code> header.</li>
-<li><strong><code translate="no" v-pre>AlwaysApprovePaymentClient.cs</code></strong>: a <code translate="no" v-pre>PaymentClient</code> subclass for the factory to register in place of the real one.</li>
+<li><strong><code translate="no" v-pre>AlwaysApprovePaymentClient.cs</code></strong>: a <code translate="no" v-pre>PaymentClient</code> subclass that overrides <code translate="no" v-pre>ChargeAsync</code> to approve instantly, for the factory to register in place of the real one.</li>
 <li><strong><code translate="no" v-pre>RoasteryFactory.cs</code></strong>: a <code translate="no" v-pre>WebApplicationFactory&lt;Program&gt;</code> that swaps in in-memory SQLite, the payment client, and the test auth scheme.</li>
 </ul>
 <doc-panel id="testauthhandlercs-client-extensions" collapsed>
@@ -558,6 +559,8 @@ public class AlwaysApprovePaymentClient() : PaymentClient(
     new HttpClient { BaseAddress = new Uri(&quot;http://payments.test&quot;) },
     new Microsoft.Extensions.Logging.Abstractions.NullLogger&lt;PaymentClient&gt;())
 {
+    public override Task&lt;ChargeReceipt&gt; ChargeAsync(decimal amount, CancellationToken ct) =&gt;
+        Task.FromResult(new ChargeReceipt($&quot;test-{Guid.NewGuid():N}&quot;, amount, DateTimeOffset.UtcNow));
 }</code></pre>
 </doc-codeblock></div>
 </doc-panel>
@@ -621,7 +624,7 @@ public class RoasteryFactory : WebApplicationFactory&lt;Program&gt;
 <ul>
 <li><strong><code translate="no" v-pre>UseEnvironment(&quot;Testing&quot;)</code></strong> keeps the app out of <code translate="no" v-pre>Development</code>, so the startup block in <code translate="no" v-pre>Program.cs</code> that migrates the file database and seeds Identity users never runs. The factory creates the schema itself with <code translate="no" v-pre>EnsureCreated()</code> and calls <code translate="no" v-pre>Seed.RunAsync</code> so products, customers, and orders 1 and 2 exist.</li>
 <li><strong><code translate="no" v-pre>AddAuthentication(&quot;Test&quot;)</code></strong> registers the test scheme and makes it the default, so the <code translate="no" v-pre>X-Test-User</code> header decides who the caller is, and the real <code translate="no" v-pre>Staff</code> and <code translate="no" v-pre>OwnsOrder</code> policies run against that identity.</li>
-<li><strong><code translate="no" v-pre>RemoveAll&lt;PaymentClient&gt;()</code></strong> drops the typed-client registration and puts <code translate="no" v-pre>AlwaysApprovePaymentClient</code> in its place. Be aware that this does not actually stub anything yet: <code translate="no" v-pre>ChargeAsync</code> is not <code translate="no" v-pre>virtual</code>, so the subclass cannot override it, and a call would still try to <code translate="no" v-pre>POST</code> to <code translate="no" v-pre>http://payments.test</code>. None of the four tests below place an order, so it does not bite until the stretch goal.</li>
+<li><strong><code translate="no" v-pre>RemoveAll&lt;PaymentClient&gt;()</code></strong> drops the typed-client registration and puts <code translate="no" v-pre>AlwaysApprovePaymentClient</code> in its place. Its <code translate="no" v-pre>ChargeAsync</code> override returns a fake receipt without touching the network, which is why <code translate="no" v-pre>PaymentClient.ChargeAsync</code> is <code translate="no" v-pre>virtual</code>. Forget <code translate="no" v-pre>virtual</code> and the subclass only <em>hides</em> the method; the handler still calls the real one, which tries to <code translate="no" v-pre>POST</code> to <code translate="no" v-pre>http://payments.test</code> and turns the order into a <code translate="no" v-pre>500</code>.</li>
 </ul>
 <p>Write these four tests in <code translate="no" v-pre>OrderApiTests.cs</code>, using <code translate="no" v-pre>IClassFixture&lt;RoasteryFactory&gt;</code> and a client created with <code translate="no" v-pre>new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }</code>:</p>
 <div id="step-6-integration-tests-code-2" class="codeblock-wrapper"><doc-codeblock>
@@ -657,7 +660,7 @@ public class RoasteryFactory : WebApplicationFactory&lt;Program&gt;
 <ul>
 <li>Add <code translate="no" v-pre>GET /api/orders/{id}/events</code> that streams status changes with <code translate="no" v-pre>TypedResults.ServerSentEvents(...)</code>, fed by a second channel. Watch it in the browser.</li>
 <li>Load-test the menu with <code translate="no" v-pre>k6</code> or <code translate="no" v-pre>bombardier</code> before and after output caching and compare requests per second.</li>
-<li>Add a test that places an order and asserts stock was decremented, using <code translate="no" v-pre>TimeProvider</code> to pin <code translate="no" v-pre>PlacedAt</code>. First make <code translate="no" v-pre>PaymentClient.ChargeAsync</code> <code translate="no" v-pre>virtual</code> and override it in <code translate="no" v-pre>AlwaysApprovePaymentClient</code> to return a fake <code translate="no" v-pre>ChargeReceipt</code>; otherwise the test makes a real network call and fails.</li>
+<li>Add a test that places an order and asserts stock was decremented, using <code translate="no" v-pre>TimeProvider</code> to pin <code translate="no" v-pre>PlacedAt</code>. <code translate="no" v-pre>AlwaysApprovePaymentClient</code> already approves the charge without a network call.</li>
 <li>Add an <code translate="no" v-pre>IExceptionHandler</code> that turns <code translate="no" v-pre>PaymentDeclinedException</code> and <code translate="no" v-pre>HttpRequestException</code> from the payment client into a <code translate="no" v-pre>502</code> ProblemDetails.</li>
 </ul>
 <h2 id="common-pitfalls">Common pitfalls</h2>
