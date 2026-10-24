@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194665146">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194921809">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846194665146" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846194921809" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194921809" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194665146" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194921809" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194921809" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -509,28 +509,6 @@ public static class Telemetry
 <p>There is no EF Core instrumentation in this setup; database calls show up in traces only through the ASP.NET Core request span around them.</p>
 <p>Hit <code translate="no" v-pre>/health</code> and <code translate="no" v-pre>/alive</code>. With the API running, rename <code translate="no" v-pre>roastery.db</code> in <code translate="no" v-pre>src/Roastery.Api</code> and hit <code translate="no" v-pre>/health</code> again; it should report <code translate="no" v-pre>Unhealthy</code> (status <code translate="no" v-pre>503</code>) while <code translate="no" v-pre>/alive</code> still says <code translate="no" v-pre>Healthy</code>. Rename it back afterward.</p>
 <h2 id="step-6-integration-tests">Step 6: Integration tests</h2>
-<div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
-    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
-        <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
-                <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
-                </g></g>
-            </svg>
-        </div>
-        <div class="pr-5 ml-3 w-full">
-            <h5>warning Using <code translate="no" v-pre>checkpoint-4</code>? Fix one line first</h5>
-<p>The tests in the <code translate="no" v-pre>checkpoint-4</code> tag do not compile (<code translate="no" v-pre>CS1503</code> in <code translate="no" v-pre>TestAuthHandler.cs</code>, lines 38-39): they pass <code translate="no" v-pre>Scheme</code> where a string is needed. Change both to <code translate="no" v-pre>SchemeName</code>:</p>
-<div class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var identity = new ClaimsIdentity(claims, SchemeName);
-var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);</code></pre>
-</doc-codeblock></div>
-        </div>
-    </div>
-</div>
 <p>Create the test project from the repo root:</p>
 <div id="step-6-integration-tests-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet new xunit -n Roastery.Tests -o src/Roastery.Tests
@@ -687,7 +665,7 @@ public class RoasteryFactory : WebApplicationFactory&lt;Program&gt;
 <li><strong>Cache never hits.</strong> The request carries an <code translate="no" v-pre>Authorization</code> header (correct behavior: authenticated requests are not cached), or <code translate="no" v-pre>.CacheOutput(&quot;Products&quot;)</code> is missing from that endpoint.</li>
 <li><strong>Payments calls fail immediately.</strong> The payments service is running on the <code translate="no" v-pre>http</code> profile (<code translate="no" v-pre>:5281</code>). Restart it with <code translate="no" v-pre>dotnet run --launch-profile https</code>.</li>
 <li><strong>Tests see a redirect instead of the real status.</strong> Create the client with <code translate="no" v-pre>AllowAutoRedirect = false</code>.</li>
-<li><strong>Tests do not compile with <code translate="no" v-pre>CS1503</code> in <code translate="no" v-pre>TestAuthHandler</code>.</strong> You copied <code translate="no" v-pre>checkpoint-4</code>; use <code translate="no" v-pre>SchemeName</code> instead of <code translate="no" v-pre>Scheme</code> (see Step 6).</li>
+<li><strong>Tests do not compile with <code translate="no" v-pre>CS1503</code> in <code translate="no" v-pre>TestAuthHandler</code>.</strong> You passed <code translate="no" v-pre>Scheme</code> (an <code translate="no" v-pre>AuthenticationScheme</code> object) to <code translate="no" v-pre>ClaimsIdentity</code> or <code translate="no" v-pre>AuthenticationTicket</code>; both need the string <code translate="no" v-pre>SchemeName</code>.</li>
 <li><strong><code translate="no" v-pre>dotnet test</code> reports five tests.</strong> Delete the template&#x27;s <code translate="no" v-pre>UnitTest1.cs</code>.</li>
 <li><strong>Background service disappears.</strong> An exception escaped <code translate="no" v-pre>ExecuteAsync</code>. Check the <code translate="no" v-pre>try/catch</code> around each message.</li>
 <li><strong><code translate="no" v-pre>No service for type IOutputCacheStore</code>.</strong> <code translate="no" v-pre>AddOutputCache()</code> is missing.</li>
@@ -697,24 +675,6 @@ public class RoasteryFactory : WebApplicationFactory&lt;Program&gt;
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">git add -A &amp;&amp; git commit -m &quot;Lab 4 complete&quot;
 # or: git checkout checkpoint-4</code></pre>
 </doc-codeblock></div>
-<div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
-    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
-        <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
-                <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
-                </g></g>
-            </svg>
-        </div>
-        <div class="pr-5 ml-3 w-full">
-            <h5>warning If you check out <code translate="no" v-pre>checkpoint-4</code></h5>
-<p>The API runs as-is, but the test project does not compile until you change <code translate="no" v-pre>Scheme</code> to <code translate="no" v-pre>SchemeName</code> on lines 38-39 of <code translate="no" v-pre>src/Roastery.Tests/TestAuthHandler.cs</code>. See the fix at the top of Step 6.</p>
-        </div>
-    </div>
-</div>
 <p>Next: <a href="../../module-5-shipping/concepts/">Module 5: Aspire, Containers, and Shipping</a></p>
 
                 

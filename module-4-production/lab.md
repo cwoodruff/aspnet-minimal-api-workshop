@@ -295,15 +295,6 @@ Hit `/health` and `/alive`. With the API running, rename `roastery.db` in `src/R
 
 ## Step 6: Integration tests
 
-!!! warning Using `checkpoint-4`? Fix one line first
-The tests in the `checkpoint-4` tag do not compile (`CS1503` in `TestAuthHandler.cs`, lines 38-39): they pass `Scheme` where a string is needed. Change both to `SchemeName`:
-
-```csharp
-var identity = new ClaimsIdentity(claims, SchemeName);
-var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
-```
-!!!
-
 Create the test project from the repo root:
 
 ```bash
@@ -454,7 +445,7 @@ If all four pass, you have proof that your authorization rules and your domain r
 - **Cache never hits.** The request carries an `Authorization` header (correct behavior: authenticated requests are not cached), or `.CacheOutput("Products")` is missing from that endpoint.
 - **Payments calls fail immediately.** The payments service is running on the `http` profile (`:5281`). Restart it with `dotnet run --launch-profile https`.
 - **Tests see a redirect instead of the real status.** Create the client with `AllowAutoRedirect = false`.
-- **Tests do not compile with `CS1503` in `TestAuthHandler`.** You copied `checkpoint-4`; use `SchemeName` instead of `Scheme` (see Step 6).
+- **Tests do not compile with `CS1503` in `TestAuthHandler`.** You passed `Scheme` (an `AuthenticationScheme` object) to `ClaimsIdentity` or `AuthenticationTicket`; both need the string `SchemeName`.
 - **`dotnet test` reports five tests.** Delete the template's `UnitTest1.cs`.
 - **Background service disappears.** An exception escaped `ExecuteAsync`. Check the `try/catch` around each message.
 - **`No service for type IOutputCacheStore`.** `AddOutputCache()` is missing.
@@ -465,9 +456,5 @@ If all four pass, you have proof that your authorization rules and your domain r
 git add -A && git commit -m "Lab 4 complete"
 # or: git checkout checkpoint-4
 ```
-
-!!! warning If you check out `checkpoint-4`
-The API runs as-is, but the test project does not compile until you change `Scheme` to `SchemeName` on lines 38-39 of `src/Roastery.Tests/TestAuthHandler.cs`. See the fix at the top of Step 6.
-!!!
 
 Next: [Module 5: Aspire, Containers, and Shipping](../module-5-shipping/concepts.md)

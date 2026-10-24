@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194665146">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194921809">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846194665146" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846194921809" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194921809" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194665146" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194921809" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194921809" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -465,24 +465,6 @@ app.MapGroup(&quot;/api/v{version:apiVersion}&quot;).WithApiVersionSet(versions)
 </ul>
 <p>Scalar still shows a single OpenAPI document; there is one <code translate="no" v-pre>AddOpenApi()</code> call, so both versions&#x27; routes appear in it as <code translate="no" v-pre>/api/v{version}/...</code>. Separate per-version documents are a stretch goal.</p>
 <p><strong>Fix the tests.</strong> The integration tests still call the unversioned URLs. In <code translate="no" v-pre>Roastery.Tests/OrderApiTests.cs</code>, change the four request paths to <code translate="no" v-pre>/api/v1/products</code>, <code translate="no" v-pre>/api/v1/orders/1/status</code> (twice), and <code translate="no" v-pre>/api/v1/orders/2/status</code>, then run <code translate="no" v-pre>dotnet test</code>.</p>
-<div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
-    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
-        <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
-                <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
-                </g></g>
-            </svg>
-        </div>
-        <div class="pr-5 ml-3 w-full">
-            <h5>note Carrying your own checkpoint-4 forward?</h5>
-<p><code translate="no" v-pre>checkpoint-4</code>&#x27;s <code translate="no" v-pre>TestAuthHandler.cs</code> passes <code translate="no" v-pre>Scheme</code> (the <code translate="no" v-pre>AuthenticationScheme</code> object) where <code translate="no" v-pre>ClaimsIdentity</code> and <code translate="no" v-pre>AuthenticationTicket</code> expect a string, so the test project does not compile. <code translate="no" v-pre>checkpoint-5</code> changes both uses to <code translate="no" v-pre>SchemeName</code>. If your tests fail to build with a conversion error in <code translate="no" v-pre>TestAuthHandler</code>, make the same change.</p>
-        </div>
-    </div>
-</div>
 <h2 id="stretch-goals">Stretch goals</h2>
 <ul>
 <li><strong>Exercise real service discovery.</strong> Delete the <code translate="no" v-pre>Payments</code> section from the API&#x27;s <code translate="no" v-pre>appsettings.json</code> (see the warning in Step 1), run under the AppHost, and confirm orders still charge.</li>

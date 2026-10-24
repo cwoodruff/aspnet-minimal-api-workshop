@@ -181,7 +181,7 @@ await channel.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);</co
     <li class="frag">The Module 3 policies run <b>unchanged</b></li>
   </ul>
 </section>
-<section class="slide slide--code" data-notes="Four tests: anonymous menu read, customer can&#x27;t change status, staff can, illegal → 409. Pass SchemeName (a string), not Scheme: the checkpoint-4 tag has that bug (CS1503).">
+<section class="slide slide--code" data-notes="Four tests: anonymous menu read, customer can&#x27;t change status, staff can, illegal → 409. Pass SchemeName (a string), not Scheme, or you get CS1503.">
   <h2>Test authentication handler</h2>
   <pre class="code" data-lang="csharp"><code>// X-Test-User: &quot;staff&quot;  or  &quot;customer:1&quot;
 var identity = new ClaimsIdentity(claims, SchemeName);
