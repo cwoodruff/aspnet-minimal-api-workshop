@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846195261240">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846195738017">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846195261240" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846195738017" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846195261240" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846195738017" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846195261240" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846195261240" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846195738017" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846195738017" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -396,11 +396,13 @@ staff.MapDelete(&quot;/{id:int}&quot;, DeleteProduct).WithName(&quot;DeleteProdu
 <h2 id="never-trust-the-body-for-identity">Never trust the body for identity</h2>
 <p>In Lab 2, <code translate="no" v-pre>CreateOrder</code> hard-coded <code translate="no" v-pre>CustomerId = 1</code>. The fix is not to accept it from the request; it is to read it from the token:</p>
 <div id="never-trust-the-body-for-identity-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var customerId = int.Parse(user.FindFirstValue(&quot;customer_id&quot;)
-    ?? throw new InvalidOperationException(&quot;Token is missing the customer_id claim.&quot;));</code></pre>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">// No customer record, no orders: fail closed with 403 rather than throwing.
+if (!int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var customerId))
+    return TypedResults.Forbid();</code></pre>
 </doc-codeblock></div>
+<p><code translate="no" v-pre>Forbid()</code> adds <code translate="no" v-pre>ForbidHttpResult</code> to the handler&#x27;s return type: <code translate="no" v-pre>Results&lt;CreatedAtRoute&lt;OrderDto&gt;, ValidationProblem, ForbidHttpResult&gt;</code>.</p>
 <p>A request body that carries <code translate="no" v-pre>customerId</code> is an invitation to place orders as someone else. This is OWASP API1, Broken Object Level Authorization, and it is the most common API vulnerability in the wild.</p>
-<p>The other half of API1 is deciding what happens when the claim is <em>missing</em>. Anyone can call <code translate="no" v-pre>/api/auth/register</code>, and a self-registered user has no role and no <code translate="no" v-pre>customer_id</code>. Code that says &quot;filter to the caller&#x27;s orders <em>if</em> they have a <code translate="no" v-pre>customer_id</code>&quot; quietly shows that user everything. Authorization code should fail closed: no claim, no data. The lab&#x27;s checkpoint has exactly this gap, and closing it is one of the lab&#x27;s discussion exercises.</p>
+<p>The other half of API1 is deciding what happens when the claim is <em>missing</em>. Anyone can call <code translate="no" v-pre>/api/auth/register</code>, and a self-registered user has no role and no <code translate="no" v-pre>customer_id</code>. Code that says &quot;filter to the caller&#x27;s orders <em>if</em> they have a <code translate="no" v-pre>customer_id</code>&quot; quietly shows that user everything. Authorization code should fail closed: no claim, no data. In Roastery, a non-staff caller without a <code translate="no" v-pre>customer_id</code> gets an empty order list and a <code translate="no" v-pre>403</code> from <code translate="no" v-pre>POST /api/orders</code>.</p>
 <h2 id="hardening-quick-hits">Hardening quick hits</h2>
 <p>Each of these is a few lines. The lab adds all of them.</p>
 <retype-table copy-text="| Concern | What you add | Why |

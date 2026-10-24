@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846195261240">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846195738017">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846195261240" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846195738017" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846195261240" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846195738017" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846195261240" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846195261240" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846195738017" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846195738017" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -598,13 +598,18 @@ static async Task&lt;Results&lt;NoContent, NotFound&gt;&gt; DeleteProduct(
     .Where(o =&gt; status == null || o.Status == status);
 
 // Customers see only their own orders; staff see everything.
-if (!user.IsInRole(&quot;Staff&quot;) &amp;&amp; int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var cid))
+if (!user.IsInRole(&quot;Staff&quot;))
+{
+    // Fail closed: an account with no customer record (e.g. fresh from /register) sees nothing, not everything.
+    if (!int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var cid))
+        return TypedResults.Ok(new PagedResult&lt;OrderSummaryDto&gt;([], page, pageSize, 0));
     orders = orders.Where(o =&gt; o.CustomerId == cid);
+}
 
 var ordered = orders.OrderByDescending(o =&gt; o.PlacedAt);
 // count and page over `ordered` as before</code></pre>
 </doc-codeblock></div>
-<p>That <code translate="no" v-pre>if</code> matches the checkpoint, and it has a hole. Hold that thought until the discussion in Step 6.</p>
+<p>The inner <code translate="no" v-pre>if</code> is the important part. The tempting one-liner, <code translate="no" v-pre>if (!IsInRole(&quot;Staff&quot;) &amp;&amp; int.TryParse(...)) filter</code>, skips the filter when the claim is missing and shows that caller <strong>every</strong> order. Step 6 proves the difference.</p>
 <h2 id="step-5-rate-limiting-cors-and-headers">Step 5: Rate limiting, CORS, and headers</h2>
 <p>Add the <code translate="no" v-pre>AddRateLimiter</code> configuration from the concepts page (<code translate="no" v-pre>using System.Threading.RateLimiting;</code> and <code translate="no" v-pre>using Microsoft.AspNetCore.RateLimiting;</code>) and put the <code translate="no" v-pre>&quot;auth&quot;</code> limit on the auth group, so the group reads:</p>
 <div id="step-5-rate-limiting-cors-and-headers-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -790,9 +795,39 @@ app.MapScalarApiReference();</code></pre>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>warning Discuss: the checkpoint fails open</h5>
-<p>Register a new account with <code translate="no" v-pre>POST /api/auth/register</code> (<code translate="no" v-pre>{ &quot;email&quot;: &quot;eve@example.com&quot;, &quot;password&quot;: &quot;Eve12345!&quot; }</code>), get a token for it from <code translate="no" v-pre>/api/auth/token</code>, and call <code translate="no" v-pre>GET /api/orders</code>. Eve has no role and no <code translate="no" v-pre>customer_id</code> claim, so the <code translate="no" v-pre>if</code> in <code translate="no" v-pre>ListOrders</code> never adds a filter, and she sees <strong>every customer&#x27;s orders</strong>. <code translate="no" v-pre>POST /api/orders</code> as Eve returns <code translate="no" v-pre>500</code>, because <code translate="no" v-pre>CreateOrder</code> throws on the missing claim.</p>
-<p>That is OWASP API1 again, and the checkpoint ships with it on purpose. Fix it so the code fails closed: in <code translate="no" v-pre>ListOrders</code>, a non-staff caller without a parsable <code translate="no" v-pre>customer_id</code> gets an empty page (or <code translate="no" v-pre>403</code>); in <code translate="no" v-pre>CreateOrder</code>, return <code translate="no" v-pre>403</code> (<code translate="no" v-pre>TypedResults.Forbid()</code>) instead of throwing. Which response would you choose for each, and why? An alternative is a <code translate="no" v-pre>Customer</code> policy (<code translate="no" v-pre>p.RequireClaim(&quot;customer_id&quot;)</code>) on the order endpoints that customers use.</p>
+            <h5>Discuss: fail closed</h5>
+<p>Register a new account with <code translate="no" v-pre>POST /api/auth/register</code> (<code translate="no" v-pre>{ &quot;email&quot;: &quot;eve@example.com&quot;, &quot;password&quot;: &quot;Eve12345!&quot; }</code>), get a token for it from <code translate="no" v-pre>/api/auth/token</code>, and call the order endpoints. Eve has no role and no <code translate="no" v-pre>customer_id</code> claim:</p>
+<retype-table copy-text="| Request as Eve | Expected |
+|---|---|
+| `GET /api/orders` | `200` with `&quot;items&quot;: []` and `&quot;totalCount&quot;: 0` |
+| `POST /api/orders` | `403` |
+| `GET /api/orders/1` | `404` |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Request as Eve</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>GET /api/orders</code></td>
+<td><code translate="no" v-pre>200</code> with <code translate="no" v-pre>&quot;items&quot;: []</code> and <code translate="no" v-pre>&quot;totalCount&quot;: 0</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/orders</code></td>
+<td><code translate="no" v-pre>403</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/orders/1</code></td>
+<td><code translate="no" v-pre>404</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>Comment out the inner <code translate="no" v-pre>if</code> in <code translate="no" v-pre>ListOrders</code> and send the list request again: Eve now sees <strong>every customer&#x27;s orders</strong>. That is OWASP API1, and it is why authorization code fails closed. Would you rather return an empty page or a <code translate="no" v-pre>403</code> for the list? An alternative is a <code translate="no" v-pre>Customer</code> policy (<code translate="no" v-pre>p.RequireClaim(&quot;customer_id&quot;)</code>) on the order endpoints that customers use.</p>
         </div>
     </div>
 </div>

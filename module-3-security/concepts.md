@@ -182,13 +182,16 @@ Notice the last line returns `NotFound`, not `Forbid`, when a customer asks for 
 In Lab 2, `CreateOrder` hard-coded `CustomerId = 1`. The fix is not to accept it from the request; it is to read it from the token:
 
 ```csharp
-var customerId = int.Parse(user.FindFirstValue("customer_id")
-    ?? throw new InvalidOperationException("Token is missing the customer_id claim."));
+// No customer record, no orders: fail closed with 403 rather than throwing.
+if (!int.TryParse(user.FindFirstValue("customer_id"), out var customerId))
+    return TypedResults.Forbid();
 ```
+
+`Forbid()` adds `ForbidHttpResult` to the handler's return type: `Results<CreatedAtRoute<OrderDto>, ValidationProblem, ForbidHttpResult>`.
 
 A request body that carries `customerId` is an invitation to place orders as someone else. This is OWASP API1, Broken Object Level Authorization, and it is the most common API vulnerability in the wild.
 
-The other half of API1 is deciding what happens when the claim is *missing*. Anyone can call `/api/auth/register`, and a self-registered user has no role and no `customer_id`. Code that says "filter to the caller's orders *if* they have a `customer_id`" quietly shows that user everything. Authorization code should fail closed: no claim, no data. The lab's checkpoint has exactly this gap, and closing it is one of the lab's discussion exercises.
+The other half of API1 is deciding what happens when the claim is *missing*. Anyone can call `/api/auth/register`, and a self-registered user has no role and no `customer_id`. Code that says "filter to the caller's orders *if* they have a `customer_id`" quietly shows that user everything. Authorization code should fail closed: no claim, no data. In Roastery, a non-staff caller without a `customer_id` gets an empty order list and a `403` from `POST /api/orders`.
 
 ## Hardening quick hits
 

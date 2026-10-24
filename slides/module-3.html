@@ -208,7 +208,7 @@ staff.MapPost(&quot;/&quot;, CreateProduct);   // and PUT, DELETE</code></pre>
   <ul class="bullets"><li class="frag">Issue JWTs with role and <code>customer_id</code> claims</li>
 <li class="frag">Lock products to Staff; orders to the authenticated customer</li>
 <li class="frag">Verify: 401 · 403 · 404-not-403 · 429 all behave</li>
-<li class="frag">Discuss: a self-registered user with no <code>customer_id</code> — fail closed</li></ul>
+<li class="frag">Fail closed: no <code>customer_id</code> → empty list, 403 on create</li></ul>
   <p class="checkpoint">Ends at <code>checkpoint-3</code></p>
 </section>
 </main>

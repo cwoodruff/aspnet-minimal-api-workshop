@@ -388,14 +388,19 @@ var orders = db.Orders.AsNoTracking()
     .Where(o => status == null || o.Status == status);
 
 // Customers see only their own orders; staff see everything.
-if (!user.IsInRole("Staff") && int.TryParse(user.FindFirstValue("customer_id"), out var cid))
+if (!user.IsInRole("Staff"))
+{
+    // Fail closed: an account with no customer record (e.g. fresh from /register) sees nothing, not everything.
+    if (!int.TryParse(user.FindFirstValue("customer_id"), out var cid))
+        return TypedResults.Ok(new PagedResult<OrderSummaryDto>([], page, pageSize, 0));
     orders = orders.Where(o => o.CustomerId == cid);
+}
 
 var ordered = orders.OrderByDescending(o => o.PlacedAt);
 // count and page over `ordered` as before
 ```
 
-That `if` matches the checkpoint, and it has a hole. Hold that thought until the discussion in Step 6.
+The inner `if` is the important part. The tempting one-liner, `if (!IsInRole("Staff") && int.TryParse(...)) filter`, skips the filter when the claim is missing and shows that caller **every** order. Step 6 proves the difference.
 
 ## Step 5: Rate limiting, CORS, and headers
 
@@ -496,10 +501,16 @@ The `"auth"` limiter is a single fixed window of 5 requests a minute shared by *
 Why `404` rather than `403` for another customer's order? Would you make the same choice for `PUT /api/orders/{id}/status`? There is a reasonable argument each way; be ready to say which you picked and why.
 !!!
 
-!!! warning Discuss: the checkpoint fails open
-Register a new account with `POST /api/auth/register` (`{ "email": "eve@example.com", "password": "Eve12345!" }`), get a token for it from `/api/auth/token`, and call `GET /api/orders`. Eve has no role and no `customer_id` claim, so the `if` in `ListOrders` never adds a filter, and she sees **every customer's orders**. `POST /api/orders` as Eve returns `500`, because `CreateOrder` throws on the missing claim.
+!!! Discuss: fail closed
+Register a new account with `POST /api/auth/register` (`{ "email": "eve@example.com", "password": "Eve12345!" }`), get a token for it from `/api/auth/token`, and call the order endpoints. Eve has no role and no `customer_id` claim:
 
-That is OWASP API1 again, and the checkpoint ships with it on purpose. Fix it so the code fails closed: in `ListOrders`, a non-staff caller without a parsable `customer_id` gets an empty page (or `403`); in `CreateOrder`, return `403` (`TypedResults.Forbid()`) instead of throwing. Which response would you choose for each, and why? An alternative is a `Customer` policy (`p.RequireClaim("customer_id")`) on the order endpoints that customers use.
+| Request as Eve | Expected |
+|---|---|
+| `GET /api/orders` | `200` with `"items": []` and `"totalCount": 0` |
+| `POST /api/orders` | `403` |
+| `GET /api/orders/1` | `404` |
+
+Comment out the inner `if` in `ListOrders` and send the list request again: Eve now sees **every customer's orders**. That is OWASP API1, and it is why authorization code fails closed. Would you rather return an empty page or a `403` for the list? An alternative is a `Customer` policy (`p.RequireClaim("customer_id")`) on the order endpoints that customers use.
 !!!
 
 ## Stretch goals
