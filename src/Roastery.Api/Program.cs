@@ -81,7 +81,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
             ClockSkew = TimeSpan.FromSeconds(30),
         };
-    });
+    })
+    // MapIdentityApi's /login signs in through Identity's own bearer-token scheme. JWT stays the
+    // default, so those opaque tokens are not accepted by our endpoints; /api/auth/token issues ours.
+    .AddBearerToken(IdentityConstants.BearerScheme);
 
 // ----- Authorization -----
 builder.Services.AddAuthorizationBuilder()
