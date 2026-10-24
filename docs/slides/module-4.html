@@ -6,7 +6,6 @@
 <title>Module 4 — Production Readiness</title>
 <style>
 
-
 :root{
   --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
   --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
@@ -122,7 +121,7 @@ body{overflow:hidden}
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-
+  
   <ul class="bullets">
     <li class="frag">Cache safely at two layers</li>
     <li class="frag">Move slow work off the request path</li>
@@ -145,14 +144,14 @@ products.CacheOutput(&quot;Products&quot;);
 await cache.EvictByTagAsync(&quot;products&quot;, ct);   // when a product changes</code></pre>
   <p class="caption">Authenticated responses are never cached — that's the right default.</p>
 </section>
-<section class="slide slide--code" data-notes="Output cache for whole public responses; HybridCache for lookups inside authenticated handlers.">
+<section class="slide slide--code" data-notes="Output cache for whole public responses; HybridCache for lookups inside authenticated handlers. Same tag, two stores: EvictByTagAsync clears only the output cache, RemoveByTagAsync only HybridCache. Call both.">
   <h2>HybridCache — cache the data</h2>
   <pre class="code" data-lang="csharp"><code>builder.Services.AddHybridCache();
 
 var product = await cache.GetOrCreateAsync($&quot;product:{id}&quot;,
     async ct =&gt; await db.Products.AsNoTracking().FirstOrDefaultAsync(p =&gt; p.Id == id, ct),
     tags: [&quot;products&quot;], cancellationToken: ct);</code></pre>
-  <p class="caption">In-process L1 (+ optional L2), with stampede protection. Used for pricing inside a handler.</p>
+  <p class="caption">In-process L1 (+ optional L2), with stampede protection. A separate store: evict it with RemoveByTagAsync too.</p>
 </section>
 <section class="slide slide--code" data-notes="The barista pressing Ready shouldn&#x27;t wait on an email provider.">
   <h2>Move slow work off the request</h2>
@@ -163,7 +162,7 @@ builder.Services.AddHostedService&lt;OrderReadyNotifier&gt;();
 await channel.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);</code></pre>
   <p class="caption">A Channel + BackgroundService. Wrap each message in try/catch — an escape stops the host.</p>
 </section>
-<section class="slide slide--code" data-notes="Retry = transient blips; breaker = a dependency that&#x27;s down; timeout = one that hangs.">
+<section class="slide slide--code" data-notes="Retry = transient blips; breaker = a dependency that&#x27;s down; timeout = one that hangs. With Payments stopped you see ~3 retries over ~14 s, then a 500 ProblemDetails. The breaker needs 100 calls in 30 s before it can open, so you will not trip it by hand.">
   <h2>Outbound resilience — one line</h2>
   <pre class="code" data-lang="csharp"><code>builder.Services.AddHttpClient&lt;PaymentClient&gt;(c =&gt; c.BaseAddress = new(paymentsUrl))
     .AddStandardResilienceHandler();
@@ -173,7 +172,7 @@ await channel.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);</co
 </section>
 <section class="slide" data-notes="A test that calls a handler method directly skips binding, validation, filters, and authz.">
   <h2>Testing the real thing</h2>
-
+  
   <ul class="bullets">
     <li class="frag"><code>WebApplicationFactory&lt;Program&gt;</code> boots the full app in memory</li>
     <li class="frag">Tests go through <b>HTTP</b>, like real clients</li>
@@ -182,13 +181,15 @@ await channel.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);</co
     <li class="frag">The Module 3 policies run <b>unchanged</b></li>
   </ul>
 </section>
-<section class="slide slide--code" data-notes="Four tests: anonymous menu read, customer can&#x27;t change status, staff can, illegal → 409.">
+<section class="slide slide--code" data-notes="Four tests: anonymous menu read, customer can&#x27;t change status, staff can, illegal → 409. Pass SchemeName (a string), not Scheme: the checkpoint-4 tag has that bug (CS1503).">
   <h2>Test authentication handler</h2>
   <pre class="code" data-lang="csharp"><code>// X-Test-User: &quot;staff&quot;  or  &quot;customer:1&quot;
-var claims = new List&lt;Claim&gt; { new(ClaimTypes.Name, spec) };
-if (spec == &quot;staff&quot;) claims.Add(new(ClaimTypes.Role, &quot;Staff&quot;));
-else claims.Add(new(&quot;customer_id&quot;, spec.Split(&#x27;:&#x27;)[1]));
-return AuthenticateResult.Success(new(new ClaimsPrincipal(id), Scheme));</code></pre>
+var identity = new ClaimsIdentity(claims, SchemeName);
+return AuthenticateResult.Success(
+    new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
+
+services.AddAuthentication(TestAuthHandler.SchemeName)
+    .AddScheme&lt;AuthenticationSchemeOptions, TestAuthHandler&gt;(TestAuthHandler.SchemeName, _ =&gt; { });</code></pre>
   <p class="caption">Real JWTs aren't needed in tests — the header describes the identity; the policies do the rest.</p>
 </section>
 <section class="slide slide--lab">

@@ -466,10 +466,10 @@ def deck_welcome():
                 "The <code>.http</code> files have every request ready to send",
                 "Fall back to a checkpoint rather than fall behind"]),
         lab("Environment check",
-            ["<code>cd src/00-start</code> then <code>dotnet run</code>",
+            ["<code>cd src/00-start</code> then <code>dotnet run --launch-profile https</code>",
              "Open <code>https://localhost:7181/health</code> → <b>Healthy</b>",
              "If it works, you're ready. If not, raise a hand now."],
-            "let's build", notes="Get everyone green before Module 1 starts."),
+            "let's build", notes="Get everyone green before Module 1 starts. Plain dotnet run picks the http profile (:5181) and the https URL fails. Labs are built in src/Roastery.Api on a branch: git switch -c my-roastery start."),
     ]
     return build_deck("welcome.html", "Welcome — Minimal API Workshop", s)
 
@@ -522,11 +522,12 @@ def deck_m1():
                ["Services", "Any registered service"],
                ["Special", "<code>HttpContext</code>, <code>CancellationToken</code>, <code>ClaimsPrincipal</code>"]],
               caption="Bind a group of query values into one record with [AsParameters].",
-              notes="Binding failure returns 400 before your handler runs; we make that consistent in Module 2."),
+              notes="Binding failure returns 400 before your handler runs; we make that consistent in Module 2. A route constraint is different: /api/products/abc against {id:int} does not match at all, so it is a 404."),
         code("TypedResults, not Results", "csharp",
-             "static async Task<Results<Ok<ProductDto>, NotFound>> GetProduct(int id, IProductCatalog catalog)\n"
+             "static async Task<Results<Ok<ProductDto>, NotFound>> GetProduct(\n"
+             "    int id, IProductCatalog catalog, CancellationToken ct)\n"
              "{\n"
-             "    var product = await catalog.FindAsync(id);\n"
+             "    var product = await catalog.FindAsync(id, ct);\n"
              "    return product is null\n"
              "        ? TypedResults.NotFound()\n"
              "        : TypedResults.Ok(product.ToDto());\n"
@@ -542,14 +543,14 @@ def deck_m1():
              "    return result;\n"
              "});",
              caption="Middleware runs outside filters; filters run outside the handler — and see the bound arguments.",
-             notes="Filters run after routing and binding, which is what middleware cannot do."),
+             notes="WebApplication routes first, so middleware can see the endpoint. What it cannot see is the bound arguments; filters run after binding."),
         code("OpenAPI in .NET 10", "csharp",
              "builder.Services.AddOpenApi();\n"
              "// ...\n"
              "app.MapOpenApi();               // /openapi/v1.json\n"
              "app.MapScalarApiReference();    // /scalar/v1  (browsable UI)",
-             caption="Built in — no Swashbuckle. Metadata flows from TypedResults, .WithName, .WithSummary.",
-             notes="The lab has you fix a deliberately wrong .Produces and watch the document correct itself."),
+             caption="First-party Microsoft.AspNetCore.OpenApi package — no Swashbuckle. Metadata flows from TypedResults, .WithName, .WithSummary.",
+             notes="The starter's /health declares .Produces<int> but returns a string. The lab swaps it for .ExcludeFromDescription(): hand-written metadata can lie; TypedResults cannot."),
         lab("Lab 1 · The Public Menu",
             ["Build <code>/api/products</code> with filters, a single-item GET, and create",
              "Return <code>TypedResults</code>; add a timing endpoint filter",
@@ -578,7 +579,7 @@ def deck_m2():
              "}\n\n"
              "builder.Services.AddDbContext<RoasteryDbContext>(o =>\n"
              "    o.UseSqlite(builder.Configuration.GetConnectionString(\"Roastery\")));",
-             notes="One IEntityTypeConfiguration<T> per entity keeps the model readable."),
+             notes="One IEntityTypeConfiguration<T> per entity keeps the model readable. SQLite gotcha: it cannot ORDER BY a DateTimeOffset, so OrderConfiguration stores PlacedAt as UTC ticks with HasConversion."),
         points("Migrations — even in a workshop",
                ["<code>dotnet ef migrations add InitialCreate</code>",
                 "<code>dotnet ef database update</code>",
@@ -586,7 +587,7 @@ def deck_m2():
                 "<code>EnsureCreated()</code> is a dead end — you can't evolve it"],
                notes="Migrations are the record of how the schema got here."),
         code("Entities are not contracts", "csharp",
-             "public record OrderDto(int Id, string Status, decimal Total,\n"
+             "public record OrderDto(int Id, int CustomerId, string Status, decimal Total,\n"
              "                       DateTimeOffset PlacedAt, IReadOnlyList<OrderLineDto> Lines);\n\n"
              "public record CreateOrderRequest(\n"
              "    [property: Required, MinLength(1)] List<OrderLineRequest> Lines);",
@@ -603,19 +604,20 @@ def deck_m2():
              notes="Validation runs on the handler's parameters, before your code."),
         code("One error shape: ProblemDetails", "csharp",
              "builder.Services.AddProblemDetails();\n"
+             "builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();\n"
              "builder.Services.AddExceptionHandler<DomainExceptionHandler>();\n"
              "// ...\n"
              "app.UseExceptionHandler();\n"
              "app.UseStatusCodePages();",
              caption="Binding errors, validation, domain exceptions, unhandled crashes — all application/problem+json.",
-             notes="Clients write one error handler for the whole API."),
+             notes="Clients write one error handler for the whole API. In Development a binding failure throws BadHttpRequestException; BadRequestExceptionHandler turns it into a 400 ProblemDetails instead of a 500."),
         code("Paging & projection", "csharp",
              "var query = db.Orders.AsNoTracking()\n"
              "    .Where(o => status == null || o.Status == status)\n"
              "    .OrderByDescending(o => o.PlacedAt);\n\n"
              "var total = await query.CountAsync(ct);\n"
              "var items = await query.Skip((page-1)*size).Take(size)\n"
-             "    .Select(o => new OrderSummaryDto(o.Id, o.Status.ToString(), o.Total, o.PlacedAt))\n"
+             "    .Select(o => new OrderSummaryDto(o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))\n"
              "    .ToListAsync(ct);",
              caption="Project before you materialize · AsNoTracking for reads · never an unbounded list.",
              notes="Touching order.Lines in a loop is the N+1 trap — Include or project instead."),
@@ -639,7 +641,7 @@ def deck_m3():
         title("Module 3", "Identity, Tokens & Authorization",
               "Identity · JWT · policies · resource authz · hardening", "1:00 – 2:15 PM"),
         points("By the end you can",
-               ["Add ASP.NET Core Identity with token endpoints",
+               ["Add ASP.NET Core Identity and issue your own JWTs",
                 "Protect endpoints with JWT bearer authentication",
                 "Express permissions as <b>policies</b>, not scattered role checks",
                 "Harden against the most common API attacks"]),
@@ -653,10 +655,10 @@ def deck_m3():
              notes="A very common bug: UseAuthorization before UseAuthentication."),
         twocol("Two ways to get a token",
                "MapIdentityApi<T>()",
-               ["Register / login / refresh for free", "Great default", "Returns a bearer token"],
+               ["Register, confirm, reset for free", "Great for account management", "<code>/login</code> needs the <code>Identity.Bearer</code> scheme"],
                "Issue your own JWT",
                ["Control the claims", "Add <code>role</code> + <code>customer_id</code>", "Authz without a DB hit"],
-               notes="Roastery uses both: Identity for accounts, a small /token endpoint for claims."),
+               notes="Roastery uses both: Identity for accounts, a small /api/auth/token endpoint for tokens. AddIdentityCore().AddApiEndpoints() does not register Identity.Bearer, so Identity's /login returns 500 here. That is expected; the two setup methods are not interchangeable."),
         code("Validating the token", "csharp",
              "builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n"
              "    .AddJwtBearer(o => o.TokenValidationParameters = new()\n"
@@ -695,15 +697,16 @@ def deck_m3():
         table("Hardening quick hits",
               ["Concern", "What you add"],
               [["Brute force on login", "Rate limiter, fixed window on <code>/api/auth/*</code>"],
-               ["Abuse elsewhere", "Global sliding-window limiter"],
+               ["Abuse elsewhere", "Global sliding-window limiter, partitioned by IP"],
                ["Cross-origin calls", "CORS with an explicit origin list"],
                ["Transport", "HTTPS redirection + HSTS"],
-               ["Response headers", "nosniff, Referrer-Policy, remove Server"]],
-              notes="Each is a few lines. The lab adds all of them."),
+               ["Response headers", "nosniff, Referrer-Policy, <code>AddServerHeader = false</code>"]],
+              notes="Each is a few lines. The lab adds all of them. Removing the Server header in middleware does nothing: Kestrel adds it later. Turn it off on Kestrel. The global limiter runs before authentication, so it can only partition by IP."),
         lab("Lab 3 · Customers and Baristas",
             ["Issue JWTs with role and <code>customer_id</code> claims",
              "Lock products to Staff; orders to the authenticated customer",
-             "Verify: 401 · 403 · 404-not-403 · 429 all behave"],
+             "Verify: 401 · 403 · 404-not-403 · 429 all behave",
+             "Discuss: a self-registered user with no <code>customer_id</code> — fail closed"],
             "checkpoint-3"),
     ]
     return build_deck("module-3.html", "Module 3 — Security", s)
@@ -739,8 +742,8 @@ def deck_m4():
              "var product = await cache.GetOrCreateAsync($\"product:{id}\",\n"
              "    async ct => await db.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, ct),\n"
              "    tags: [\"products\"], cancellationToken: ct);",
-             caption="In-process L1 (+ optional L2), with stampede protection. Used for pricing inside a handler.",
-             notes="Output cache for whole public responses; HybridCache for lookups inside authenticated handlers."),
+             caption="In-process L1 (+ optional L2), with stampede protection. A separate store: evict it with RemoveByTagAsync too.",
+             notes="Output cache for whole public responses; HybridCache for lookups inside authenticated handlers. Same tag, two stores: EvictByTagAsync clears only the output cache, RemoveByTagAsync only HybridCache. Call both."),
         code("Move slow work off the request", "csharp",
              "builder.Services.AddSingleton(Channel.CreateBounded<OrderReadyMessage>(100));\n"
              "builder.Services.AddHostedService<OrderReadyNotifier>();\n\n"
@@ -753,7 +756,7 @@ def deck_m4():
              "    .AddStandardResilienceHandler();\n\n"
              "// retry (backoff+jitter) · circuit breaker · timeout · rate limiter",
              caption="The fake payment provider fails ~30% on purpose. Every retry is a span you'll see in Aspire.",
-             notes="Retry = transient blips; breaker = a dependency that's down; timeout = one that hangs."),
+             notes="Retry = transient blips; breaker = a dependency that's down; timeout = one that hangs. With Payments stopped you see ~3 retries over ~14 s, then a 500 ProblemDetails. The breaker needs 100 calls in 30 s before it can open, so you will not trip it by hand."),
         points("Testing the real thing",
                ["<code>WebApplicationFactory&lt;Program&gt;</code> boots the full app in memory",
                 "Tests go through <b>HTTP</b>, like real clients",
@@ -763,12 +766,13 @@ def deck_m4():
                notes="A test that calls a handler method directly skips binding, validation, filters, and authz."),
         code("Test authentication handler", "csharp",
              "// X-Test-User: \"staff\"  or  \"customer:1\"\n"
-             "var claims = new List<Claim> { new(ClaimTypes.Name, spec) };\n"
-             "if (spec == \"staff\") claims.Add(new(ClaimTypes.Role, \"Staff\"));\n"
-             "else claims.Add(new(\"customer_id\", spec.Split(':')[1]));\n"
-             "return AuthenticateResult.Success(new(new ClaimsPrincipal(id), Scheme));",
+             "var identity = new ClaimsIdentity(claims, SchemeName);\n"
+             "return AuthenticateResult.Success(\n"
+             "    new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));\n\n"
+             "services.AddAuthentication(TestAuthHandler.SchemeName)\n"
+             "    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });",
              caption="Real JWTs aren't needed in tests — the header describes the identity; the policies do the rest.",
-             notes="Four tests: anonymous menu read, customer can't change status, staff can, illegal → 409."),
+             notes="Four tests: anonymous menu read, customer can't change status, staff can, illegal → 409. Pass SchemeName (a string), not Scheme: the checkpoint-4 tag has that bug (CS1503)."),
         lab("Lab 4 · Fast, Resilient & Proven",
             ["Output + hybrid caching with tag eviction",
              "Background notifier · resilient payment client · health checks · OpenTelemetry",
@@ -798,40 +802,45 @@ def deck_m5():
              "var payments = builder.AddProject<Projects.Roastery_Payments>(\"payments\");\n\n"
              "builder.AddProject<Projects.Roastery_Api>(\"api\")\n"
              "       .WithReference(payments)\n"
+             "       .WaitFor(payments)\n"
              "       .WithExternalHttpEndpoints();\n\n"
              "builder.Build().Run();",
-             caption="WithReference injects the payment address; service discovery resolves https://payments.",
-             notes="The hard-coded localhost:7281 from Lab 4 goes away."),
+             caption="WithReference injects the payment address; service discovery resolves https+http://payments.",
+             notes="https+http means prefer HTTPS, fall back to HTTP. While Payments:BaseUrl is still in appsettings.json it wins, so remove it to actually use discovery."),
         code("ServiceDefaults", "csharp",
              "builder.AddServiceDefaults();   // OTel, health, discovery, resilience\n"
              "// ...\n"
              "app.MapDefaultEndpoints();      // /health and /alive",
              caption="One extension every service calls. The OTel + health code from Lab 4 moves here.",
-             notes="You wrote it by hand in Module 4 so you'd know what the template does."),
+             notes="You wrote it by hand in Module 4 so you'd know what the template does. ServiceDefaults also adds a resilience handler to every HttpClient, so remove the per-client AddStandardResilienceHandler() or the retries stack."),
         points("The dashboard payoff",
                ["Place an order → open <b>Traces</b>",
-                "The EF queries, the call to <code>payments</code>, the retry spans",
-                "The <code>OrderReadyNotifier</code> log, correlated by trace id",
-                "Nothing added to make this visible — it was already there"],
-               notes="This is the reward for the instrumentation in Module 4."),
+                "The call to <code>payments</code>, its <code>POST /charge</code> span, the retry attempts",
+                "<b>Structured logs</b>: the <code>OrderReadyNotifier</code> entry",
+                "Not there yet: EF spans, and a trace link across the <code>Channel</code>"],
+               notes="This is the reward for the instrumentation in Module 4. No EF Core instrumentation is registered, and nothing carries trace context through the Channel; both are stretch goals."),
         code("A container image — no Dockerfile", "bash",
              "dotnet publish src/Roastery.Api -c Release \\\n"
-             "    --os linux --arch x64 /t:PublishContainer\n\n"
-             "# base image, non-root user, port 8080 — all chosen for you\n"
-             "docker run -p 8080:8080 -e Jwt__SigningKey=$KEY roastery-api",
+             "    --os linux /t:PublishContainer -p:ContainerRepository=roastery-api\n\n"
+             "docker run --rm -p 8080:8080 \\\n"
+             "  -e ASPNETCORE_ENVIRONMENT=Development \\\n"
+             "  -e ConnectionStrings__Roastery=\"Data Source=/tmp/roastery.db\" \\\n"
+             "  -e Jwt__SigningKey=\"$JWT_KEY\" roastery-api",
              caption="Double-underscore env vars map to config sections. Same code, laptop → container → cloud.",
-             notes="Everything is overridable with an MSBuild property; no Dockerfile to maintain."),
+             notes="Base image, non-root user, port 8080 are chosen for you. Development makes startup migrate and seed. Expect the menu to work; orders need the payment service, which the container cannot reach on localhost."),
         code("Version before the first client", "csharp",
              "builder.Services.AddApiVersioning(o =>\n"
              "{\n"
              "    o.DefaultApiVersion = new ApiVersion(1);\n"
              "    o.ReportApiVersions = true;\n"
              "});\n\n"
+             "var versions = app.NewApiVersionSet()\n"
+             "    .HasApiVersion(new ApiVersion(1)).HasApiVersion(new ApiVersion(2)).Build();\n\n"
              "var v1 = app.MapGroup(\"/api/v{version:apiVersion}\")\n"
              "            .WithApiVersionSet(versions).MapToApiVersion(1);\n"
              "v1.MapProductEndpoints();",
              caption="URLs become /api/v1/…; a v2 endpoint lives beside v1 with no change to v1's code.",
-             notes="Add versioning before a client depends on you — when it costs nothing."),
+             notes="Add versioning before a client depends on you — when it costs nothing. The feature groups drop their /api prefix (/products, /orders) or you get /api/v1/api/products."),
         table("The deployment landscape",
               ["Target", "How"],
               [["Azure Container Apps", "<code>azd up</code> from the Aspire manifest"],
@@ -841,7 +850,7 @@ def deck_m5():
               notes="The env-var config pattern is what makes all three work."),
         lab("Lab 5 · Run It Like Production",
             ["Add the AppHost + ServiceDefaults; move OTel/health into defaults",
-             "Find the order's trace, retry spans, and notifier log in the dashboard",
+             "Find the order's trace and retry spans, and the notifier log, in the dashboard",
              "Build the container image and version the API as v1 + v2"],
             "checkpoint-5"),
         title("Wrap-up", "You built Roastery.",

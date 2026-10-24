@@ -6,7 +6,6 @@
 <title>Module 1 — Fundamentals</title>
 <style>
 
-
 :root{
   --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
   --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
@@ -122,7 +121,7 @@ body{overflow:hidden}
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-
+  
   <ul class="bullets">
     <li class="frag">Explain the builder → services → pipeline → endpoints shape</li>
     <li class="frag">Organize endpoints with route groups and feature folders</li>
@@ -151,7 +150,7 @@ app.Run();</code></pre>
 <section class="slide" data-notes="What was implicit in a controller becomes an explicit choice. That&#x27;s the point.">
   <h2>Coming from controllers</h2>
   <div class="tablewrap"><table><thead><tr><th>Controller world</th><th>Minimal API world</th></tr></thead><tbody><tr><td><code>[Route("api/[controller]")]</code></td><td><code>app.MapGroup("/api/products")</code></td></tr><tr><td><code>[HttpGet("{id}")]</code></td><td><code>group.MapGet("/{id}", handler)</code></td></tr><tr><td><code>ActionResult&lt;T&gt;</code></td><td><code>Results&lt;Ok&lt;T&gt;, NotFound&gt;</code></td></tr><tr><td>Action filters</td><td>Endpoint filters</td></tr><tr><td><code>[Authorize]</code></td><td><code>.RequireAuthorization()</code></td></tr></tbody></table></div>
-
+  
 </section>
 <section class="slide slide--code" data-notes="This is how Module 3 locks down all staff endpoints in one line.">
   <h2>Route groups + feature folders</h2>
@@ -166,23 +165,24 @@ app.Run();</code></pre>
 }</code></pre>
   <p class="caption">Anything applied to the group — a tag, filter, policy, cache — applies to every endpoint in it.</p>
 </section>
-<section class="slide" data-notes="Binding failure returns 400 before your handler runs; we make that consistent in Module 2.">
+<section class="slide" data-notes="Binding failure returns 400 before your handler runs; we make that consistent in Module 2. A route constraint is different: /api/products/abc against {id:int} does not match at all, so it is a 404.">
   <h2>Parameter binding</h2>
   <div class="tablewrap"><table><thead><tr><th>Source</th><th>How it binds</th></tr></thead><tbody><tr><td>Route <code>/{id}</code></td><td>Parameter with a matching name</td></tr><tr><td>Query string</td><td>Simple types not matched by a route value</td></tr><tr><td>Body</td><td>A complex type on POST / PUT / PATCH</td></tr><tr><td>Header</td><td><code>[FromHeader]</code></td></tr><tr><td>Services</td><td>Any registered service</td></tr><tr><td>Special</td><td><code>HttpContext</code>, <code>CancellationToken</code>, <code>ClaimsPrincipal</code></td></tr></tbody></table></div>
   <p class="caption">Bind a group of query values into one record with [AsParameters].</p>
 </section>
 <section class="slide slide--code" data-notes="Return something outside the union → compile error. OpenAPI lists 200 (with schema) and 404.">
   <h2>TypedResults, not Results</h2>
-  <pre class="code" data-lang="csharp"><code>static async Task&lt;Results&lt;Ok&lt;ProductDto&gt;, NotFound&gt;&gt; GetProduct(int id, IProductCatalog catalog)
+  <pre class="code" data-lang="csharp"><code>static async Task&lt;Results&lt;Ok&lt;ProductDto&gt;, NotFound&gt;&gt; GetProduct(
+    int id, IProductCatalog catalog, CancellationToken ct)
 {
-    var product = await catalog.FindAsync(id);
+    var product = await catalog.FindAsync(id, ct);
     return product is null
         ? TypedResults.NotFound()
         : TypedResults.Ok(product.ToDto());
 }</code></pre>
   <p class="caption">The Results<…> union is the contract: compile-time correctness and OpenAPI for free.</p>
 </section>
-<section class="slide slide--code" data-notes="Filters run after routing and binding, which is what middleware cannot do.">
+<section class="slide slide--code" data-notes="WebApplication routes first, so middleware can see the endpoint. What it cannot see is the bound arguments; filters run after binding.">
   <h2>Endpoint filters</h2>
   <pre class="code" data-lang="csharp"><code>group.AddEndpointFilter(async (context, next) =&gt;
 {
@@ -193,13 +193,13 @@ app.Run();</code></pre>
 });</code></pre>
   <p class="caption">Middleware runs outside filters; filters run outside the handler — and see the bound arguments.</p>
 </section>
-<section class="slide slide--code" data-notes="The lab has you fix a deliberately wrong .Produces and watch the document correct itself.">
+<section class="slide slide--code" data-notes="The starter&#x27;s /health declares .Produces&lt;int&gt; but returns a string. The lab swaps it for .ExcludeFromDescription(): hand-written metadata can lie; TypedResults cannot.">
   <h2>OpenAPI in .NET 10</h2>
   <pre class="code" data-lang="csharp"><code>builder.Services.AddOpenApi();
 // ...
 app.MapOpenApi();               // /openapi/v1.json
 app.MapScalarApiReference();    // /scalar/v1  (browsable UI)</code></pre>
-  <p class="caption">Built in — no Swashbuckle. Metadata flows from TypedResults, .WithName, .WithSummary.</p>
+  <p class="caption">First-party Microsoft.AspNetCore.OpenApi package — no Swashbuckle. Metadata flows from TypedResults, .WithName, .WithSummary.</p>
 </section>
 <section class="slide slide--lab">
   <div class="kicker">Lab</div>
