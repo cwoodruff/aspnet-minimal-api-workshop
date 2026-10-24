@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846192882768">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194665146">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -12,7 +12,7 @@
     <!-- Primary Meta Tags -->
     <title>Lab 5: Run It Like Production</title>
     <meta name="title" content="Lab 5: Run It Like Production">
-    <meta name="description" content="30 minutes · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)">
+    <meta name="description" content="30 minutes on the schedule, closer to 40 if you do every step · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://minimalapiworkshop.com/module-5-shipping/lab/">
@@ -22,7 +22,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://minimalapiworkshop.com/module-5-shipping/lab/">
     <meta property="og:title" content="Lab 5: Run It Like Production">
-    <meta property="og:description" content="30 minutes · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)">
+    <meta property="og:description" content="30 minutes on the schedule, closer to 40 if you do every step · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)">
     <meta property="og:site_name" content="Minimal API Workshop">
     <meta property="og:locale" content="en_US">
 
@@ -30,19 +30,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://minimalapiworkshop.com/module-5-shipping/lab/">
     <meta name="twitter:title" content="Lab 5: Run It Like Production">
-    <meta name="twitter:description" content="30 minutes · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)">
+    <meta name="twitter:description" content="30 minutes on the schedule, closer to 40 if you do every step · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://minimalapiworkshop.com/module-5-shipping/lab.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846192882768" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846194665146" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846192882768" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194665146" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -223,11 +223,33 @@
 
                 <!-- Page content  -->
 <h1 id="lab-5-run-it-like-production">Lab 5: Run It Like Production</h1>
-<p><strong>30 minutes</strong> · Starts from <code translate="no" v-pre>checkpoint-4</code> · Ends at <code translate="no" v-pre>checkpoint-5</code> (the finished Roastery API)</p>
-<p>Steps 1 and 2 need only the SDK. Step 3 needs Docker or Podman. Step 4 is the first to be cut if the day is running long.</p>
+<p><strong>30 minutes on the schedule, closer to 40 if you do every step</strong> · Starts from <code translate="no" v-pre>checkpoint-4</code> · Ends at <code translate="no" v-pre>checkpoint-5</code> (the finished Roastery API)</p>
+<p>Steps 1 and 2 need only the SDK, the Aspire templates, and the Aspire CLI. Step 3 needs Docker or Podman. Step 4 needs nothing extra.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning Short on time?</h5>
+<p>Do Steps 1 and 2 first; they are the point of the module. If the day is running long, cut in the same order as the <a href="../../schedule/">schedule</a>: skip <strong>Step 4 (versioning)</strong> first, then <strong>Step 3 (container)</strong>, which the instructor will demo. When you run out of time, <code translate="no" v-pre>git checkout checkpoint-5</code> gets you the finished API with everything below already done.</p>
+        </div>
+    </div>
+</div>
 <h2 id="step-1-add-the-aspire-projects">Step 1: Add the Aspire projects</h2>
-<p>From the <code translate="no" v-pre>src</code> folder:</p>
+<p>Install the Aspire project templates once, if you did not already do it during <a href="../../setup/">setup</a>:</p>
 <div id="step-1-add-the-aspire-projects-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet new install Aspire.ProjectTemplates</code></pre>
+</doc-codeblock></div>
+<p>Then, from the <code translate="no" v-pre>src</code> folder:</p>
+<div id="step-1-add-the-aspire-projects-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet new aspire-apphost -n Roastery.AppHost
 dotnet new aspire-servicedefaults -n Roastery.ServiceDefaults
 dotnet sln add Roastery.AppHost Roastery.ServiceDefaults
@@ -238,33 +260,133 @@ dotnet add reference ../Roastery.ServiceDefaults
 cd ../Roastery.Payments
 dotnet add reference ../Roastery.ServiceDefaults</code></pre>
 </doc-codeblock></div>
-<p>Replace the AppHost&#x27;s <code translate="no" v-pre>Program.cs</code> with the version on the concepts page.</p>
-<p>In both the API and the payments project, add <code translate="no" v-pre>builder.AddServiceDefaults();</code> immediately after <code translate="no" v-pre>CreateBuilder</code>, and <code translate="no" v-pre>app.MapDefaultEndpoints();</code> near the other <code translate="no" v-pre>Map</code> calls. Then <strong>remove</strong> the hand-written OpenTelemetry block and the two <code translate="no" v-pre>MapHealthChecks</code> lines from Lab 4; <code translate="no" v-pre>ServiceDefaults</code> now owns them. Keep the <code translate="no" v-pre>AddDbContextCheck</code> registration; <code translate="no" v-pre>ServiceDefaults</code> adds the endpoints, not your checks.</p>
-<p>Change the payment client&#x27;s base address to <code translate="no" v-pre>https://payments</code> and delete the <code translate="no" v-pre>Payments:BaseUrl</code> setting.</p>
+<p>Replace the AppHost&#x27;s <code translate="no" v-pre>AppHost.cs</code> with the version on the concepts page. Keep the <code translate="no" v-pre>.WaitFor(payments)</code> line: it stops the API starting before the payment service is up.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>note</h5>
+<p>Building and running the AppHost requires the Aspire CLI (the dashboard and orchestrator bundle). If <code translate="no" v-pre>dotnet run</code> on the AppHost complains it cannot resolve the Aspire bundle, install the CLI from <a href="https://get.aspire.dev">get.aspire.dev</a> and re-run. The API, tests, and container build in the other steps do not need it.</p>
+        </div>
+    </div>
+</div>
+<p><strong>Wire up <code translate="no" v-pre>ServiceDefaults</code>.</strong> In both the API and the payments project, add <code translate="no" v-pre>builder.AddServiceDefaults();</code> immediately after <code translate="no" v-pre>CreateBuilder</code>, and <code translate="no" v-pre>app.MapDefaultEndpoints();</code> near the other <code translate="no" v-pre>Map</code> calls. Then, in the API&#x27;s <code translate="no" v-pre>Program.cs</code>:</p>
+<ul>
+<li><strong>Delete</strong> the <code translate="no" v-pre>builder.AddRoasteryTelemetry();</code> call. <code translate="no" v-pre>ServiceDefaults</code> now configures OpenTelemetry, and calling both registers the instrumentation twice. You can also delete <code translate="no" v-pre>Observability/Telemetry.cs</code>; if you do, delete the <code translate="no" v-pre>using Roastery.Api.Observability;</code> line too. (The checkpoint leaves the file in place, unused.)</li>
+<li><strong>Delete</strong> the two <code translate="no" v-pre>MapHealthChecks</code> lines from Lab 4. <code translate="no" v-pre>MapDefaultEndpoints()</code> maps <code translate="no" v-pre>/health</code> and <code translate="no" v-pre>/alive</code> for you.</li>
+<li><strong>Keep</strong> the <code translate="no" v-pre>AddDbContextCheck&lt;RoasteryDbContext&gt;()</code> registration. <code translate="no" v-pre>ServiceDefaults</code> adds the endpoints and a <code translate="no" v-pre>self</code> liveness check, not your database check.</li>
+</ul>
+<p><strong>Point the payment client at the service name.</strong> Change the fallback in the <code translate="no" v-pre>PaymentClient</code> registration from <code translate="no" v-pre>&quot;https://localhost:7281&quot;</code> to <code translate="no" v-pre>&quot;https+http://payments&quot;</code>:</p>
+<div id="step-1-add-the-aspire-projects-code-3" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHttpClient&lt;PaymentClient&gt;(client =&gt;
+        client.BaseAddress = new Uri(builder.Configuration[&quot;Payments:BaseUrl&quot;] ?? &quot;https+http://payments&quot;))
+    .AddStandardResilienceHandler();</code></pre>
+</doc-codeblock></div>
+<p><code translate="no" v-pre>payments</code> is the resource name from the AppHost. The <code translate="no" v-pre>https+http://</code> scheme is service-discovery syntax for &quot;use the HTTPS endpoint if the service has one, otherwise HTTP&quot;; the resolver swaps in the real address that the AppHost injected as <code translate="no" v-pre>services__payments__https__0</code>.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning Discovery only runs if the fallback is reached</h5>
+<p>The <code translate="no" v-pre>??</code> only falls through when <code translate="no" v-pre>Payments:BaseUrl</code> is not set, and <code translate="no" v-pre>appsettings.json</code> still sets it to <code translate="no" v-pre>https://localhost:7281</code>. The checkpoint keeps that setting so the API still runs on its own, without the AppHost. It also means that under Aspire the API keeps calling <code translate="no" v-pre>localhost:7281</code> directly. That works because Aspire starts payments on the port from its launch profile, but it is not service discovery.</p>
+<p>To actually use discovery, delete the <code translate="no" v-pre>Payments</code> section from the API&#x27;s <code translate="no" v-pre>appsettings.json</code>. After that the API can only find payments when it is started by the AppHost, or when you set <code translate="no" v-pre>Payments__BaseUrl</code> yourself (Step 3 does). This is optional; the lab works either way.</p>
+        </div>
+    </div>
+</div>
+<p><strong>Remove the duplicate resilience handler.</strong> The <code translate="no" v-pre>ServiceDefaults</code> template calls <code translate="no" v-pre>ConfigureHttpClientDefaults(http =&gt; http.AddStandardResilienceHandler())</code>, which gives <em>every</em> <code translate="no" v-pre>HttpClient</code> a resilience pipeline. The <code translate="no" v-pre>.AddStandardResilienceHandler()</code> from Lab 4 on <code translate="no" v-pre>PaymentClient</code> adds a second pipeline inside the first. Now every retry from the outer pipeline runs the inner pipeline&#x27;s retries too, and the timeouts nest. Delete the <code translate="no" v-pre>.AddStandardResilienceHandler()</code> on the <code translate="no" v-pre>PaymentClient</code> registration in your branch so only the default applies. (The checkpoint still has both, so expect more retry spans than you would think if you are running the checkpoint.)</p>
 <h2 id="step-2-run-it-and-read-the-trace">Step 2: Run it and read the trace</h2>
-<p>Set <code translate="no" v-pre>Roastery.AppHost</code> as the startup project and run it (or <code translate="no" v-pre>dotnet run --project src/Roastery.AppHost</code>). The dashboard opens in the browser.</p>
+<p>Set <code translate="no" v-pre>Roastery.AppHost</code> as the startup project and run it, or from the repo root:</p>
+<div id="step-2-run-it-and-read-the-trace-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet run --project src/Roastery.AppHost
+# or, with the Aspire CLI:
+cd src/Roastery.AppHost &amp;&amp; aspire run</code></pre>
+</doc-codeblock></div>
+<p>The dashboard opens in the browser. If it does not, or it asks you to log in, copy the login URL from the console output (it looks like <code translate="no" v-pre>https://localhost:17xxx/login?t=...</code>). The <code translate="no" v-pre>?t=</code> token is what signs you in.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>note Files the Aspire CLI creates</h5>
+<p><code translate="no" v-pre>aspire run</code> may create <code translate="no" v-pre>aspire.config.json</code> in the AppHost folder, which records which project is the AppHost. Commit it. It may also create a <code translate="no" v-pre>.aspire/</code> folder holding a local bundle, which you should not commit; add <code translate="no" v-pre>.aspire/</code> to <code translate="no" v-pre>.gitignore</code> (the checkpoint already does this).</p>
+        </div>
+    </div>
+</div>
 <ol>
-<li>Confirm both <code translate="no" v-pre>api</code> and <code translate="no" v-pre>payments</code> show <strong>Running</strong> and both health endpoints are green.</li>
-<li>Using <code translate="no" v-pre>module-5.http</code> (the base URL variable now points at the address shown in the dashboard), get a staff token and a customer token, then place an order as the customer.</li>
-<li>Open <strong>Traces</strong>, find <code translate="no" v-pre>POST /api/orders</code>, and identify: the EF Core spans, the outbound call to <code translate="no" v-pre>payments</code>, and any retry spans. Place a few more orders until you catch a retry.</li>
-<li>Advance the order to <code translate="no" v-pre>Ready</code> as staff, then open <strong>Structured logs</strong> and find the <code translate="no" v-pre>OrderReadyNotifier</code> entry. Click its trace id and confirm it links back to the <code translate="no" v-pre>PUT</code> request that caused it.</li>
+<li>Confirm both <code translate="no" v-pre>api</code> and <code translate="no" v-pre>payments</code> show <strong>Running</strong>. Click each resource&#x27;s endpoint and browse to <code translate="no" v-pre>/health</code>; both should return <code translate="no" v-pre>Healthy</code>.</li>
+<li>Open <code translate="no" v-pre>module-5.http</code>. Set <code translate="no" v-pre>@baseUrl</code> to the <code translate="no" v-pre>api</code> address shown in the dashboard (usually still <code translate="no" v-pre>https://localhost:7181</code>). <strong>Until you finish Step 4, the routes are not versioned yet</strong>, so change <code translate="no" v-pre>@api = {{baseUrl}}/api/v1</code> to <code translate="no" v-pre>@api = {{baseUrl}}/api</code> for now, and skip the <code translate="no" v-pre>v2</code> request at the bottom. Get a staff token and a customer token, then place an order as the customer.</li>
+<li>Open <strong>Traces</strong> and find <code translate="no" v-pre>POST /api/orders</code>. Expand it and find the outbound <code translate="no" v-pre>HttpClient</code> call to <code translate="no" v-pre>payments</code> and the <code translate="no" v-pre>POST /charge</code> span from the payment service under it, which is the cross-service trace you came for. The fake provider fails about 30% of charges, so place a few more orders until you catch one where the <code translate="no" v-pre>payments</code> call shows several attempts: that is the resilience handler retrying.</li>
+<li>Advance the order to <code translate="no" v-pre>Roasting</code>, then <code translate="no" v-pre>Ready</code>, as staff. Open <strong>Structured logs</strong>, filter to <code translate="no" v-pre>api</code>, and find the <code translate="no" v-pre>OrderReadyNotifier</code> entry, <code translate="no" v-pre>Order {OrderId} is ready; notifying {Email}</code>.</li>
 </ol>
+<p>You will not see EF Core query spans in the trace. <code translate="no" v-pre>ServiceDefaults</code> registers ASP.NET Core and <code translate="no" v-pre>HttpClient</code> instrumentation only; EF Core instrumentation is a separate package (see the stretch goals).</p>
 <h2 id="step-3-build-and-run-the-container">Step 3: Build and run the container</h2>
+<p>From the repo root:</p>
 <div id="step-3-build-and-run-the-container-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet publish src/Roastery.Api -c Release --os linux --arch x64 /t:PublishContainer -p:ContainerRepository=roastery-api
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet publish src/Roastery.Api -c Release --os linux /t:PublishContainer -p:ContainerRepository=roastery-api
 docker images roastery-api</code></pre>
 </doc-codeblock></div>
-<p>Run it with configuration supplied as environment variables. Because the container cannot reach the Aspire-hosted payments service by name, point it at the standalone payments process from Lab 4 (start it in another terminal first):</p>
+<p>Leaving out <code translate="no" v-pre>--arch</code> builds for your machine&#x27;s architecture, so on Apple Silicon you get an <code translate="no" v-pre>arm64</code> image that runs natively. Add <code translate="no" v-pre>--arch x64</code> only when the image is headed for an x64 host; forcing x64 on an ARM Mac runs it under emulation.</p>
+<p>Run it with configuration supplied as environment variables. The container cannot reach the Aspire-hosted payments service by name, so point it at the host instead. Start the standalone payments service in another terminal first (<code translate="no" v-pre>dotnet run --project src/Roastery.Payments --launch-profile https</code>):</p>
 <div id="step-3-build-and-run-the-container-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">docker run --rm -p 8080:8080 \
   -e ASPNETCORE_ENVIRONMENT=Development \
   -e ConnectionStrings__Roastery=&quot;Data Source=/tmp/roastery.db&quot; \
   -e Jwt__SigningKey=&quot;roastery-dev-signing-key-change-me-32-bytes!!&quot; \
-  -e Jwt__Issuer=roastery -e Jwt__Audience=roastery \
-  -e services__payments__https__0=&quot;https://host.docker.internal:7281&quot; \
+  -e Payments__BaseUrl=&quot;https://host.docker.internal:7281&quot; \
   roastery-api</code></pre>
 </doc-codeblock></div>
-<p>Browse to <code translate="no" v-pre>http://localhost:8080/api/products</code>. It is the same code, the same configuration keys, and a different environment.</p>
+<p>Why each variable is there:</p>
+<ul>
+<li><code translate="no" v-pre>ASPNETCORE_ENVIRONMENT=Development</code>: the database migration and seed only run in Development, and <code translate="no" v-pre>MapDefaultEndpoints()</code> only maps <code translate="no" v-pre>/health</code> and <code translate="no" v-pre>/alive</code> in Development. Without it you get an empty database with no tables, and the health endpoints return 404.</li>
+<li><code translate="no" v-pre>ConnectionStrings__Roastery</code>: the image runs as the non-root <code translate="no" v-pre>app</code> user, which cannot write to the app folder, so the default <code translate="no" v-pre>Data Source=roastery.db</code> fails. <code translate="no" v-pre>/tmp</code> is writable. The database disappears with the container, which is fine for this step.</li>
+<li><code translate="no" v-pre>Payments__BaseUrl</code>: the same <code translate="no" v-pre>Payments:BaseUrl</code> key the code reads, with <code translate="no" v-pre>__</code> standing in for <code translate="no" v-pre>:</code>.</li>
+</ul>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning Linux hosts</h5>
+<p><code translate="no" v-pre>host.docker.internal</code> resolves automatically on Docker Desktop (macOS, Windows). On Linux, add <code translate="no" v-pre>--add-host=host.docker.internal:host-gateway</code> to the <code translate="no" v-pre>docker run</code> command.</p>
+        </div>
+    </div>
+</div>
+<p>Browse to <code translate="no" v-pre>http://localhost:8080/api/v1/products</code>, or <code translate="no" v-pre>http://localhost:8080/api/products</code> if you skipped Step 4. It is the same code, the same configuration keys, and a different environment.</p>
+<p><strong>Only the menu is expected to work.</strong> Placing an order calls payments over HTTPS on the host, and the development certificate is issued for <code translate="no" v-pre>localhost</code>, not <code translate="no" v-pre>host.docker.internal</code>, and is not trusted inside the container anyway. The charge fails with a TLS error. Making that work means a real certificate or running both services in containers, which is what Aspire and <code translate="no" v-pre>azd</code> do for you.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
@@ -287,19 +409,98 @@ docker images roastery-api</code></pre>
 <div id="step-4-version-the-api-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">cd src/Roastery.Api &amp;&amp; dotnet add package Asp.Versioning.Http</code></pre>
 </doc-codeblock></div>
-<p>Add the <code translate="no" v-pre>AddApiVersioning</code> registration and the version set from the concepts page. Move the <code translate="no" v-pre>MapProductEndpoints()</code> and <code translate="no" v-pre>MapOrderEndpoints()</code> calls under the versioned group so every URL becomes <code translate="no" v-pre>/api/v1/...</code>. Update the base path variable in <code translate="no" v-pre>module-5.http</code>.</p>
-<p>Add one <code translate="no" v-pre>v2</code> endpoint: <code translate="no" v-pre>GET /api/v2/products/{id}</code> that returns the <code translate="no" v-pre>ProductDto</code> plus an <code translate="no" v-pre>Origin</code> string. Map it with <code translate="no" v-pre>.MapToApiVersion(2)</code>. Refresh Scalar and confirm both <code translate="no" v-pre>v1</code> and <code translate="no" v-pre>v2</code> documents exist and the <code translate="no" v-pre>Api-Supported-Versions</code> header appears on responses.</p>
+<p>Add the <code translate="no" v-pre>AddApiVersioning</code> registration and the version set from the concepts page (<code translate="no" v-pre>using Asp.Versioning;</code> at the top of <code translate="no" v-pre>Program.cs</code>). Then move the endpoints under the versioned group. That takes two changes, or every URL ends up as <code translate="no" v-pre>/api/v1/api/products</code>:</p>
+<ol>
+<li><strong>Shorten the group prefixes.</strong> In <code translate="no" v-pre>ProductEndpoints.cs</code>, change <code translate="no" v-pre>app.MapGroup(&quot;/api/products&quot;)</code> to <code translate="no" v-pre>app.MapGroup(&quot;/products&quot;)</code>. In <code translate="no" v-pre>OrderEndpoints.cs</code>, change <code translate="no" v-pre>app.MapGroup(&quot;/api/orders&quot;)</code> to <code translate="no" v-pre>app.MapGroup(&quot;/orders&quot;)</code>.</li>
+<li><strong>Map them under <code translate="no" v-pre>v1</code>.</strong> In <code translate="no" v-pre>Program.cs</code>, replace the <code translate="no" v-pre>app.MapProductEndpoints();</code> and <code translate="no" v-pre>app.MapOrderEndpoints();</code> calls with the <code translate="no" v-pre>v1</code> group from the concepts page.</li>
+</ol>
+<p>Leave the <code translate="no" v-pre>/api/auth</code> group alone; token endpoints are not versioned.</p>
+<p>Now add one <code translate="no" v-pre>v2</code> endpoint: <code translate="no" v-pre>GET /api/v2/products/{id}</code> returns the v1 product fields plus an <code translate="no" v-pre>Origin</code> string. Create <code translate="no" v-pre>Endpoints/ProductEndpointsV2.cs</code>:</p>
+<doc-panel id="productendpointsv2cs" collapsed>
+    <template #title>ProductEndpointsV2.cs</template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using Microsoft.AspNetCore.Http.HttpResults;
+using Roastery.Api.Contracts;
+using Roastery.Api.Services;
+
+namespace Roastery.Api.Endpoints;
+
+public record ProductDtoV2(int Id, string Name, string Roast, decimal Price, bool InStock, string Origin);
+
+public static class ProductEndpointsV2
+{
+    public static IEndpointRouteBuilder MapProductEndpointsV2(this IEndpointRouteBuilder app)
+    {
+        app.MapGroup(&quot;/products&quot;).WithTags(&quot;Products&quot;)
+           .MapGet(&quot;/{id:int}&quot;, GetProductV2).WithName(&quot;GetProductV2&quot;);
+        return app;
+    }
+
+    static async Task&lt;Results&lt;Ok&lt;ProductDtoV2&gt;, NotFound&gt;&gt; GetProductV2(
+        int id, IProductCatalog catalog, CancellationToken ct)
+    {
+        var product = await catalog.FindAsync(id, ct);
+        if (product is null) return TypedResults.NotFound();
+
+        var dto = product.ToDto();
+        // v2 adds a (placeholder) Origin field; the roast name derives a plausible origin.
+        var origin = product.Name.Split(' ').FirstOrDefault() ?? &quot;Unknown&quot;;
+        return TypedResults.Ok(new ProductDtoV2(dto.Id, dto.Name, dto.Roast, dto.Price, dto.InStock, origin));
+    }
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>Map it in <code translate="no" v-pre>Program.cs</code> right after the <code translate="no" v-pre>v1</code> group, using the same version set:</p>
+<div id="step-4-version-the-api-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">// v2 adds an Origin field to a single product endpoint to demonstrate side-by-side versions.
+app.MapGroup(&quot;/api/v{version:apiVersion}&quot;).WithApiVersionSet(versions).MapToApiVersion(2)
+   .MapProductEndpointsV2();</code></pre>
+</doc-codeblock></div>
+<p>In <code translate="no" v-pre>module-5.http</code>, set <code translate="no" v-pre>@api</code> back to <code translate="no" v-pre>{{baseUrl}}/api/v1</code>. Then check:</p>
+<ul>
+<li><code translate="no" v-pre>GET {{api}}/products</code> returns <code translate="no" v-pre>200</code> with an <code translate="no" v-pre>api-supported-versions: 1, 2</code> response header.</li>
+<li><code translate="no" v-pre>GET {{baseUrl}}/api/v2/products/1</code> returns the product with an <code translate="no" v-pre>origin</code> field (<code translate="no" v-pre>&quot;Ethiopia&quot;</code> for product 1).</li>
+<li><code translate="no" v-pre>GET {{api}}/products/1</code> returns the same product without <code translate="no" v-pre>origin</code>.</li>
+<li>The old <code translate="no" v-pre>GET /api/products</code> now returns <code translate="no" v-pre>404</code>.</li>
+</ul>
+<p>Scalar still shows a single OpenAPI document; there is one <code translate="no" v-pre>AddOpenApi()</code> call, so both versions&#x27; routes appear in it as <code translate="no" v-pre>/api/v{version}/...</code>. Separate per-version documents are a stretch goal.</p>
+<p><strong>Fix the tests.</strong> The integration tests still call the unversioned URLs. In <code translate="no" v-pre>Roastery.Tests/OrderApiTests.cs</code>, change the four request paths to <code translate="no" v-pre>/api/v1/products</code>, <code translate="no" v-pre>/api/v1/orders/1/status</code> (twice), and <code translate="no" v-pre>/api/v1/orders/2/status</code>, then run <code translate="no" v-pre>dotnet test</code>.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>note Carrying your own checkpoint-4 forward?</h5>
+<p><code translate="no" v-pre>checkpoint-4</code>&#x27;s <code translate="no" v-pre>TestAuthHandler.cs</code> passes <code translate="no" v-pre>Scheme</code> (the <code translate="no" v-pre>AuthenticationScheme</code> object) where <code translate="no" v-pre>ClaimsIdentity</code> and <code translate="no" v-pre>AuthenticationTicket</code> expect a string, so the test project does not compile. <code translate="no" v-pre>checkpoint-5</code> changes both uses to <code translate="no" v-pre>SchemeName</code>. If your tests fail to build with a conversion error in <code translate="no" v-pre>TestAuthHandler</code>, make the same change.</p>
+        </div>
+    </div>
+</div>
 <h2 id="stretch-goals">Stretch goals</h2>
 <ul>
+<li><strong>Exercise real service discovery.</strong> Delete the <code translate="no" v-pre>Payments</code> section from the API&#x27;s <code translate="no" v-pre>appsettings.json</code> (see the warning in Step 1), run under the AppHost, and confirm orders still charge.</li>
+<li><strong>See EF Core in the trace.</strong> Add the <code translate="no" v-pre>OpenTelemetry.Instrumentation.EntityFrameworkCore</code> package to the API (it is prerelease, so <code translate="no" v-pre>dotnet add package OpenTelemetry.Instrumentation.EntityFrameworkCore --prerelease</code>) and register it with <code translate="no" v-pre>builder.Services.AddOpenTelemetry().WithTracing(t =&gt; t.AddEntityFrameworkCoreInstrumentation());</code>. Your queries then show up as spans under each request.</li>
+<li><strong>Link the notifier to the request.</strong> The <code translate="no" v-pre>OrderReadyNotifier</code> log entry has its own trace, not the <code translate="no" v-pre>PUT</code>&#x27;s, because nothing carries the trace context through the <code translate="no" v-pre>Channel</code>. Add an <code translate="no" v-pre>ActivityContext</code> to <code translate="no" v-pre>OrderReadyMessage</code>, capture <code translate="no" v-pre>Activity.Current?.Context</code> when you write the message, and in the notifier start an <code translate="no" v-pre>Activity</code> with it as the parent from an <code translate="no" v-pre>ActivitySource</code> named <code translate="no" v-pre>Roastery.Api</code> (the name <code translate="no" v-pre>ServiceDefaults</code> already listens to).</li>
 <li>Replace SQLite with Postgres: <code translate="no" v-pre>builder.AddPostgres(&quot;db&quot;).AddDatabase(&quot;roastery&quot;)</code> in the AppHost, <code translate="no" v-pre>.WithReference(db)</code> on the API, the <code translate="no" v-pre>Npgsql</code> EF Core provider, and a fresh migration. Note how little of the API changed.</li>
 <li>Deploy: <code translate="no" v-pre>azd init</code> in the <code translate="no" v-pre>src</code> folder, choose the AppHost, then <code translate="no" v-pre>azd up</code>. Requires an Azure subscription and about ten minutes.</li>
 <li>Add the Aspire Redis resource and switch <code translate="no" v-pre>HybridCache</code> to use it as the L2 with <code translate="no" v-pre>AddRedisDistributedCache(&quot;cache&quot;)</code>.</li>
 </ul>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Health endpoints 404 under Aspire.</strong> <code translate="no" v-pre>MapDefaultEndpoints()</code> is missing, or you deleted the <code translate="no" v-pre>AddDbContextCheck</code> registration along with the old <code translate="no" v-pre>MapHealthChecks</code> lines.</li>
-<li><strong><code translate="no" v-pre>payments</code> does not resolve.</strong> <code translate="no" v-pre>AddServiceDefaults()</code> is not called in the API (it registers service discovery), or <code translate="no" v-pre>WithReference(payments)</code> is missing in the AppHost.</li>
-<li><strong>Container starts and immediately exits.</strong> Read <code translate="no" v-pre>docker logs</code>; it is almost always a missing <code translate="no" v-pre>Jwt__SigningKey</code>.</li>
+<li><strong><code translate="no" v-pre>dotnet new aspire-apphost</code> says no templates match.</strong> Run <code translate="no" v-pre>dotnet new install Aspire.ProjectTemplates</code> first.</li>
+<li><strong>Health endpoints 404 under Aspire.</strong> <code translate="no" v-pre>MapDefaultEndpoints()</code> is missing. If <code translate="no" v-pre>/health</code> returns but reports nothing about the database, you deleted the <code translate="no" v-pre>AddDbContextCheck</code> registration along with the old <code translate="no" v-pre>MapHealthChecks</code> lines.</li>
+<li><strong><code translate="no" v-pre>payments</code> does not resolve.</strong> <code translate="no" v-pre>AddServiceDefaults()</code> is not called in the API (it registers service discovery), or <code translate="no" v-pre>WithReference(payments)</code> is missing in the AppHost. Remember that while <code translate="no" v-pre>Payments:BaseUrl</code> is set, discovery is not used at all.</li>
+<li><strong>Far more retry spans than expected.</strong> Both <code translate="no" v-pre>ServiceDefaults</code> and your <code translate="no" v-pre>PaymentClient</code> registration add a standard resilience handler. Remove the per-client one.</li>
+<li><strong>Container exits on start, or every request fails.</strong> Read <code translate="no" v-pre>docker logs</code>. <code translate="no" v-pre>SQLite Error 14: unable to open database file</code> means the connection string points somewhere the <code translate="no" v-pre>app</code> user cannot write; use <code translate="no" v-pre>/tmp</code>. <code translate="no" v-pre>no such table</code> means <code translate="no" v-pre>ASPNETCORE_ENVIRONMENT=Development</code> is missing, so migrations did not run.</li>
+<li><strong><code translate="no" v-pre>/health</code> returns 404 in the container.</strong> Same cause: <code translate="no" v-pre>MapDefaultEndpoints()</code> only maps health endpoints in Development.</li>
+<li><strong>Every URL is <code translate="no" v-pre>/api/v1/api/products</code>.</strong> You moved the groups under the versioned group without shortening <code translate="no" v-pre>MapGroup(&quot;/api/products&quot;)</code> and <code translate="no" v-pre>MapGroup(&quot;/api/orders&quot;)</code>.</li>
 <li><strong>Versioned routes 404.</strong> The route template must be <code translate="no" v-pre>/api/v{version:apiVersion}</code> exactly, and the group needs <code translate="no" v-pre>WithApiVersionSet</code>.</li>
 </ul>
 <h2 id="checkpoint">Checkpoint</h2>

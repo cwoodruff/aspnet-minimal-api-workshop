@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846192882768">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194665146">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846192882768" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846194665146" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846192882768" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194665146" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -323,6 +323,10 @@ public static class ProductEndpoints
 app.MapProductEndpoints();</code></pre>
 </doc-codeblock></div>
 <p>Anything you apply to the group, such as a tag, a filter, an authorization policy, or a cache policy, applies to every endpoint inside it. That is how Module 3 locks down all staff endpoints in one line.</p>
+<h2 id="route-constraints">Route constraints</h2>
+<p><code translate="no" v-pre>{id:int}</code> is a route constraint: the segment must parse as an integer or the route does not match. A non-matching request never reaches binding, so <code translate="no" v-pre>/api/products/abc</code> gets a <code translate="no" v-pre>404</code>, the same as any unknown URL. Drop the constraint and the route matches, binding to <code translate="no" v-pre>int id</code> fails, and the client gets a <code translate="no" v-pre>400</code>. Constraints compose (<code translate="no" v-pre>{id:int:min(1)}</code>), and a literal segment such as <code translate="no" v-pre>/featured</code> always takes precedence over a parameter segment, constrained or not.</p>
+<h2 id="services-and-lifetimes">Services and lifetimes</h2>
+<p>Everything you register on <code translate="no" v-pre>builder.Services</code> gets a lifetime. <strong>Transient</strong> creates a new instance every time one is requested, <strong>scoped</strong> creates one per HTTP request, and <strong>singleton</strong> creates one for the life of the app. Lab 1&#x27;s in-memory catalog is a singleton because its list <em>is</em> the data store; any shorter lifetime would reseed it and lose what you <code translate="no" v-pre>POST</code>. A singleton is shared by every concurrent request, so the catalog guards its list with a lock. In Module 2 the EF Core version becomes scoped, matching the <code translate="no" v-pre>DbContext</code> it wraps.</p>
 <h2 id="parameter-binding">Parameter binding</h2>
 <p>Handlers are plain methods, and the framework binds each parameter from the most sensible source.</p>
 <div id="parameter-binding-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -379,21 +383,26 @@ app.MapProductEndpoints();</code></pre>
 </table>
 </div>
 </retype-table>
-<p>When binding fails, for example <code translate="no" v-pre>/{id:int}</code> receiving <code translate="no" v-pre>abc</code>, the client gets a <code translate="no" v-pre>400</code> before your handler runs. You will make that response consistent with <code translate="no" v-pre>ProblemDetails</code> in Module 2.</p>
+<p>When binding fails, for example a <code translate="no" v-pre>?inStock=maybe</code> that cannot become a <code translate="no" v-pre>bool</code>, the client gets a <code translate="no" v-pre>400</code> before your handler runs. (A route constraint failure is different: the route never matches, so it is a <code translate="no" v-pre>404</code>.) You will make that response consistent with <code translate="no" v-pre>ProblemDetails</code> in Module 2.</p>
+<h2 id="dtos-not-domain-models">DTOs, not domain models</h2>
+<p><code translate="no" v-pre>Product</code> is the domain model: it has a <code translate="no" v-pre>Roast</code> enum and a <code translate="no" v-pre>StockQuantity</code>. <code translate="no" v-pre>ProductDto</code> is the contract: it exposes <code translate="no" v-pre>Roast</code> as a string and collapses stock into <code translate="no" v-pre>InStock</code>. Keeping them separate means you can rename a column, add an internal field, or change how stock is tracked without breaking a client. <code translate="no" v-pre>Roast</code> is a string in the DTO so the JSON reads <code translate="no" v-pre>&quot;Dark&quot;</code> rather than <code translate="no" v-pre>2</code>, and so adding a roast later is not a breaking change to a numeric contract. The cost is a small mapping step (<code translate="no" v-pre>ToDto()</code>), and the risk is that string input needs validating, which is Module 2&#x27;s job.</p>
 <h2 id="typedresults-not-results">TypedResults, not Results</h2>
 <p><code translate="no" v-pre>Results.Ok(product)</code> compiles, but it tells neither the compiler nor OpenAPI what your endpoint returns. <code translate="no" v-pre>TypedResults</code> does both:</p>
 <div id="typedresults-not-results-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">static async Task&lt;Results&lt;Ok&lt;ProductDto&gt;, NotFound&gt;&gt; GetProduct(int id, IProductCatalog catalog)
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">static async Task&lt;Results&lt;Ok&lt;ProductDto&gt;, NotFound&gt;&gt; GetProduct(
+    int id, IProductCatalog catalog, CancellationToken ct)
 {
-    var product = await catalog.FindAsync(id);
+    var product = await catalog.FindAsync(id, ct);
     return product is null
         ? TypedResults.NotFound()
         : TypedResults.Ok(product.ToDto());
 }</code></pre>
 </doc-codeblock></div>
 <p>The <code translate="no" v-pre>Results&lt;T1, T2, T3&gt;</code> union in the return type is the contract. If you try to return something not in the union, it is a compile error, and the OpenAPI document lists both a <code translate="no" v-pre>200</code> with a schema and a <code translate="no" v-pre>404</code>.</p>
+<h2 id="createdatroute-and-the-location-header">CreatedAtRoute and the Location header</h2>
+<p>A <code translate="no" v-pre>POST</code> that creates something should return <code translate="no" v-pre>201 Created</code> and a <code translate="no" v-pre>Location</code> header telling the client where the new resource lives. <code translate="no" v-pre>TypedResults.CreatedAtRoute(dto, &quot;GetProduct&quot;, new { id = product.Id })</code> builds that URL from the named route and its values, so you never hand-assemble a path string. If you change the <code translate="no" v-pre>GetProduct</code> route template later, the <code translate="no" v-pre>Location</code> header follows. The response body is the created resource, which saves the client a round trip.</p>
 <h2 id="endpoint-filters">Endpoint filters</h2>
-<p>A filter wraps a handler. It runs after routing and binding, so it sees the bound arguments, which is something middleware cannot do.</p>
+<p>A filter wraps a handler. It runs after routing and binding, so it sees the bound arguments, which is something middleware cannot do. (<code translate="no" v-pre>WebApplication</code> adds routing at the very start of the pipeline, so your middleware already knows which endpoint matched; it just runs before binding.)</p>
 <div id="endpoint-filters-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">group.AddEndpointFilter(async (context, next) =&gt;
 {
@@ -406,10 +415,10 @@ app.MapProductEndpoints();</code></pre>
 </doc-codeblock></div>
 <p>Order matters: middleware runs outside filters, filters run outside the handler.</p>
 <div class="overflow-hidden mb-6 py-4 dark:px-5 dark:bg-white rounded-md"><pre translate="no" class="mermaid w-full">flowchart LR
-    R[Request] --&gt; M1[Middleware] --&gt; Rt[Routing] --&gt; B[Binding] --&gt; F[Endpoint filters] --&gt; H[Handler]
+    R[Request] --&gt; Rt[Routing] --&gt; M1[Middleware] --&gt; B[Binding] --&gt; F[Endpoint filters] --&gt; H[Handler]
     H --&gt; F --&gt; M1 --&gt; Rs[Response]</pre></div>
 <h2 id="openapi-in-net-10">OpenAPI in .NET 10</h2>
-<p>Document generation is built in; no Swashbuckle package is required.</p>
+<p>Document generation comes from a first-party package, <code translate="no" v-pre>Microsoft.AspNetCore.OpenApi</code>; no Swashbuckle required.</p>
 <div id="openapi-in-net-10-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddOpenApi();
 // …
@@ -420,6 +429,8 @@ app.MapOpenApi();                      // serves /openapi/v1.json</code></pre>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">app.MapScalarApiReference();           // serves /scalar/v1</code></pre>
 </doc-codeblock></div>
 <p>Metadata flows into the document from the code you already wrote: the return-type union, <code translate="no" v-pre>.WithName</code>, <code translate="no" v-pre>.WithSummary</code>, <code translate="no" v-pre>.WithDescription</code>, and <code translate="no" v-pre>.Produces&lt;T&gt;()</code> where the type cannot be inferred. The lab has you fix a deliberately wrong <code translate="no" v-pre>Produces</code> so you can see how a mismatch looks.</p>
+<h3 id="keeping-endpoints-out-of-the-document">Keeping endpoints out of the document</h3>
+<p>Not every endpoint belongs in your public contract. Health probes, internal callbacks, and diagnostics still need to work, but clients should not see them. <code translate="no" v-pre>.ExcludeFromDescription()</code> removes an endpoint from the OpenAPI document without changing its behavior: it still routes and responds, it just is not listed.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">

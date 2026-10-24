@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846192882768">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194665146">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846192882768" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846194665146" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846192882768" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194665146" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -225,7 +225,32 @@
 <h1 id="lab-4-fast-resilient-and-proven">Lab 4: Fast, Resilient, and Proven</h1>
 <p><strong>45 minutes</strong> · Starts from <code translate="no" v-pre>checkpoint-3</code> · Ends at <code translate="no" v-pre>checkpoint-4</code></p>
 <p>Six steps, each independently useful. If time is short, the instructor will tell you which to skip; the tests in Step 6 are never skipped.</p>
+<p>You work in <code translate="no" v-pre>src/Roastery.Api</code> and run it the same way as before:</p>
+<div id="lab-4-fast-resilient-and-proven-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">cd src/Roastery.Api
+dotnet run --launch-profile https      # https://localhost:7181</code></pre>
+</doc-codeblock></div>
+<p>The finished code for every step is in the <code translate="no" v-pre>checkpoint-4</code> tag. Read any file without leaving your branch with <code translate="no" v-pre>git show checkpoint-4:&lt;path&gt;</code>, for example <code translate="no" v-pre>git show checkpoint-4:src/Roastery.Api/Program.cs</code>.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>info <code translate="no" v-pre>http/module-4.http</code></h5>
+<p>The requests in <code translate="no" v-pre>http/module-4.http</code> on <code translate="no" v-pre>main</code> target the versioned routes (<code translate="no" v-pre>/api/v1/...</code>) that come later. Against your own Lab 4 branch, or <code translate="no" v-pre>checkpoint-4</code>, drop the <code translate="no" v-pre>/v1</code> segment: the routes are still <code translate="no" v-pre>/api/products</code> and <code translate="no" v-pre>/api/orders</code>.</p>
+        </div>
+    </div>
+</div>
 <h2 id="step-1-output-caching-on-the-menu">Step 1: Output caching on the menu</h2>
+<p>Register a named policy in <code translate="no" v-pre>Program.cs</code>:</p>
 <div id="step-1-output-caching-on-the-menu-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddOutputCache(options =&gt;
 {
@@ -235,65 +260,402 @@
         .Tag(&quot;products&quot;));
 });</code></pre>
 </doc-codeblock></div>
-<p>Add <code translate="no" v-pre>app.UseOutputCache();</code> after <code translate="no" v-pre>app.UseCors(...)</code> and before the <code translate="no" v-pre>Map</code> calls. Apply <code translate="no" v-pre>.CacheOutput(&quot;Products&quot;)</code> to the public products group (the <code translate="no" v-pre>GET</code>s, not the staff group).</p>
-<p>In the staff <code translate="no" v-pre>CreateProduct</code>, <code translate="no" v-pre>UpdateProduct</code>, and <code translate="no" v-pre>DeleteProduct</code> handlers, inject <code translate="no" v-pre>IOutputCacheStore cache</code> and call <code translate="no" v-pre>await cache.EvictByTagAsync(&quot;products&quot;, ct);</code> after <code translate="no" v-pre>SaveChangesAsync</code>.</p>
-<p>Send <code translate="no" v-pre>GET /api/products</code> three times and watch <code translate="no" v-pre>X-Elapsed-Ms</code> drop to zero and the <code translate="no" v-pre>Age</code> header appear. Then update a product as staff and confirm the next <code translate="no" v-pre>GET</code> is a miss.</p>
+<p>Add <code translate="no" v-pre>app.UseOutputCache();</code> directly after <code translate="no" v-pre>app.UseAuthorization();</code>, before the <code translate="no" v-pre>Map</code> calls. Then, in <code translate="no" v-pre>Endpoints/ProductEndpoints.cs</code>, add <code translate="no" v-pre>using Microsoft.AspNetCore.OutputCaching;</code> and apply <code translate="no" v-pre>.CacheOutput(&quot;Products&quot;)</code> to the two public <code translate="no" v-pre>GET</code> endpoints, <code translate="no" v-pre>GetProducts</code> and <code translate="no" v-pre>GetProduct</code>. Attach it to each endpoint rather than to the <code translate="no" v-pre>products</code> group: the staff sub-group hangs off <code translate="no" v-pre>products</code> and would inherit anything you put on the group.</p>
+<p>In the staff <code translate="no" v-pre>CreateProduct</code>, <code translate="no" v-pre>UpdateProduct</code>, and <code translate="no" v-pre>DeleteProduct</code> handlers, inject <code translate="no" v-pre>IOutputCacheStore cache</code> and call <code translate="no" v-pre>await cache.EvictByTagAsync(&quot;products&quot;, ct);</code> after the change succeeds (for update and delete, only when the product was found).</p>
+<p>Send <code translate="no" v-pre>GET /api/products</code> three times, without an <code translate="no" v-pre>Authorization</code> header. The first response has no <code translate="no" v-pre>Age</code> header; the next two carry <code translate="no" v-pre>Age</code> and replay the stored <code translate="no" v-pre>X-Elapsed-Ms</code> value unchanged, because your handler (and the timing filter around it) did not run. Then update a product as staff and confirm the next <code translate="no" v-pre>GET</code> has no <code translate="no" v-pre>Age</code> header again, proving the tag eviction worked.</p>
 <h2 id="step-2-hybridcache-for-pricing">Step 2: HybridCache for pricing</h2>
+<p>From <code translate="no" v-pre>src/Roastery.Api</code>:</p>
 <div id="step-2-hybridcache-for-pricing-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Caching.Hybrid</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Caching.Hybrid --version 10.9.0</code></pre>
 </doc-codeblock></div>
-<p>Register <code translate="no" v-pre>AddHybridCache()</code>. In <code translate="no" v-pre>CreateOrder</code>, replace the direct <code translate="no" v-pre>db.Products</code> lookup with a small <code translate="no" v-pre>IProductPricing</code> service that uses <code translate="no" v-pre>HybridCache.GetOrCreateAsync</code> per product id with the <code translate="no" v-pre>products</code> tag. Add <code translate="no" v-pre>RemoveByTagAsync(&quot;products&quot;)</code> beside the output-cache eviction in the staff handlers.</p>
+<p>Create <code translate="no" v-pre>Services/IProductPricing.cs</code>, a small service that looks up one product through <code translate="no" v-pre>HybridCache.GetOrCreateAsync</code> with the <code translate="no" v-pre>products</code> tag:</p>
+<doc-panel id="servicesiproductpricingcs" collapsed>
+    <template #title><code translate="no" v-pre>Services/IProductPricing.cs</code></template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
+using Roastery.Api.Data;
+using Roastery.Api.Models;
+
+namespace Roastery.Api.Services;
+
+public interface IProductPricing
+{
+    Task&lt;Product?&gt; GetAsync(int productId, CancellationToken ct);
+}
+
+/// &lt;summary&gt;Caches product lookups used for order pricing, with stampede protection.&lt;/summary&gt;
+public class HybridCacheProductPricing(HybridCache cache, RoasteryDbContext db) : IProductPricing
+{
+    public async Task&lt;Product?&gt; GetAsync(int productId, CancellationToken ct) =&gt;
+        await cache.GetOrCreateAsync(
+            $&quot;product:{productId}&quot;,
+            async token =&gt; await db.Products.AsNoTracking().FirstOrDefaultAsync(p =&gt; p.Id == productId, token),
+            new HybridCacheEntryOptions { Expiration = TimeSpan.FromMinutes(5) },
+            tags: [&quot;products&quot;],
+            cancellationToken: ct);
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>Register both in <code translate="no" v-pre>Program.cs</code>:</p>
+<div id="step-2-hybridcache-for-pricing-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHybridCache();
+builder.Services.AddScoped&lt;IProductPricing, HybridCacheProductPricing&gt;();</code></pre>
+</doc-codeblock></div>
+<p>In <code translate="no" v-pre>CreateOrder</code> (<code translate="no" v-pre>Endpoints/OrderEndpoints.cs</code>), inject <code translate="no" v-pre>IProductPricing pricing</code> and replace the <code translate="no" v-pre>db.Products</code> dictionary lookup with a call per line. The products that come back are cached, no-tracking copies, so changing their <code translate="no" v-pre>StockQuantity</code> does nothing when you call <code translate="no" v-pre>SaveChangesAsync</code>. Load the tracked entities just before saving and decrement those instead:</p>
+<doc-panel id="createorder-with-cached-pricing" collapsed>
+    <template #title><code translate="no" v-pre>CreateOrder</code> with cached pricing</template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var errors = new Dictionary&lt;string, string[]&gt;();
+var priced = new Dictionary&lt;int, Product&gt;();
+foreach (var (line, i) in request.Lines.Select((l, i) =&gt; (l, i)))
+{
+    var product = await pricing.GetAsync(line.ProductId, ct);
+    if (product is null)
+        errors[$&quot;Lines[{i}].ProductId&quot;] = [&quot;Unknown product.&quot;];
+    else if (product.StockQuantity &lt; line.Quantity)
+        errors[$&quot;Lines[{i}].Quantity&quot;] = [$&quot;Only {product.StockQuantity} in stock.&quot;];
+    else
+        priced[line.ProductId] = product;
+}
+if (errors.Count &gt; 0) return TypedResults.ValidationProblem(errors);
+
+// ... customerId and the new Order as before, using priced[l.ProductId].Price for UnitPrice ...
+
+// Decrement stock on the tracked entities.
+var trackedIds = order.Lines.Select(l =&gt; l.ProductId).ToList();
+var tracked = await db.Products.Where(p =&gt; trackedIds.Contains(p.Id)).ToListAsync(ct);
+foreach (var line in order.Lines)
+    tracked.First(p =&gt; p.Id == line.ProductId).StockQuantity -= line.Quantity;
+
+db.Orders.Add(order);
+await db.SaveChangesAsync(ct);</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>Finally, in the three staff product handlers, inject <code translate="no" v-pre>HybridCache hybrid</code> (<code translate="no" v-pre>using Microsoft.Extensions.Caching.Hybrid;</code>) and add <code translate="no" v-pre>await hybrid.RemoveByTagAsync(&quot;products&quot;, ct);</code> next to the output-cache eviction. The two caches are separate stores, so evicting one does not touch the other.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning The checkpoint skips this eviction</h5>
+<p><code translate="no" v-pre>checkpoint-4</code> only calls <code translate="no" v-pre>EvictByTagAsync</code>, so its cached pricing (including <code translate="no" v-pre>StockQuantity</code>) can be up to five minutes stale after a staff edit. Add <code translate="no" v-pre>RemoveByTagAsync</code> in your own code anyway; it is the correct pattern.</p>
+        </div>
+    </div>
+</div>
 <h2 id="step-3-order-ready-notifications-in-the-background">Step 3: Order-ready notifications in the background</h2>
-<p>Add <code translate="no" v-pre>OrderReadyMessage</code>, the bounded <code translate="no" v-pre>Channel</code>, and <code translate="no" v-pre>OrderReadyNotifier</code> from the concepts page. In the status endpoint, after a successful transition to <code translate="no" v-pre>Ready</code>:</p>
+<p>Create <code translate="no" v-pre>Background/OrderReadyNotifier.cs</code> (namespace <code translate="no" v-pre>Roastery.Api.Background</code>) containing <code translate="no" v-pre>OrderReadyMessage</code> and <code translate="no" v-pre>OrderReadyNotifier</code> from the concepts page. Register the channel and the service in <code translate="no" v-pre>Program.cs</code> (add <code translate="no" v-pre>using System.Threading.Channels;</code> and <code translate="no" v-pre>using Roastery.Api.Background;</code>):</p>
 <div id="step-3-order-ready-notifications-in-the-background-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">if (order.Status == OrderStatus.Ready)
-    await channel.Writer.WriteAsync(new OrderReadyMessage(order.Id, customer.Email), ct);</code></pre>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddSingleton(Channel.CreateBounded&lt;OrderReadyMessage&gt;(
+    new BoundedChannelOptions(100) { FullMode = BoundedChannelFullMode.Wait }));
+builder.Services.AddHostedService&lt;OrderReadyNotifier&gt;();</code></pre>
 </doc-codeblock></div>
-<p>Advance an order to <code translate="no" v-pre>Ready</code> and watch the log line appear about half a second after the response returned.</p>
+<p>In <code translate="no" v-pre>ChangeStatus</code>, inject <code translate="no" v-pre>Channel&lt;OrderReadyMessage&gt; notifications</code> (and add the same two <code translate="no" v-pre>using</code>s to <code translate="no" v-pre>OrderEndpoints.cs</code>). The order only carries a <code translate="no" v-pre>CustomerId</code>, so look up the email after saving:</p>
+<div id="step-3-order-ready-notifications-in-the-background-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">order.Status = target;
+await db.SaveChangesAsync(ct);
+
+if (target == OrderStatus.Ready)
+{
+    var email = await db.Customers.Where(c =&gt; c.Id == order.CustomerId)
+                                  .Select(c =&gt; c.Email).FirstAsync(ct);
+    await notifications.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);
+}</code></pre>
+</doc-codeblock></div>
+<p>Advance an order to <code translate="no" v-pre>Ready</code> as staff (<code translate="no" v-pre>Pending</code> → <code translate="no" v-pre>Roasting</code> → <code translate="no" v-pre>Ready</code>) and watch the <code translate="no" v-pre>Order {id} is ready; notifying ...</code> log line appear about half a second after the response returned.</p>
 <h2 id="step-4-a-resilient-payment-client">Step 4: A resilient payment client</h2>
-<p>Start the fake provider in a second terminal:</p>
+<p>Start the fake provider in a <strong>second terminal</strong> from the repo root, and leave the API running in the first:</p>
 <div id="step-4-a-resilient-payment-client-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">cd src/Roastery.Payments &amp;&amp; dotnet run</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">cd src/Roastery.Payments
+dotnet run --launch-profile https      # plain `dotnet run` picks the http profile on :5281</code></pre>
 </doc-codeblock></div>
-<p>It listens on <code translate="no" v-pre>https://localhost:7281</code> and returns <code translate="no" v-pre>503</code> for roughly 30% of requests.</p>
+<p>It listens on <code translate="no" v-pre>https://localhost:7281</code> and returns <code translate="no" v-pre>503</code> for roughly 30% of requests, logging <code translate="no" v-pre>Simulated failure charging ...</code> each time.</p>
+<p>Back in <code translate="no" v-pre>src/Roastery.Api</code>:</p>
 <div id="step-4-a-resilient-payment-client-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Http.Resilience</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Http.Resilience --version 10.9.0</code></pre>
 </doc-codeblock></div>
-<p>Create <code translate="no" v-pre>Services/PaymentClient.cs</code> with a <code translate="no" v-pre>ChargeAsync(decimal amount, CancellationToken ct)</code> method that posts to <code translate="no" v-pre>/charge</code>. Register it:</p>
+<p>Add the provider&#x27;s address to <code translate="no" v-pre>appsettings.json</code>:</p>
 <div id="step-4-a-resilient-payment-client-code-3" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHttpClient&lt;PaymentClient&gt;(c =&gt;
-        c.BaseAddress = new Uri(builder.Configuration[&quot;Payments:BaseUrl&quot;]!))
+<pre translate="no" class="language-json"><code v-pre class="language-json">&quot;Payments&quot;: {
+  &quot;BaseUrl&quot;: &quot;https://localhost:7281&quot;
+}</code></pre>
+</doc-codeblock></div>
+<p>Create <code translate="no" v-pre>Payments/PaymentClient.cs</code>. A non-success status that survives the retries becomes an exception, so the order is never saved:</p>
+<doc-panel id="paymentspaymentclientcs" collapsed>
+    <template #title><code translate="no" v-pre>Payments/PaymentClient.cs</code></template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">namespace Roastery.Api.Payments;
+
+public record ChargeRequest(decimal Amount, string Currency = &quot;USD&quot;);
+public record ChargeReceipt(string ReceiptId, decimal Amount, DateTimeOffset ChargedAt);
+
+public class PaymentDeclinedException(string reason) : Exception(reason);
+
+/// &lt;summary&gt;Typed client for the (deliberately flaky) Roastery.Payments service.&lt;/summary&gt;
+public class PaymentClient(HttpClient http, ILogger&lt;PaymentClient&gt; log)
+{
+    public async Task&lt;ChargeReceipt&gt; ChargeAsync(decimal amount, CancellationToken ct)
+    {
+        var response = await http.PostAsJsonAsync(&quot;/charge&quot;, new ChargeRequest(amount), ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            log.LogError(&quot;Payment failed with {Status} after resilience pipeline&quot;, response.StatusCode);
+            throw new PaymentDeclinedException($&quot;Payment provider returned {(int)response.StatusCode}.&quot;);
+        }
+        return (await response.Content.ReadFromJsonAsync&lt;ChargeReceipt&gt;(cancellationToken: ct))!;
+    }
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>Register it in <code translate="no" v-pre>Program.cs</code> (<code translate="no" v-pre>using Roastery.Api.Payments;</code>). The fallback matches the checkpoint, so a missing config key still points at the local provider:</p>
+<div id="step-4-a-resilient-payment-client-code-4" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHttpClient&lt;PaymentClient&gt;(client =&gt;
+        client.BaseAddress = new Uri(builder.Configuration[&quot;Payments:BaseUrl&quot;] ?? &quot;https://localhost:7281&quot;))
     .AddStandardResilienceHandler();</code></pre>
 </doc-codeblock></div>
-<p>Call it from <code translate="no" v-pre>CreateOrder</code> before saving. Place several orders and watch the log: some show a retry, all succeed. Then stop the payments process, place an order, and watch the circuit open after repeated failures and the request fail fast with a <code translate="no" v-pre>502</code> from your exception handler.</p>
+<p>In <code translate="no" v-pre>CreateOrder</code>, inject <code translate="no" v-pre>PaymentClient payments</code> and charge after computing <code translate="no" v-pre>order.Total</code>, before the tracked-stock decrement and <code translate="no" v-pre>SaveChangesAsync</code>:</p>
+<div id="step-4-a-resilient-payment-client-code-5" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">// Charge through the resilient payment client before committing the order.
+await payments.ChargeAsync(order.Total, ct);</code></pre>
+</doc-codeblock></div>
+<p>Place several orders as a customer. Every one succeeds, but some take a couple of seconds longer: in the Payments terminal you see <code translate="no" v-pre>Simulated failure charging ...</code>, and in the API terminal a Polly warning <code translate="no" v-pre>Resilience event occurred. EventName: 'OnRetry'</code> followed by a successful retry.</p>
+<p>Then stop the payments process (Ctrl+C) and place one more order. The handler retries three times with exponential backoff (about 14 seconds in total; you will see three <code translate="no" v-pre>OnRetry</code> events), then the <code translate="no" v-pre>HttpRequestException</code> reaches the global exception handler and you get a <code translate="no" v-pre>500</code> ProblemDetails response. Nothing maps payment failures to a friendlier status yet; a <code translate="no" v-pre>PaymentDeclinedException</code> handler returning <code translate="no" v-pre>502</code> is a good exercise if you finish early.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>info Why the circuit breaker does not open here</h5>
+<p>The standard handler&#x27;s breaker only evaluates once it has seen at least 100 calls in a 30-second window, so a few manual requests never trip it. It is there for real traffic; you would need a load tool to watch it open.</p>
+        </div>
+    </div>
+</div>
+<p>Restart the payments service before moving on.</p>
 <h2 id="step-5-health-and-telemetry">Step 5: Health and telemetry</h2>
+<p>From <code translate="no" v-pre>src/Roastery.Api</code>:</p>
 <div id="step-5-health-and-telemetry-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 10.0.11</code></pre>
+</doc-codeblock></div>
+<p>Replace the old hand-written <code translate="no" v-pre>app.MapGet(&quot;/health&quot;, ...)</code> line:</p>
+<div id="step-5-health-and-telemetry-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHealthChecks().AddDbContextCheck&lt;RoasteryDbContext&gt;();
+
 app.MapHealthChecks(&quot;/health&quot;);
 app.MapHealthChecks(&quot;/alive&quot;, new() { Predicate = _ =&gt; false });</code></pre>
 </doc-codeblock></div>
-<p>Add the OpenTelemetry packages and a minimal registration (tracing and metrics for ASP.NET Core, <code translate="no" v-pre>HttpClient</code>, and EF Core, exported over OTLP). The exact block is in <code translate="no" v-pre>snippets/otel.cs</code> in the repo; paste it into <code translate="no" v-pre>Program.cs</code> now, and in Module 5 you will move it into <code translate="no" v-pre>ServiceDefaults</code>.</p>
-<p>Hit <code translate="no" v-pre>/health</code> and <code translate="no" v-pre>/alive</code>. Rename the database file and hit <code translate="no" v-pre>/health</code> again; it should report <code translate="no" v-pre>Unhealthy</code> while <code translate="no" v-pre>/alive</code> still says <code translate="no" v-pre>Healthy</code>.</p>
+<p>Next, add OpenTelemetry. The starter does not have it; you create <code translate="no" v-pre>Observability/Telemetry.cs</code> with an <code translate="no" v-pre>AddRoasteryTelemetry()</code> extension and call <code translate="no" v-pre>builder.AddRoasteryTelemetry();</code> in <code translate="no" v-pre>Program.cs</code> (<code translate="no" v-pre>using Roastery.Api.Observability;</code>). It wires tracing and metrics for ASP.NET Core and <code translate="no" v-pre>HttpClient</code>, plus runtime metrics and OpenTelemetry logging. <code translate="no" v-pre>snippets/otel.cs</code> has the same block annotated. It exports over OTLP only when <code translate="no" v-pre>OTEL_EXPORTER_OTLP_ENDPOINT</code> is set, which the Aspire dashboard does for you in Module 5.</p>
+<div id="step-5-health-and-telemetry-code-3" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package OpenTelemetry.Extensions.Hosting --version 1.18.0
+dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol --version 1.18.0
+dotnet add package OpenTelemetry.Instrumentation.AspNetCore --version 1.18.0
+dotnet add package OpenTelemetry.Instrumentation.Http --version 1.18.0
+dotnet add package OpenTelemetry.Instrumentation.Runtime --version 1.18.0</code></pre>
+</doc-codeblock></div>
+<doc-panel id="observabilitytelemetrycs" collapsed>
+    <template #title><code translate="no" v-pre>Observability/Telemetry.cs</code></template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry;
+using OpenTelemetry.Trace;
+
+namespace Roastery.Api.Observability;
+
+public static class Telemetry
+{
+    public static WebApplicationBuilder AddRoasteryTelemetry(this WebApplicationBuilder builder)
+    {
+        builder.Logging.AddOpenTelemetry(logging =&gt;
+        {
+            logging.IncludeFormattedMessage = true;
+            logging.IncludeScopes = true;
+        });
+
+        builder.Services.AddOpenTelemetry()
+            .ConfigureResource(r =&gt; r.AddService(&quot;roastery-api&quot;))
+            .WithMetrics(metrics =&gt; metrics
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation()
+                .AddRuntimeInstrumentation())
+            .WithTracing(tracing =&gt; tracing
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation());
+
+        // Export only when an OTLP endpoint is configured (the Aspire dashboard sets it in Module 5).
+        if (!string.IsNullOrWhiteSpace(builder.Configuration[&quot;OTEL_EXPORTER_OTLP_ENDPOINT&quot;]))
+            builder.Services.AddOpenTelemetry().UseOtlpExporter();
+
+        return builder;
+    }
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>There is no EF Core instrumentation in this setup; database calls show up in traces only through the ASP.NET Core request span around them.</p>
+<p>Hit <code translate="no" v-pre>/health</code> and <code translate="no" v-pre>/alive</code>. With the API running, rename <code translate="no" v-pre>roastery.db</code> in <code translate="no" v-pre>src/Roastery.Api</code> and hit <code translate="no" v-pre>/health</code> again; it should report <code translate="no" v-pre>Unhealthy</code> (status <code translate="no" v-pre>503</code>) while <code translate="no" v-pre>/alive</code> still says <code translate="no" v-pre>Healthy</code>. Rename it back afterward.</p>
 <h2 id="step-6-integration-tests">Step 6: Integration tests</h2>
-<p>Create the test project:</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning Using <code translate="no" v-pre>checkpoint-4</code>? Fix one line first</h5>
+<p>The tests in the <code translate="no" v-pre>checkpoint-4</code> tag do not compile (<code translate="no" v-pre>CS1503</code> in <code translate="no" v-pre>TestAuthHandler.cs</code>, lines 38-39): they pass <code translate="no" v-pre>Scheme</code> where a string is needed. Change both to <code translate="no" v-pre>SchemeName</code>:</p>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var identity = new ClaimsIdentity(claims, SchemeName);
+var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);</code></pre>
+</doc-codeblock></div>
+        </div>
+    </div>
+</div>
+<p>Create the test project from the repo root:</p>
 <div id="step-6-integration-tests-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet new xunit -n Roastery.Tests -o src/Roastery.Tests
-cd src/Roastery.Tests
-dotnet add reference ../Roastery.Api
-dotnet add package Microsoft.AspNetCore.Mvc.Testing</code></pre>
+rm src/Roastery.Tests/UnitTest1.cs                 # otherwise you run 5 tests, not 4
+dotnet add src/Roastery.Tests reference src/Roastery.Api
+dotnet add src/Roastery.Tests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.11
+dotnet add src/Roastery.Tests package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.11
+dotnet sln src/Roastery.slnx add src/Roastery.Tests   # optional: lets your IDE see the project</code></pre>
 </doc-codeblock></div>
-<p>Add <code translate="no" v-pre>public partial class Program { }</code> at the bottom of the API&#x27;s <code translate="no" v-pre>Program.cs</code> so the test project can reference it.</p>
-<p>Create <code translate="no" v-pre>RoasteryFactory : WebApplicationFactory&lt;Program&gt;</code> with the in-memory SQLite substitution and the <code translate="no" v-pre>TestAuthHandler</code> registration from the concepts page, and a small <code translate="no" v-pre>HttpClient</code> extension <code translate="no" v-pre>AsStaff()</code> / <code translate="no" v-pre>AsCustomer(int id)</code> that sets the <code translate="no" v-pre>X-Test-User</code> header.</p>
-<p>Write these four tests:</p>
+<p>Add <code translate="no" v-pre>public partial class Program { }</code> at the bottom of the API&#x27;s <code translate="no" v-pre>Program.cs</code>. Top-level statements generate an <code translate="no" v-pre>internal</code> <code translate="no" v-pre>Program</code> class; this makes it public so <code translate="no" v-pre>WebApplicationFactory&lt;Program&gt;</code> can reference it from the test project.</p>
+<p>Create three files in <code translate="no" v-pre>src/Roastery.Tests</code>:</p>
+<ul>
+<li><strong><code translate="no" v-pre>TestAuthHandler.cs</code></strong>: the handler from the concepts page, plus <code translate="no" v-pre>AsStaff()</code> / <code translate="no" v-pre>AsCustomer(int id)</code> extensions on <code translate="no" v-pre>HttpClient</code> that set the <code translate="no" v-pre>X-Test-User</code> header.</li>
+<li><strong><code translate="no" v-pre>AlwaysApprovePaymentClient.cs</code></strong>: a <code translate="no" v-pre>PaymentClient</code> subclass for the factory to register in place of the real one.</li>
+<li><strong><code translate="no" v-pre>RoasteryFactory.cs</code></strong>: a <code translate="no" v-pre>WebApplicationFactory&lt;Program&gt;</code> that swaps in in-memory SQLite, the payment client, and the test auth scheme.</li>
+</ul>
+<doc-panel id="testauthhandlercs-client-extensions" collapsed>
+    <template #title><code translate="no" v-pre>TestAuthHandler.cs</code> client extensions</template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public static class TestClientExtensions
+{
+    public static HttpClient AsStaff(this HttpClient client)
+    {
+        client.DefaultRequestHeaders.Remove(&quot;X-Test-User&quot;);
+        client.DefaultRequestHeaders.Add(&quot;X-Test-User&quot;, &quot;staff&quot;);
+        return client;
+    }
+
+    public static HttpClient AsCustomer(this HttpClient client, int customerId)
+    {
+        client.DefaultRequestHeaders.Remove(&quot;X-Test-User&quot;);
+        client.DefaultRequestHeaders.Add(&quot;X-Test-User&quot;, $&quot;customer:{customerId}&quot;);
+        return client;
+    }
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<doc-panel id="alwaysapprovepaymentclientcs" collapsed>
+    <template #title><code translate="no" v-pre>AlwaysApprovePaymentClient.cs</code></template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using Roastery.Api.Payments;
+
+namespace Roastery.Tests;
+
+/// &lt;summary&gt;A payment client that never fails, so tests are deterministic.&lt;/summary&gt;
+public class AlwaysApprovePaymentClient() : PaymentClient(
+    new HttpClient { BaseAddress = new Uri(&quot;http://payments.test&quot;) },
+    new Microsoft.Extensions.Logging.Abstractions.NullLogger&lt;PaymentClient&gt;())
+{
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<doc-panel id="roasteryfactorycs" collapsed>
+    <template #title><code translate="no" v-pre>RoasteryFactory.cs</code></template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Roastery.Api.Data;
+using Roastery.Api.Payments;
+
+namespace Roastery.Tests;
+
+public class RoasteryFactory : WebApplicationFactory&lt;Program&gt;
+{
+    private SqliteConnection _connection = null!;
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment(&quot;Testing&quot;);
+
+        builder.ConfigureServices(services =&gt;
+        {
+            // Swap the SQLite file for a private in-memory database kept open for the app's lifetime.
+            services.RemoveAll&lt;DbContextOptions&lt;RoasteryDbContext&gt;&gt;();
+            services.RemoveAll&lt;RoasteryDbContext&gt;();
+            _connection = new SqliteConnection(&quot;DataSource=:memory:&quot;);
+            _connection.Open();
+            services.AddDbContext&lt;RoasteryDbContext&gt;(o =&gt; o.UseSqlite(_connection));
+
+            // Replace the typed payment client.
+            services.RemoveAll&lt;PaymentClient&gt;();
+            services.AddScoped(_ =&gt; (PaymentClient)new AlwaysApprovePaymentClient());
+
+            // Add a test auth scheme and make it the default.
+            services.AddAuthentication(TestAuthHandler.SchemeName)
+                .AddScheme&lt;AuthenticationSchemeOptions, TestAuthHandler&gt;(TestAuthHandler.SchemeName, _ =&gt; { });
+
+            var provider = services.BuildServiceProvider();
+            using var scope = provider.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService&lt;RoasteryDbContext&gt;();
+            db.Database.EnsureCreated();
+            Seed.RunAsync(db).GetAwaiter().GetResult();
+        });
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing) _connection?.Dispose();
+    }
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>A few things in that factory are deliberate:</p>
+<ul>
+<li><strong><code translate="no" v-pre>UseEnvironment(&quot;Testing&quot;)</code></strong> keeps the app out of <code translate="no" v-pre>Development</code>, so the startup block in <code translate="no" v-pre>Program.cs</code> that migrates the file database and seeds Identity users never runs. The factory creates the schema itself with <code translate="no" v-pre>EnsureCreated()</code> and calls <code translate="no" v-pre>Seed.RunAsync</code> so products, customers, and orders 1 and 2 exist.</li>
+<li><strong><code translate="no" v-pre>AddAuthentication(&quot;Test&quot;)</code></strong> registers the test scheme and makes it the default, so the <code translate="no" v-pre>X-Test-User</code> header decides who the caller is, and the real <code translate="no" v-pre>Staff</code> and <code translate="no" v-pre>OwnsOrder</code> policies run against that identity.</li>
+<li><strong><code translate="no" v-pre>RemoveAll&lt;PaymentClient&gt;()</code></strong> drops the typed-client registration and puts <code translate="no" v-pre>AlwaysApprovePaymentClient</code> in its place. Be aware that this does not actually stub anything yet: <code translate="no" v-pre>ChargeAsync</code> is not <code translate="no" v-pre>virtual</code>, so the subclass cannot override it, and a call would still try to <code translate="no" v-pre>POST</code> to <code translate="no" v-pre>http://payments.test</code>. None of the four tests below place an order, so it does not bite until the stretch goal.</li>
+</ul>
+<p>Write these four tests in <code translate="no" v-pre>OrderApiTests.cs</code>, using <code translate="no" v-pre>IClassFixture&lt;RoasteryFactory&gt;</code> and a client created with <code translate="no" v-pre>new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }</code>:</p>
 <div id="step-6-integration-tests-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">[Fact] public async Task Anonymous_can_read_menu()
-[Fact] public async Task Customer_cannot_change_order_status()   // expect 403
-[Fact] public async Task Staff_can_change_order_status()          // expect 200
-[Fact] public async Task Illegal_transition_returns_409_problem() // and body is application/problem+json</code></pre>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">[Fact] public async Task Anonymous_can_read_menu()                // GET /api/products, expect 200
+[Fact] public async Task Customer_cannot_change_order_status()    // AsCustomer(1), PUT /api/orders/1/status, expect 403
+[Fact] public async Task Staff_can_change_order_status()          // AsStaff(), Pending -&gt; Roasting, expect 200
+[Fact] public async Task Illegal_transition_returns_409_problem() // order 2 -&gt; PickedUp, expect 409 + application/problem+json</code></pre>
 </doc-codeblock></div>
-<p>Run them:</p>
+<p><code translate="no" v-pre>git show checkpoint-4:src/Roastery.Tests/OrderApiTests.cs</code> has the full versions if you get stuck.</p>
+<p>Run them from the repo root:</p>
 <div id="step-6-integration-tests-code-3" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet test</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet test src/Roastery.Tests</code></pre>
 </doc-codeblock></div>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
@@ -317,12 +679,16 @@ dotnet add package Microsoft.AspNetCore.Mvc.Testing</code></pre>
 <ul>
 <li>Add <code translate="no" v-pre>GET /api/orders/{id}/events</code> that streams status changes with <code translate="no" v-pre>TypedResults.ServerSentEvents(...)</code>, fed by a second channel. Watch it in the browser.</li>
 <li>Load-test the menu with <code translate="no" v-pre>k6</code> or <code translate="no" v-pre>bombardier</code> before and after output caching and compare requests per second.</li>
-<li>Add a test that places an order and asserts stock was decremented, using <code translate="no" v-pre>TimeProvider</code> to pin <code translate="no" v-pre>PlacedAt</code>.</li>
+<li>Add a test that places an order and asserts stock was decremented, using <code translate="no" v-pre>TimeProvider</code> to pin <code translate="no" v-pre>PlacedAt</code>. First make <code translate="no" v-pre>PaymentClient.ChargeAsync</code> <code translate="no" v-pre>virtual</code> and override it in <code translate="no" v-pre>AlwaysApprovePaymentClient</code> to return a fake <code translate="no" v-pre>ChargeReceipt</code>; otherwise the test makes a real network call and fails.</li>
+<li>Add an <code translate="no" v-pre>IExceptionHandler</code> that turns <code translate="no" v-pre>PaymentDeclinedException</code> and <code translate="no" v-pre>HttpRequestException</code> from the payment client into a <code translate="no" v-pre>502</code> ProblemDetails.</li>
 </ul>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Cache never hits.</strong> <code translate="no" v-pre>UseOutputCache</code> is after the endpoints, or the request carries an <code translate="no" v-pre>Authorization</code> header (which is correct behavior).</li>
-<li><strong>Tests fail with a redirect.</strong> Set <code translate="no" v-pre>AllowAutoRedirect = false</code> and disable HTTPS redirection in the test factory, or the <code translate="no" v-pre>401</code> becomes a <code translate="no" v-pre>307</code>.</li>
+<li><strong>Cache never hits.</strong> The request carries an <code translate="no" v-pre>Authorization</code> header (correct behavior: authenticated requests are not cached), or <code translate="no" v-pre>.CacheOutput(&quot;Products&quot;)</code> is missing from that endpoint.</li>
+<li><strong>Payments calls fail immediately.</strong> The payments service is running on the <code translate="no" v-pre>http</code> profile (<code translate="no" v-pre>:5281</code>). Restart it with <code translate="no" v-pre>dotnet run --launch-profile https</code>.</li>
+<li><strong>Tests see a redirect instead of the real status.</strong> Create the client with <code translate="no" v-pre>AllowAutoRedirect = false</code>.</li>
+<li><strong>Tests do not compile with <code translate="no" v-pre>CS1503</code> in <code translate="no" v-pre>TestAuthHandler</code>.</strong> You copied <code translate="no" v-pre>checkpoint-4</code>; use <code translate="no" v-pre>SchemeName</code> instead of <code translate="no" v-pre>Scheme</code> (see Step 6).</li>
+<li><strong><code translate="no" v-pre>dotnet test</code> reports five tests.</strong> Delete the template&#x27;s <code translate="no" v-pre>UnitTest1.cs</code>.</li>
 <li><strong>Background service disappears.</strong> An exception escaped <code translate="no" v-pre>ExecuteAsync</code>. Check the <code translate="no" v-pre>try/catch</code> around each message.</li>
 <li><strong><code translate="no" v-pre>No service for type IOutputCacheStore</code>.</strong> <code translate="no" v-pre>AddOutputCache()</code> is missing.</li>
 </ul>
@@ -331,6 +697,24 @@ dotnet add package Microsoft.AspNetCore.Mvc.Testing</code></pre>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">git add -A &amp;&amp; git commit -m &quot;Lab 4 complete&quot;
 # or: git checkout checkpoint-4</code></pre>
 </doc-codeblock></div>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning If you check out <code translate="no" v-pre>checkpoint-4</code></h5>
+<p>The API runs as-is, but the test project does not compile until you change <code translate="no" v-pre>Scheme</code> to <code translate="no" v-pre>SchemeName</code> on lines 38-39 of <code translate="no" v-pre>src/Roastery.Tests/TestAuthHandler.cs</code>. See the fix at the top of Step 6.</p>
+        </div>
+    </div>
+</div>
 <p>Next: <a href="../../module-5-shipping/concepts/">Module 5: Aspire, Containers, and Shipping</a></p>
 
                 

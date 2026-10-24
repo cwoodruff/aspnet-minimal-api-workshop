@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846192882768">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194665146">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846192882768" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846194665146" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846192882768" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194665146" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -250,12 +250,19 @@
     public void Configure(EntityTypeBuilder&lt;Order&gt; builder)
     {
         builder.Property(o =&gt; o.Total).HasPrecision(10, 2);
-        builder.Property(o =&gt; o.Status).HasConversion&lt;string&gt;();
+        builder.Property(o =&gt; o.Status).HasConversion&lt;string&gt;().HasMaxLength(20);
+        // SQLite cannot sort DateTimeOffset columns; store UTC ticks so ORDER BY PlacedAt works.
+        builder.Property(o =&gt; o.PlacedAt)
+               .HasConversion(v =&gt; v.UtcTicks, v =&gt; new DateTimeOffset(v, TimeSpan.Zero));
         builder.HasMany(o =&gt; o.Lines).WithOne().HasForeignKey(l =&gt; l.OrderId);
         builder.HasIndex(o =&gt; new { o.CustomerId, o.PlacedAt });
     }
 }</code></pre>
 </doc-codeblock></div>
+<h3 id="sqlites-type-limits">SQLite&#x27;s type limits</h3>
+<p>SQLite has no native <code translate="no" v-pre>decimal</code> or <code translate="no" v-pre>DateTimeOffset</code> type, so EF Core stores both as <code translate="no" v-pre>TEXT</code>. Reading, writing, and equality work; ordering and range comparisons do not translate to SQL. <code translate="no" v-pre>HasPrecision(10, 2)</code> still documents intent (and matters on SQL Server), but SQLite ignores it. The <code translate="no" v-pre>PlacedAt</code> conversion above stores UTC ticks as an <code translate="no" v-pre>INTEGER</code> so <code translate="no" v-pre>OrderByDescending(o =&gt; o.PlacedAt)</code> works. Without it the paged list throws at runtime.</p>
+<h3 id="watching-the-sql">Watching the SQL</h3>
+<p>Set <code translate="no" v-pre>&quot;Microsoft.EntityFrameworkCore.Database.Command&quot;: &quot;Information&quot;</code> under <code translate="no" v-pre>Logging:LogLevel</code> in <code translate="no" v-pre>appsettings.Development.json</code> and every command EF Core sends appears in the console. It is the fastest way to catch an N+1 or a missing projection.</p>
 <h2 id="migrations-even-in-a-workshop">Migrations, even in a workshop</h2>
 <div id="migrations-even-in-a-workshop-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet ef migrations add InitialCreate
@@ -274,8 +281,12 @@ dotnet ef database update</code></pre>
 <h2 id="entities-are-not-contracts">Entities are not contracts</h2>
 <p>Returning an entity from an endpoint couples your database schema to your public API and, with navigation properties, produces JSON cycles. Request and response types are records, and mapping is a few extension methods; no library is needed at this scale.</p>
 <div id="entities-are-not-contracts-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public record OrderDto(int Id, string Status, decimal Total, DateTimeOffset PlacedAt,
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public record OrderDto(int Id, int CustomerId, string Status, decimal Total, DateTimeOffset PlacedAt,
                        IReadOnlyList&lt;OrderLineDto&gt; Lines);
+
+public record OrderLineDto(int ProductId, int Quantity, decimal UnitPrice, decimal LineTotal);
+
+public record OrderSummaryDto(int Id, int CustomerId, string Status, decimal Total, DateTimeOffset PlacedAt);
 
 public record CreateOrderRequest(
     [property: Required, MinLength(1)] List&lt;OrderLineRequest&gt; Lines);
@@ -291,15 +302,17 @@ public record OrderLineRequest(
 </doc-codeblock></div>
 <p>A failing request gets a <code translate="no" v-pre>400</code> with a <code translate="no" v-pre>ValidationProblemDetails</code> body listing each error by property name. For cross-field rules, implement <code translate="no" v-pre>IValidatableObject</code> on the request record:</p>
 <div id="validation-in-net-10-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public record CreateOrderRequest(List&lt;OrderLineRequest&gt; Lines) : IValidatableObject
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public record CreateOrderRequest(
+    [property: Required, MinLength(1)] List&lt;OrderLineRequest&gt; Lines) : IValidatableObject
 {
     public IEnumerable&lt;ValidationResult&gt; Validate(ValidationContext _)
     {
-        if (Lines.GroupBy(l =&gt; l.ProductId).Any(g =&gt; g.Count() &gt; 1))
+        if (Lines is not null &amp;&amp; Lines.GroupBy(l =&gt; l.ProductId).Any(g =&gt; g.Count() &gt; 1))
             yield return new ValidationResult(&quot;Each product may appear only once.&quot;, [nameof(Lines)]);
     }
 }</code></pre>
 </doc-codeblock></div>
+<p>Annotations and <code translate="no" v-pre>IValidatableObject</code> combine: the property attributes run first, and <code translate="no" v-pre>Validate</code> runs only if they all pass, so a request never gets a pile of overlapping errors. Keep a <code translate="no" v-pre>null</code> guard in <code translate="no" v-pre>Validate</code> anyway; it is cheap, and the record may be validated by other code that does not stop early.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
@@ -314,7 +327,7 @@ public record OrderLineRequest(
         </div>
         <div class="pr-5 ml-3 w-full">
             <h5>tip</h5>
-<p>Validation runs on the handler&#x27;s <em>parameters</em>. If you forget <code translate="no" v-pre>AddValidation()</code>, the annotations are silently ignored and your handler receives whatever the client sent.</p>
+<p>Validation runs on the handler&#x27;s <em>parameters</em>. If you forget <code translate="no" v-pre>AddValidation()</code>, the annotations are silently ignored and your handler receives whatever the client sent. The validation source generator only discovers types that appear as Minimal API parameters (and the types they contain); a type you validate some other way needs <code translate="no" v-pre>[ValidatableType]</code>.</p>
         </div>
     </div>
 </div>
@@ -322,11 +335,18 @@ public record OrderLineRequest(
 <p><code translate="no" v-pre>ProblemDetails</code> (RFC 9457) is the standard error body, and ASP.NET Core can produce it for every failure path: binding errors, validation, exceptions, and the ones you return yourself.</p>
 <div id="one-error-shape-for-everything-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler&lt;BadRequestExceptionHandler&gt;();
 builder.Services.AddExceptionHandler&lt;DomainExceptionHandler&gt;();
 // …
 app.UseExceptionHandler();
 app.UseStatusCodePages();</code></pre>
 </doc-codeblock></div>
+<ul>
+<li><code translate="no" v-pre>AddProblemDetails()</code> registers <code translate="no" v-pre>IProblemDetailsService</code>, which validation, <code translate="no" v-pre>TypedResults.ValidationProblem</code>, and your handlers all write through, so every body gets the same <code translate="no" v-pre>type</code>, <code translate="no" v-pre>title</code>, <code translate="no" v-pre>status</code>, and <code translate="no" v-pre>traceId</code>.</li>
+<li><code translate="no" v-pre>UseExceptionHandler()</code> runs the registered <code translate="no" v-pre>IExceptionHandler</code>s in order until one returns <code translate="no" v-pre>true</code>; anything unhandled becomes a <code translate="no" v-pre>500</code> <code translate="no" v-pre>ProblemDetails</code>.</li>
+<li><code translate="no" v-pre>UseStatusCodePages()</code> fills in empty error responses. <code translate="no" v-pre>TypedResults.NotFound()</code> has no body; with this middleware the client still gets <code translate="no" v-pre>application/problem+json</code>.</li>
+<li>In Development, <code translate="no" v-pre>RouteHandlerOptions.ThrowOnBadRequest</code> is on, so a binding failure (<code translate="no" v-pre>?page=abc</code>) throws <code translate="no" v-pre>BadHttpRequestException</code> instead of returning a bare <code translate="no" v-pre>400</code>. A small <code translate="no" v-pre>BadRequestExceptionHandler</code> maps it to <code translate="no" v-pre>ProblemDetails</code> like everything else.</li>
+</ul>
 <div id="one-error-shape-for-everything-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public class DomainExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
 {
@@ -342,13 +362,17 @@ app.UseStatusCodePages();</code></pre>
             {
                 Title = &quot;Invalid order transition&quot;,
                 Detail = e.Message,
-                Status = StatusCodes.Status409Conflict
+                Status = StatusCodes.Status409Conflict,
+                Extensions = { [&quot;from&quot;] = e.From.ToString(), [&quot;to&quot;] = e.To.ToString() }
             }
         });
     }
 }</code></pre>
 </doc-codeblock></div>
 <p>For errors you can see coming, return them directly rather than throwing: <code translate="no" v-pre>TypedResults.Problem(...)</code> or <code translate="no" v-pre>TypedResults.ValidationProblem(...)</code>. The lab uses both approaches so you can compare them.</p>
+<h2 id="two-small-bindings-worth-knowing">Two small bindings worth knowing</h2>
+<p><strong><code translate="no" v-pre>[AsParameters]</code></strong> binds a record&#x27;s properties as if each were its own handler parameter. <code translate="no" v-pre>ListOrders([AsParameters] OrderQuery query, …)</code> reads <code translate="no" v-pre>page</code>, <code translate="no" v-pre>pageSize</code>, and <code translate="no" v-pre>status</code> from the query string, and the record&#x27;s default values (<code translate="no" v-pre>Page = 1, PageSize = 20</code>) apply when they are absent.</p>
+<p><strong><code translate="no" v-pre>TimeProvider</code></strong> is the framework&#x27;s abstraction over &quot;now&quot;. Register <code translate="no" v-pre>TimeProvider.System</code> as a singleton and inject it instead of calling <code translate="no" v-pre>DateTimeOffset.UtcNow</code>; a test can swap in a fake clock and assert exact timestamps.</p>
 <h2 id="paging-and-projection">Paging and projection</h2>
 <p>Three rules keep list endpoints fast:</p>
 <ol>
@@ -366,7 +390,7 @@ var query = db.Orders.AsNoTracking()
 var total = await query.CountAsync(ct);
 var items = await query
     .Skip((page - 1) * pageSize).Take(pageSize)
-    .Select(o =&gt; new OrderSummaryDto(o.Id, o.Status.ToString(), o.Total, o.PlacedAt))
+    .Select(o =&gt; new OrderSummaryDto(o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))
     .ToListAsync(ct);</code></pre>
 </doc-codeblock></div>
 <p>The N+1 trap: loading orders, then touching <code translate="no" v-pre>order.Lines</code> inside a loop, issues one query per order. Either <code translate="no" v-pre>Include</code> the lines when you need them or project to a shape that includes them in one query.</p>

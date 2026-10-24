@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846192882768">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194665146">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.846192882768" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.846194665146" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.846192882768" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.846194665146" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -296,7 +296,7 @@
 </div>
 </retype-table>
 <h2 id="http-client">HTTP client</h2>
-<p>Every lab ships with a <code translate="no" v-pre>.http</code> file that contains the requests you need, with variables for the base URL and the tokens from Module 3, so nobody types a JWT by hand. Visual Studio, VS Code (with the REST Client extension), and Rider all run <code translate="no" v-pre>.http</code> files natively. If you prefer Postman, the same requests are available as a collection in the repo.</p>
+<p>Every lab ships with a <code translate="no" v-pre>.http</code> file that contains the requests you need, with variables for the base URL and the tokens from Module 3, so nobody types a JWT by hand. Visual Studio, VS Code (with the REST Client extension), and Rider all run <code translate="no" v-pre>.http</code> files natively. If you prefer Postman or another client, import the requests from the <code translate="no" v-pre>.http</code> files by hand; there is no separate collection.</p>
 <h2 id="pre-work-about-15-minutes">Pre-work (about 15 minutes)</h2>
 <ol>
 <li>
@@ -311,13 +311,31 @@
 <div class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">git clone https://github.com/cwoodruff/aspnet-minimal-api-workshop.git
 cd aspnet-minimal-api-workshop/src/00-start
-dotnet run</code></pre>
+dotnet run --launch-profile https</code></pre>
 </doc-codeblock></div>
 </li>
 <li>
 <p>Open <code translate="no" v-pre>https://localhost:7181/health</code> in a browser. You should see <code translate="no" v-pre>Healthy</code>.</p>
 </li>
 </ol>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>note Why <code translate="no" v-pre>--launch-profile https</code>?</h5>
+<p>The first profile in <code translate="no" v-pre>launchSettings.json</code> is <code translate="no" v-pre>http</code>, which listens only on <code translate="no" v-pre>http://localhost:5181</code>. Every page and <code translate="no" v-pre>.http</code> file in the workshop uses <code translate="no" v-pre>https://localhost:7181</code>, so always start the API with <code translate="no" v-pre>--launch-profile https</code> (your IDE&#x27;s <strong>https</strong> run profile does the same thing).</p>
+        </div>
+    </div>
+</div>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">

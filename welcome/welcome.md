@@ -11,7 +11,7 @@ The instructor demonstrates the completed Roastery API end to end:
 1. Browse the menu at `GET /api/v1/products` with no token.
 2. Sign in as a customer and place an order.
 3. Sign in as a barista and move the order from `Pending` to `Roasting` to `Ready`.
-4. Watch the whole flow appear as a trace in the .NET Aspire dashboard, including the retries against the flaky payment provider and the background notification that fires when the order is ready.
+4. Watch the whole flow appear as a trace in the .NET Aspire dashboard, including the retries against the flaky payment provider, then the background notifier's log entry when the order is ready.
 
 Everything in that demo is something you build today.
 
@@ -76,8 +76,8 @@ The password for both seed accounts is in the `README` of the `src` folder. They
 
 ```
 src/
-  00-start/          ← where you begin: an empty Minimal API with /health
-  Roastery.Api/      ← the project you build all day
+  00-start/          ← the environment check only: an empty Minimal API with /health
+  Roastery.Api/      ← the project you build all day (start from the `start` tag)
   Roastery.Payments/ ← a tiny fake payment provider that fails 30% of the time (Module 4)
   Roastery.Tests/    ← integration tests (Module 4)
   Roastery.AppHost/  ← .NET Aspire orchestration (Module 5)
@@ -104,7 +104,7 @@ Before Module 1 begins, everyone runs the starter and confirms the health endpoi
 
 ```bash
 cd src/00-start
-dotnet run
+dotnet run --launch-profile https
 ```
 
 Then open `https://localhost:7181/health`. If you see `Healthy`, you are ready. If not, raise a hand now; a helper will come by while the instructor starts Module 1.

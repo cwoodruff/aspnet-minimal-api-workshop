@@ -96,9 +96,11 @@ dotnet test  src/Roastery.Tests
 You should see a successful build and four passing tests. Then run the finished API to see where the day is headed:
 
 ```bash
-dotnet run --project src/Roastery.Payments    # https://localhost:7281
-dotnet run --project src/Roastery.Api         # https://localhost:7181
+dotnet run --project src/Roastery.Payments --launch-profile https   # https://localhost:7281
+dotnet run --project src/Roastery.Api --launch-profile https        # https://localhost:7181
 ```
+
+Run each in its own terminal. Without `--launch-profile https`, `dotnet run` picks the first profile (`http`) and listens only on the `http://localhost:51xx/52xx` ports, which the `.http` files do not use.
 
 Browse to `https://localhost:7181/scalar/v1` for the API document, and sign in with a seed account (listed in `src/README.md`, e.g. `barista@roastery.dev` / `Barista1!`). When you are done exploring, `git switch -` returns you to your own branch.
 
@@ -127,6 +129,15 @@ iex "& { $(irm https://get.aspire.dev/install.ps1) }"
 aspire --version
 ```
 +++
+
+Module 5 also creates the AppHost and ServiceDefaults projects from templates. Install them once:
+
+```bash
+dotnet new install Aspire.ProjectTemplates
+dotnet new list aspire
+```
+
+You should see `aspire-apphost` and `aspire-servicedefaults` in the list.
 
 To pre-cache the Aspire packages before the day, restore the finished solution once:
 

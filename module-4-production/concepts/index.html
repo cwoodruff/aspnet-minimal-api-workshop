@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846192882768">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846194665146">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846192882768" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846194665146" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846192882768" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846192882768" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846194665146" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846194665146" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -271,8 +271,10 @@
         .Tag(&quot;products&quot;));
 });
 // …
-app.UseOutputCache();                  // after UseRouting/UseCors, before endpoints
-products.CacheOutput(&quot;Products&quot;);       // on the public group</code></pre>
+app.UseOutputCache();                  // after UseCors and UseAuthorization, before the Map calls
+
+products.MapGet(&quot;/&quot;, GetProducts).CacheOutput(&quot;Products&quot;);          // on each public GET,
+products.MapGet(&quot;/{id:int}&quot;, GetProduct).CacheOutput(&quot;Products&quot;);   // not on the group</code></pre>
 </doc-codeblock></div>
 <p>When a barista changes a product, evict everything with the tag:</p>
 <div id="output-caching-cache-the-response-code-2" class="codeblock-wrapper"><doc-codeblock>
@@ -292,7 +294,29 @@ var product = await cache.GetOrCreateAsync(
     tags: [&quot;products&quot;],
     cancellationToken: ct);</code></pre>
 </doc-codeblock></div>
-<p>Use output caching for whole public responses. Use <code translate="no" v-pre>HybridCache</code> for lookups inside authenticated handlers. Roastery uses both, and they share the <code translate="no" v-pre>products</code> tag so one eviction clears both.</p>
+<p>Use output caching for whole public responses. Use <code translate="no" v-pre>HybridCache</code> for lookups inside authenticated handlers. Roastery uses both and gives both the <code translate="no" v-pre>products</code> tag, but they are separate stores: <code translate="no" v-pre>IOutputCacheStore.EvictByTagAsync</code> clears only the output cache, and <code translate="no" v-pre>HybridCache.RemoveByTagAsync</code> clears only the hybrid cache. When a product changes, call both:</p>
+<div id="hybridcache-cache-the-data-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">await outputCache.EvictByTagAsync(&quot;products&quot;, ct);   // IOutputCacheStore
+await hybridCache.RemoveByTagAsync(&quot;products&quot;, ct);  // HybridCache</code></pre>
+</doc-codeblock></div>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning Cached data is a snapshot</h5>
+<p>The pricing lookup caches the whole <code translate="no" v-pre>Product</code>, including <code translate="no" v-pre>StockQuantity</code>. Until the entry is removed or expires, a stock check reads the value from when it was cached, up to five minutes old. Placing an order decrements stock in the database without touching the cache, so prices are a good fit for caching and live stock counts are not. Load the tracked entity when you need to change it; the cached copy was loaded with <code translate="no" v-pre>AsNoTracking</code> and is detached, so EF Core will not save changes made to it.</p>
+        </div>
+    </div>
+</div>
 <h2 id="move-slow-work-off-the-request">Move slow work off the request</h2>
 <p>When an order becomes <code translate="no" v-pre>Ready</code>, the customer gets a notification. Sending it inside the <code translate="no" v-pre>PUT /status</code> request makes the barista wait on an email provider. Instead, drop a message on a channel and let a background service do the work:</p>
 <div id="move-slow-work-off-the-request-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -347,13 +371,14 @@ builder.Services.AddHostedService&lt;OrderReadyNotifier&gt;();</code></pre>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Http.Resilience</code></pre>
 </doc-codeblock></div>
 <div id="outbound-resilience-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHttpClient&lt;PaymentClient&gt;(c =&gt; c.BaseAddress = new Uri(&quot;https://localhost:7281&quot;))
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHttpClient&lt;PaymentClient&gt;(client =&gt;
+        client.BaseAddress = new Uri(builder.Configuration[&quot;Payments:BaseUrl&quot;] ?? &quot;https://localhost:7281&quot;))
     .AddStandardResilienceHandler();</code></pre>
 </doc-codeblock></div>
 <retype-table copy-text="| Strategy | Protects against |
 |---|---|
 | Retry (3 attempts, exponential backoff with jitter) | Transient failures |
-| Circuit breaker | A dependency that is down; stop hammering it and fail fast |
+| Circuit breaker (opens at 10% failures, once it has seen at least 100 calls in 30 s) | A dependency that is down under real load; stop hammering it and fail fast |
 | Attempt timeout (10 s) and total timeout (30 s) | A dependency that hangs |
 | Rate limiter | Overwhelming the dependency from your side |">
 <div class="table-wrapper scrollbar overflow-hidden">
@@ -370,8 +395,8 @@ builder.Services.AddHostedService&lt;OrderReadyNotifier&gt;();</code></pre>
 <td>Transient failures</td>
 </tr>
 <tr>
-<td>Circuit breaker</td>
-<td>A dependency that is down; stop hammering it and fail fast</td>
+<td>Circuit breaker (opens at 10% failures, once it has seen at least 100 calls in 30 s)</td>
+<td>A dependency that is down under real load; stop hammering it and fail fast</td>
 </tr>
 <tr>
 <td>Attempt timeout (10 s) and total timeout (30 s)</td>
@@ -385,7 +410,7 @@ builder.Services.AddHostedService&lt;OrderReadyNotifier&gt;();</code></pre>
 </table>
 </div>
 </retype-table>
-<p>Every retry shows up as a span in the trace, which is how you will see it in the Aspire dashboard in Module 5.</p>
+<p>Resilience does not change what happens when every attempt fails: the last exception still reaches your code. In Roastery, <code translate="no" v-pre>PaymentClient</code> throws, nothing maps that exception to a specific status, so the client gets a <code translate="no" v-pre>500</code> ProblemDetails from the global exception handler and no order is saved. Each attempt is logged by Polly (<code translate="no" v-pre>Resilience event occurred. EventName: 'OnRetry'</code>) and shows up as its own <code translate="no" v-pre>HttpClient</code> span in the trace, which is how you will see it in the Aspire dashboard in Module 5.</p>
 <h2 id="health-checks-and-telemetry">Health checks and telemetry</h2>
 <div id="health-checks-and-telemetry-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHealthChecks()
@@ -395,7 +420,7 @@ app.MapHealthChecks(&quot;/health&quot;);
 app.MapHealthChecks(&quot;/alive&quot;, new() { Predicate = _ =&gt; false });   // liveness: is the process up?</code></pre>
 </doc-codeblock></div>
 <p><code translate="no" v-pre>/alive</code> runs no checks and answers &quot;the process is running.&quot; <code translate="no" v-pre>/health</code> runs all of them and answers &quot;the process can do its job.&quot; Orchestrators use the first to decide whether to restart you and the second to decide whether to send you traffic.</p>
-<p>OpenTelemetry for ASP.NET Core and <code translate="no" v-pre>HttpClient</code> is a handful of registrations. The lab puts them in place directly; in Module 5 they move into the <code translate="no" v-pre>ServiceDefaults</code> project, which is the conventional Aspire home for exactly this code.</p>
+<p>OpenTelemetry for ASP.NET Core and <code translate="no" v-pre>HttpClient</code> is a handful of registrations. The lab puts them in an <code translate="no" v-pre>AddRoasteryTelemetry()</code> extension in <code translate="no" v-pre>Observability/Telemetry.cs</code>; in Module 5 they move into the <code translate="no" v-pre>ServiceDefaults</code> project, which is the conventional Aspire home for exactly this code.</p>
 <h2 id="testing-the-real-thing">Testing the real thing</h2>
 <p><code translate="no" v-pre>WebApplicationFactory&lt;Program&gt;</code> boots the full application in memory, pipeline and all, and gives you an <code translate="no" v-pre>HttpClient</code> pointed at it. Tests go through HTTP, the way clients do, so routing, binding, validation, filters, and authorization are all exercised.</p>
 <p>Two substitutions make it practical:</p>
@@ -414,21 +439,31 @@ app.MapHealthChecks(&quot;/alive&quot;, new() { Predicate = _ =&gt; false });   
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public class TestAuthHandler(IOptionsMonitor&lt;AuthenticationSchemeOptions&gt; o, ILoggerFactory l, UrlEncoder e)
     : AuthenticationHandler&lt;AuthenticationSchemeOptions&gt;(o, l, e)
 {
+    public const string SchemeName = &quot;Test&quot;;
+
     protected override Task&lt;AuthenticateResult&gt; HandleAuthenticateAsync()
     {
-        if (!Request.Headers.TryGetValue(&quot;X-Test-User&quot;, out var spec))
+        if (!Request.Headers.TryGetValue(&quot;X-Test-User&quot;, out var raw) || string.IsNullOrWhiteSpace(raw))
             return Task.FromResult(AuthenticateResult.NoResult());
 
-        // &quot;staff&quot; or &quot;customer:1&quot;
-        var claims = new List&lt;Claim&gt; { new(ClaimTypes.Name, spec!) };
-        if (spec == &quot;staff&quot;) claims.Add(new(ClaimTypes.Role, &quot;Staff&quot;));
-        else claims.Add(new(&quot;customer_id&quot;, spec.ToString().Split(':')[1]));
+        // &quot;staff&quot; or &quot;customer:1&quot;; anything else is an authenticated user with no role
+        var spec = raw.ToString();
+        var claims = new List&lt;Claim&gt; { new(ClaimTypes.Name, spec) };
+        if (spec == &quot;staff&quot;)
+            claims.Add(new Claim(ClaimTypes.Role, &quot;Staff&quot;));
+        else if (spec.StartsWith(&quot;customer:&quot;))
+            claims.Add(new Claim(&quot;customer_id&quot;, spec[&quot;customer:&quot;.Length..]));
 
-        var identity = new ClaimsIdentity(claims, Scheme.Name);
-        return Task.FromResult(AuthenticateResult.Success(
-            new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name)));
+        var identity = new ClaimsIdentity(claims, SchemeName);
+        var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
+        return Task.FromResult(AuthenticateResult.Success(ticket));
     }
 }</code></pre>
+</doc-codeblock></div>
+<p>Register it in the factory and make it the default scheme:</p>
+<div id="testing-the-real-thing-code-3" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">services.AddAuthentication(TestAuthHandler.SchemeName)
+    .AddScheme&lt;AuthenticationSchemeOptions, TestAuthHandler&gt;(TestAuthHandler.SchemeName, _ =&gt; { });</code></pre>
 </doc-codeblock></div>
 <p>The policies from Module 3 run unchanged against whatever identity the header describes, so the tests verify the real authorization rules.</p>
 <h2 id="head-to-the-lab">Head to the lab</h2>

@@ -34,8 +34,8 @@
 
 ## Module 5: Shipping
 
-- [Module 5: Aspire, Containers, and Shipping](https://minimalapiworkshop.com/module-5-shipping/concepts.md): 3:45 – 4:40 PM · Concepts 20 min · Lab 30 min
-- [Lab 5: Run It Like Production](https://minimalapiworkshop.com/module-5-shipping/lab.md): 30 minutes · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)
+- [Module 5: Aspire, Containers, and Shipping](https://minimalapiworkshop.com/module-5-shipping/concepts.md): 3:45 – 4:40 PM · Concepts 20 min · Lab 30 min (about 40 if you do every step)
+- [Lab 5: Run It Like Production](https://minimalapiworkshop.com/module-5-shipping/lab.md): 30 minutes on the schedule, closer to 40 if you do every step · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)
 
 ## Wrap-up
 

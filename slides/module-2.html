@@ -6,7 +6,6 @@
 <title>Module 2 — Data &amp; Validation</title>
 <style>
 
-
 :root{
   --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
   --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
@@ -122,7 +121,7 @@ body{overflow:hidden}
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-
+  
   <ul class="bullets">
     <li class="frag">Persist the domain with EF Core and SQLite</li>
     <li class="frag">Separate entities from contracts (DTOs)</li>
@@ -131,7 +130,7 @@ body{overflow:hidden}
     <li class="frag">Page a collection without the N+1 trap</li>
   </ul>
 </section>
-<section class="slide slide--code" data-notes="One IEntityTypeConfiguration&lt;T&gt; per entity keeps the model readable.">
+<section class="slide slide--code" data-notes="One IEntityTypeConfiguration&lt;T&gt; per entity keeps the model readable. SQLite gotcha: it cannot ORDER BY a DateTimeOffset, so OrderConfiguration stores PlacedAt as UTC ticks with HasConversion.">
   <h2>The DbContext</h2>
   <pre class="code" data-lang="csharp"><code>public class RoasteryDbContext(DbContextOptions&lt;RoasteryDbContext&gt; options)
     : DbContext(options)
@@ -142,11 +141,11 @@ body{overflow:hidden}
 
 builder.Services.AddDbContext&lt;RoasteryDbContext&gt;(o =&gt;
     o.UseSqlite(builder.Configuration.GetConnectionString(&quot;Roastery&quot;)));</code></pre>
-
+  
 </section>
 <section class="slide" data-notes="Migrations are the record of how the schema got here.">
   <h2>Migrations — even in a workshop</h2>
-
+  
   <ul class="bullets">
     <li class="frag"><code>dotnet ef migrations add InitialCreate</code></li>
     <li class="frag"><code>dotnet ef database update</code></li>
@@ -156,7 +155,7 @@ builder.Services.AddDbContext&lt;RoasteryDbContext&gt;(o =&gt;
 </section>
 <section class="slide slide--code" data-notes="A client can&#x27;t set Total or Status because they&#x27;re not on the request.">
   <h2>Entities are not contracts</h2>
-  <pre class="code" data-lang="csharp"><code>public record OrderDto(int Id, string Status, decimal Total,
+  <pre class="code" data-lang="csharp"><code>public record OrderDto(int Id, int CustomerId, string Status, decimal Total,
                        DateTimeOffset PlacedAt, IReadOnlyList&lt;OrderLineDto&gt; Lines);
 
 public record CreateOrderRequest(
@@ -175,9 +174,10 @@ public record CreateOrderRequest(List&lt;OrderLineRequest&gt; Lines)
 { /* ... */ }</code></pre>
   <p class="caption">Forget AddValidation() and the annotations are silently ignored.</p>
 </section>
-<section class="slide slide--code" data-notes="Clients write one error handler for the whole API.">
+<section class="slide slide--code" data-notes="Clients write one error handler for the whole API. In Development a binding failure throws BadHttpRequestException; BadRequestExceptionHandler turns it into a 400 ProblemDetails instead of a 500.">
   <h2>One error shape: ProblemDetails</h2>
   <pre class="code" data-lang="csharp"><code>builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler&lt;BadRequestExceptionHandler&gt;();
 builder.Services.AddExceptionHandler&lt;DomainExceptionHandler&gt;();
 // ...
 app.UseExceptionHandler();
@@ -192,13 +192,13 @@ app.UseStatusCodePages();</code></pre>
 
 var total = await query.CountAsync(ct);
 var items = await query.Skip((page-1)*size).Take(size)
-    .Select(o =&gt; new OrderSummaryDto(o.Id, o.Status.ToString(), o.Total, o.PlacedAt))
+    .Select(o =&gt; new OrderSummaryDto(o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))
     .ToListAsync(ct);</code></pre>
   <p class="caption">Project before you materialize · AsNoTracking for reads · never an unbounded list.</p>
 </section>
 <section class="slide" data-notes="SQLite needs a small trigger for row versions — that&#x27;s the stretch goal.">
   <h2>Concurrency in one slide</h2>
-
+  
   <ul class="bullets">
     <li class="frag">Two baristas update the same order at once</li>
     <li class="frag">Add a <code>RowVersion</code> concurrency token</li>

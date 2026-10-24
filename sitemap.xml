@@ -7,19 +7,19 @@
     <loc>https://minimalapiworkshop.com/schedule/</loc>
   </url>
   <url>
+    <loc>https://minimalapiworkshop.com/introduction/</loc>
+  </url>
+  <url>
     <loc>https://minimalapiworkshop.com/prerequisites/</loc>
   </url>
   <url>
-    <loc>https://minimalapiworkshop.com/introduction/</loc>
+    <loc>https://minimalapiworkshop.com/setup/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/welcome/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/</loc>
-  </url>
-  <url>
-    <loc>https://minimalapiworkshop.com/setup/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/about/</loc>
@@ -31,22 +31,25 @@
     <loc>https://minimalapiworkshop.com/module-1-fundamentals/concepts/</loc>
   </url>
   <url>
-    <loc>https://minimalapiworkshop.com/module-3-security/concepts/</loc>
-  </url>
-  <url>
     <loc>https://minimalapiworkshop.com/module-2-data/concepts/</loc>
   </url>
   <url>
-    <loc>https://minimalapiworkshop.com/module-4-production/concepts/</loc>
+    <loc>https://minimalapiworkshop.com/module-3-security/concepts/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/module-1-fundamentals/lab/</loc>
   </url>
   <url>
-    <loc>https://minimalapiworkshop.com/module-5-shipping/concepts/</loc>
+    <loc>https://minimalapiworkshop.com/module-4-production/concepts/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/module-2-data/lab/</loc>
+  </url>
+  <url>
+    <loc>https://minimalapiworkshop.com/module-5-shipping/concepts/</loc>
+  </url>
+  <url>
+    <loc>https://minimalapiworkshop.com/module-5-shipping/lab/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/module-3-security/lab/</loc>
@@ -58,9 +61,6 @@
     <loc>https://minimalapiworkshop.com/wrap-up/review/</loc>
   </url>
   <url>
-    <loc>https://minimalapiworkshop.com/module-5-shipping/lab/</loc>
-  </url>
-  <url>
     <loc>https://minimalapiworkshop.com/wrap-up/retrospective/</loc>
   </url>
   <url>
@@ -68,30 +68,30 @@
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-1.html</loc>
-    <lastmod>2026-10-24T21:34:35Z</lastmod>
+    <lastmod>2026-10-24T22:04:14Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-2.html</loc>
-    <lastmod>2026-10-24T21:34:35Z</lastmod>
+    <lastmod>2026-10-24T22:04:14Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-3.html</loc>
-    <lastmod>2026-10-24T21:34:35Z</lastmod>
+    <lastmod>2026-10-24T22:04:14Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-4.html</loc>
-    <lastmod>2026-10-24T21:34:35Z</lastmod>
+    <lastmod>2026-10-24T22:04:14Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-5.html</loc>
-    <lastmod>2026-10-24T21:34:35Z</lastmod>
+    <lastmod>2026-10-24T22:04:14Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/print-all.html</loc>
-    <lastmod>2026-10-24T21:34:35Z</lastmod>
+    <lastmod>2026-10-24T22:04:14Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/welcome.html</loc>
-    <lastmod>2026-10-24T21:34:35Z</lastmod>
+    <lastmod>2026-10-24T22:04:14Z</lastmod>
   </url>
 </urlset>
