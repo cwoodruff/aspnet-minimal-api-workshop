@@ -141,7 +141,7 @@ app.MapScalarApiReference();
 
 Browse to `https://localhost:7181/scalar/v1`. Find `GetProduct` and confirm it shows both `200` (with the `ProductDto` schema) and `404`.
 
-Now find the endpoint in the starter marked `// BUG: wrong Produces`. It declares `.Produces<Product>(200)` on an endpoint that returns a `ProductDto`. Remove the attribute, since `TypedResults` already describes the response, and refresh the document to see the schema correct itself.
+Now find the line in `Program.cs` marked `// BUG: wrong Produces`. The starter's `/health` endpoint declares `.Produces<int>(200)` even though it returns a string, and the OpenAPI document dutifully reports an integer. Replace the `Produces` call with `.ExcludeFromDescription()` (a health probe does not belong in the public API document) and refresh Scalar to see it disappear. The lesson: metadata you write by hand can lie; metadata inferred from `TypedResults` cannot.
 
 ## Step 6: Exercise everything
 

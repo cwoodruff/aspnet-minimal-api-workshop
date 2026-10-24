@@ -25,7 +25,7 @@ Add `app.UseOutputCache();` after `app.UseCors(...)` and before the `Map` calls.
 
 In the staff `CreateProduct`, `UpdateProduct`, and `DeleteProduct` handlers, inject `IOutputCacheStore cache` and call `await cache.EvictByTagAsync("products", ct);` after `SaveChangesAsync`.
 
-Send `GET /api/products` three times and watch `X-Elapsed-Ms` drop to zero and the `Age` header appear. Then update a product as staff and confirm the next `GET` is a miss.
+Send `GET /api/products` three times. The first response has no `Age` header; the next two carry `Age` (and replay the stored `X-Elapsed-Ms`), which is the signal the response came from the cache rather than your handler. Then update a product as staff and confirm the next `GET` has no `Age` header again, proving the tag eviction worked.
 
 ## Step 2: HybridCache for pricing
 
@@ -78,7 +78,7 @@ app.MapHealthChecks("/health");
 app.MapHealthChecks("/alive", new() { Predicate = _ => false });
 ```
 
-Add the OpenTelemetry packages and a minimal registration (tracing and metrics for ASP.NET Core, `HttpClient`, and EF Core, exported over OTLP). The exact block is in `snippets/otel.cs` in the repo; paste it into `Program.cs` now, and in Module 5 you will move it into `ServiceDefaults`.
+Add the OpenTelemetry packages and a minimal registration (tracing and metrics for ASP.NET Core and `HttpClient`). The starter already contains this as `Observability/Telemetry.cs`, wired up with `builder.AddRoasteryTelemetry()`; `snippets/otel.cs` has the same block annotated. It exports over OTLP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, which the Aspire dashboard does for you in Module 5.
 
 Hit `/health` and `/alive`. Rename the database file and hit `/health` again; it should report `Unhealthy` while `/alive` still says `Healthy`.
 

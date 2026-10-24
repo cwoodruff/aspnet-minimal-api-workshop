@@ -132,7 +132,7 @@ Send the verification block in `module-3.http`. Every request has its expected s
 | `POST /api/orders` with `@customerToken`, body carries no customer id | `201`, and the order belongs to Sam |
 | `GET /api/orders/{someone else's id}` with `@customerToken` | `404` |
 | Same request with `@staffToken` | `200` |
-| Sixth `POST /api/auth/token` inside a minute | `429` |
+| A quick burst of `POST /api/auth/token` inside a minute | `429` once the window's limit is hit |
 
 !!! Discuss with your neighbor
 Why `404` rather than `403` for another customer's order? Would you make the same choice for `PUT /api/orders/{id}/status`? There is a reasonable argument each way; be ready to say which you picked and why.

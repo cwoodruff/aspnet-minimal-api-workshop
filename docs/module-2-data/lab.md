@@ -154,7 +154,11 @@ Send the legal transition (`Pending → Roasting`, expect `200`) and the illegal
 
 ## Step 6: Compare the errors
 
-You now have four different failures: a binding error (`GET /api/orders/abc`), an annotation validation error, a hand-built `ValidationProblem`, and a domain exception. Send all four and confirm every body is `application/problem+json` with `type`, `title`, `status`, and (where relevant) `errors`.
+You now have four different failures: a binding error (`GET /api/orders?page=abc`), an annotation validation error, a hand-built `ValidationProblem`, and a domain exception. Send all four and confirm every body is `application/problem+json` with `type`, `title`, `status`, and (where relevant) `errors`.
+
+!!! note
+In Development, a binding failure throws `BadHttpRequestException` rather than quietly returning a bare `400`, so the starter registers a small `BadRequestExceptionHandler` that maps it to the same `ProblemDetails` shape. That is why even a malformed query string comes back as `application/problem+json`.
+!!!
 
 ## Stretch goals
 
