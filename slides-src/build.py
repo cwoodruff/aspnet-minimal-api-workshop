@@ -772,7 +772,7 @@ def deck_m4():
              "services.AddAuthentication(TestAuthHandler.SchemeName)\n"
              "    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });",
              caption="Real JWTs aren't needed in tests — the header describes the identity; the policies do the rest.",
-             notes="Four tests: anonymous menu read, customer can't change status, staff can, illegal → 409. Pass SchemeName (a string), not Scheme: the checkpoint-4 tag has that bug (CS1503)."),
+             notes="Four tests: anonymous menu read, customer can't change status, staff can, illegal → 409. Pass SchemeName (a string), not Scheme, or you get CS1503."),
         lab("Lab 4 · Fast, Resilient & Proven",
             ["Output + hybrid caching with tag eviction",
              "Background notifier · resilient payment client · health checks · OpenTelemetry",

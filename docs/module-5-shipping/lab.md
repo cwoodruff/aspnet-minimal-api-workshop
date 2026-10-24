@@ -196,10 +196,6 @@ Scalar still shows a single OpenAPI document; there is one `AddOpenApi()` call, 
 
 **Fix the tests.** The integration tests still call the unversioned URLs. In `Roastery.Tests/OrderApiTests.cs`, change the four request paths to `/api/v1/products`, `/api/v1/orders/1/status` (twice), and `/api/v1/orders/2/status`, then run `dotnet test`.
 
-!!! note Carrying your own checkpoint-4 forward?
-`checkpoint-4`'s `TestAuthHandler.cs` passes `Scheme` (the `AuthenticationScheme` object) where `ClaimsIdentity` and `AuthenticationTicket` expect a string, so the test project does not compile. `checkpoint-5` changes both uses to `SchemeName`. If your tests fail to build with a conversion error in `TestAuthHandler`, make the same change.
-!!!
-
 ## Stretch goals
 
 - **Exercise real service discovery.** Delete the `Payments` section from the API's `appsettings.json` (see the warning in Step 1), run under the AppHost, and confirm orders still charge.
