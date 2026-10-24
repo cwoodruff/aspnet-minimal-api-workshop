@@ -8,7 +8,8 @@ public class PaymentDeclinedException(string reason) : Exception(reason);
 /// <summary>Typed client for the (deliberately flaky) Roastery.Payments service.</summary>
 public class PaymentClient(HttpClient http, ILogger<PaymentClient> log)
 {
-    public async Task<ChargeReceipt> ChargeAsync(decimal amount, CancellationToken ct)
+    // Virtual so tests can substitute a client that never calls the network.
+    public virtual async Task<ChargeReceipt> ChargeAsync(decimal amount, CancellationToken ct)
     {
         var response = await http.PostAsJsonAsync("/charge", new ChargeRequest(amount), ct);
         if (!response.IsSuccessStatusCode)

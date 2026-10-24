@@ -189,7 +189,8 @@ public class PaymentDeclinedException(string reason) : Exception(reason);
 /// <summary>Typed client for the (deliberately flaky) Roastery.Payments service.</summary>
 public class PaymentClient(HttpClient http, ILogger<PaymentClient> log)
 {
-    public async Task<ChargeReceipt> ChargeAsync(decimal amount, CancellationToken ct)
+    // Virtual so tests can substitute a client that never calls the network.
+    public virtual async Task<ChargeReceipt> ChargeAsync(decimal amount, CancellationToken ct)
     {
         var response = await http.PostAsJsonAsync("/charge", new ChargeRequest(amount), ct);
         if (!response.IsSuccessStatusCode)
@@ -316,7 +317,7 @@ Add `public partial class Program { }` at the bottom of the API's `Program.cs`. 
 Create three files in `src/Roastery.Tests`:
 
 - **`TestAuthHandler.cs`**: the handler from the concepts page, plus `AsStaff()` / `AsCustomer(int id)` extensions on `HttpClient` that set the `X-Test-User` header.
-- **`AlwaysApprovePaymentClient.cs`**: a `PaymentClient` subclass for the factory to register in place of the real one.
+- **`AlwaysApprovePaymentClient.cs`**: a `PaymentClient` subclass that overrides `ChargeAsync` to approve instantly, for the factory to register in place of the real one.
 - **`RoasteryFactory.cs`**: a `WebApplicationFactory<Program>` that swaps in in-memory SQLite, the payment client, and the test auth scheme.
 
 ==- `TestAuthHandler.cs` client extensions
@@ -351,6 +352,8 @@ public class AlwaysApprovePaymentClient() : PaymentClient(
     new HttpClient { BaseAddress = new Uri("http://payments.test") },
     new Microsoft.Extensions.Logging.Abstractions.NullLogger<PaymentClient>())
 {
+    public override Task<ChargeReceipt> ChargeAsync(decimal amount, CancellationToken ct) =>
+        Task.FromResult(new ChargeReceipt($"test-{Guid.NewGuid():N}", amount, DateTimeOffset.UtcNow));
 }
 ```
 ===
@@ -415,7 +418,7 @@ A few things in that factory are deliberate:
 
 - **`UseEnvironment("Testing")`** keeps the app out of `Development`, so the startup block in `Program.cs` that migrates the file database and seeds Identity users never runs. The factory creates the schema itself with `EnsureCreated()` and calls `Seed.RunAsync` so products, customers, and orders 1 and 2 exist.
 - **`AddAuthentication("Test")`** registers the test scheme and makes it the default, so the `X-Test-User` header decides who the caller is, and the real `Staff` and `OwnsOrder` policies run against that identity.
-- **`RemoveAll<PaymentClient>()`** drops the typed-client registration and puts `AlwaysApprovePaymentClient` in its place. Be aware that this does not actually stub anything yet: `ChargeAsync` is not `virtual`, so the subclass cannot override it, and a call would still try to `POST` to `http://payments.test`. None of the four tests below place an order, so it does not bite until the stretch goal.
+- **`RemoveAll<PaymentClient>()`** drops the typed-client registration and puts `AlwaysApprovePaymentClient` in its place. Its `ChargeAsync` override returns a fake receipt without touching the network, which is why `PaymentClient.ChargeAsync` is `virtual`. Forget `virtual` and the subclass only *hides* the method; the handler still calls the real one, which tries to `POST` to `http://payments.test` and turns the order into a `500`.
 
 Write these four tests in `OrderApiTests.cs`, using `IClassFixture<RoasteryFactory>` and a client created with `new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }`:
 
@@ -442,7 +445,7 @@ If all four pass, you have proof that your authorization rules and your domain r
 
 - Add `GET /api/orders/{id}/events` that streams status changes with `TypedResults.ServerSentEvents(...)`, fed by a second channel. Watch it in the browser.
 - Load-test the menu with `k6` or `bombardier` before and after output caching and compare requests per second.
-- Add a test that places an order and asserts stock was decremented, using `TimeProvider` to pin `PlacedAt`. First make `PaymentClient.ChargeAsync` `virtual` and override it in `AlwaysApprovePaymentClient` to return a fake `ChargeReceipt`; otherwise the test makes a real network call and fails.
+- Add a test that places an order and asserts stock was decremented, using `TimeProvider` to pin `PlacedAt`. `AlwaysApprovePaymentClient` already approves the charge without a network call.
 - Add an `IExceptionHandler` that turns `PaymentDeclinedException` and `HttpRequestException` from the payment client into a `502` ProblemDetails.
 
 ## Common pitfalls
