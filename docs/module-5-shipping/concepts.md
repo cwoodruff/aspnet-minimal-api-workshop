@@ -5,7 +5,7 @@ label: Concepts
 ---
 # Module 5: Aspire, Containers, and Shipping
 
-**3:45 – 4:40 PM** · Concepts 20 min · [Lab](lab.md) 30 min
+**3:45 – 4:40 PM** · Concepts 20 min · [Lab](lab.md) 30 min (about 40 if you do every step)
 
 [▶ **Present this module**](../slides/module-5.html)
 
@@ -43,12 +43,15 @@ var payments = builder.AddProject<Projects.Roastery_Payments>("payments");
 
 builder.AddProject<Projects.Roastery_Api>("api")
        .WithReference(payments)
+       .WaitFor(payments)
        .WithExternalHttpEndpoints();
 
 builder.Build().Run();
 ```
 
-`WithReference(payments)` injects the payment service's address into the API's configuration as `services__payments__https__0`, and `AddServiceDiscovery()` teaches `HttpClient` to resolve `https://payments` to it. The hard-coded `https://localhost:7281` from Lab 4 goes away.
+`WithReference(payments)` injects the payment service's address into the API's configuration as `services__payments__https__0`, and `WaitFor(payments)` holds the API back until payments is running. On the API side, `AddServiceDiscovery()` teaches `HttpClient` to resolve a base address of `https+http://payments` to that injected address. The `https+http://` scheme means "prefer the HTTPS endpoint, fall back to HTTP", and `payments` is the resource name from the AppHost.
+
+In the lab the API keeps `Payments:BaseUrl` in `appsettings.json` and uses `https+http://payments` only as the fallback, so the same code still runs standalone. That also means discovery is only used once you remove that setting; the lab shows how.
 
 **`Roastery.ServiceDefaults`** is a class library with one extension method that every service calls:
 
@@ -58,13 +61,19 @@ builder.AddServiceDefaults();   // OpenTelemetry, health checks, service discove
 app.MapDefaultEndpoints();      // /health and /alive
 ```
 
-This is where the OpenTelemetry block and the health checks from Lab 4 belong. You wrote them by hand so you would know what the template does; now you let the template do it.
+This is where the OpenTelemetry block and the health checks from Lab 4 belong. You wrote them by hand so you would know what the template does; now you let the template do it. The template also gives every `HttpClient` a standard resilience handler and service discovery through `ConfigureHttpClientDefaults`, so a per-client `AddStandardResilienceHandler()` from Lab 4 now stacks a second retry pipeline on top of the first. Remove the per-client one.
+
+!!! warning Templates first
+`dotnet new aspire-apphost` and `dotnet new aspire-servicedefaults` come from a template pack that is not installed with the SDK. Run `dotnet new install Aspire.ProjectTemplates` once before creating the projects.
+!!!
 
 ## The dashboard
 
-When you press F5 on the AppHost, the dashboard opens with every resource, its state, and its endpoints. Place an order and open **Traces**: the request to `/api/orders` is a waterfall that includes the EF Core queries, the `HttpClient` call to `payments`, the retry spans from the resilience handler when the fake provider fails, and the log entry from `OrderReadyNotifier` correlated by trace id.
+When you press F5 on the AppHost (or run `aspire run`), the dashboard opens with every resource, its state, and its endpoints. If the browser does not open or asks for a token, use the login URL with the `?t=` token that the console prints. Place an order and open **Traces**: the request to `/api/orders` is a waterfall that includes the `HttpClient` call to `payments`, the matching `POST /charge` span inside the payment service, and the repeated attempts from the resilience handler when the fake provider fails. **Structured logs** shows every log line from both services, including the `OrderReadyNotifier` entry when an order is marked ready.
 
 This is the payoff for Module 4. Nothing was added to make this visible; the instrumentation was already there.
+
+Two things are deliberately *not* in the trace. EF Core queries do not appear as spans, because neither Lab 4 nor `ServiceDefaults` registers EF Core instrumentation. And the notifier's log entry is not linked to the `PUT` that triggered it: the message crosses a `Channel`, and nothing carries the trace context across. Both are stretch goals in the lab.
 
 ## A container image with no Dockerfile
 
@@ -72,20 +81,32 @@ The .NET SDK can publish an OCI image directly:
 
 ```bash
 dotnet publish src/Roastery.Api -c Release \
-    --os linux --arch x64 /t:PublishContainer \
+    --os linux /t:PublishContainer \
     -p:ContainerRepository=roastery-api
 ```
 
+Without `--arch` the image matches your machine (`arm64` on Apple Silicon). Add `--arch x64` when the image is headed for an x64 host.
+
 ```bash
 docker run --rm -p 8080:8080 \
-  -e ConnectionStrings__Roastery="Data Source=/data/roastery.db" \
+  -e ASPNETCORE_ENVIRONMENT=Development \
+  -e ConnectionStrings__Roastery="Data Source=/tmp/roastery.db" \
   -e Jwt__SigningKey="$JWT_KEY" \
   -e Payments__BaseUrl="https://host.docker.internal:7281" \
-  -v roastery-data:/data \
   roastery-api
 ```
 
+`ASPNETCORE_ENVIRONMENT=Development` is there because Roastery only migrates and seeds its database in Development, and `MapDefaultEndpoints()` only maps `/health` and `/alive` in Development. A real deployment would run migrations as a separate step instead. On Linux, add `--add-host=host.docker.internal:host-gateway` so the container can reach the host.
+
 What the SDK chose for you: a `mcr.microsoft.com/dotnet/aspnet:10.0` base image, a non-root user, port `8080`, and a layer per publish output. Every one of those is overridable with an MSBuild property when you need it, and none of them require you to maintain a Dockerfile.
+
+The non-root user matters for SQLite: the `app` user cannot write to the app folder, which is why the connection string points at `/tmp`. To keep the database in a named volume instead, the volume's directory has to be owned by that user (UID `1654`), because Docker creates a new volume owned by root:
+
+```bash
+docker run --rm -v roastery-data:/data alpine chown 1654:1654 /data
+# then add to the run command:
+#   -v roastery-data:/data -e ConnectionStrings__Roastery="Data Source=/data/roastery.db"
+```
 
 The double-underscore environment variables (`Jwt__SigningKey`) map to configuration sections (`Jwt:SigningKey`). That one convention is what makes the same code run under user secrets on a laptop, environment variables in a container, and a key vault in the cloud.
 
@@ -98,24 +119,35 @@ dotnet add package Asp.Versioning.Http
 ```
 
 ```csharp
-builder.Services.AddApiVersioning(o =>
+using Asp.Versioning;
+
+builder.Services.AddApiVersioning(options =>
 {
-    o.DefaultApiVersion = new ApiVersion(1);
-    o.AssumeDefaultVersionWhenUnspecified = true;
-    o.ReportApiVersions = true;
-})
-.AddApiExplorer(o => o.GroupNameFormat = "'v'V");
+    options.DefaultApiVersion = new ApiVersion(1);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+});
 ```
 
 ```csharp
-var versions = app.NewApiVersionSet().HasApiVersion(1).HasApiVersion(2).ReportApiVersions().Build();
+var versions = app.NewApiVersionSet()
+    .HasApiVersion(new ApiVersion(1))
+    .HasApiVersion(new ApiVersion(2))
+    .ReportApiVersions()
+    .Build();
 
 var v1 = app.MapGroup("/api/v{version:apiVersion}").WithApiVersionSet(versions).MapToApiVersion(1);
 v1.MapProductEndpoints();
 v1.MapOrderEndpoints();
+
+// v2 adds an Origin field to a single product endpoint to demonstrate side-by-side versions.
+app.MapGroup("/api/v{version:apiVersion}").WithApiVersionSet(versions).MapToApiVersion(2)
+   .MapProductEndpointsV2();
 ```
 
-The OpenAPI document gets one entry per version, and the existing `/api/products` URLs become `/api/v1/products` with no other change to the endpoint code.
+The versioned group now supplies the `/api` prefix, so the endpoint groups drop it: `MapGroup("/api/products")` becomes `MapGroup("/products")` and `MapGroup("/api/orders")` becomes `MapGroup("/orders")`. With that one-line change in each file, `/api/products` becomes `/api/v1/products` and the handlers themselves do not change. Any client that used the old URLs, including the integration tests, needs the `/v1` added.
+
+Every response now carries an `api-supported-versions: 1, 2` header, which is how a client discovers that a newer version exists. The OpenAPI document is still a single document (there is one `AddOpenApi()` call), with the routes listed as `/api/v{version}/...`.
 
 ## The deployment landscape in five minutes
 

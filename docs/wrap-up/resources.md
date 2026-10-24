@@ -9,7 +9,7 @@ label: Resources & Next Steps
 
 ## The workshop code
 
-All five checkpoints and the stretch-goal solutions are in the [ASP.NET Minimal API Workshop](https://github.com/cwoodruff/aspnet-minimal-api-workshop) repo. The `solutions/` folder has a completed version of every stretch goal, each in its own branch.
+All five checkpoints are tags in the [ASP.NET Minimal API Workshop](https://github.com/cwoodruff/aspnet-minimal-api-workshop) repo (`start`, `checkpoint-1` … `checkpoint-5`). Stretch goals are left for you to build; open an issue on the repo if you get stuck on one.
 
 ## Official documentation used today
 
@@ -31,7 +31,7 @@ All five checkpoints and the stretch-goal solutions are in the [ASP.NET Minimal 
 | Resilient `HttpClient` | [Build resilient HTTP apps](https://learn.microsoft.com/dotnet/core/resilience/http-resilience) |
 | Background services | [Background tasks with hosted services](https://learn.microsoft.com/aspnet/core/fundamentals/host/hosted-services) |
 | Integration tests | [Integration tests in ASP.NET Core](https://learn.microsoft.com/aspnet/core/test/integration-tests) |
-| .NET Aspire | [Aspire overview](https://learn.microsoft.com/dotnet/aspire/get-started/aspire-overview) |
+| .NET Aspire | [aspire.dev](https://aspire.dev) |
 | Container images from the SDK | [Containerize a .NET app with `dotnet publish`](https://learn.microsoft.com/dotnet/core/docker/publish-as-container) |
 | API versioning | [Asp.Versioning on GitHub](https://github.com/dotnet/aspnet-api-versioning) |
 | OWASP API Security Top 10 | [owasp.org/API-Security](https://owasp.org/API-Security/) |

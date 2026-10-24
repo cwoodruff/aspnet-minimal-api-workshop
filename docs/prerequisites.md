@@ -26,7 +26,7 @@ SQLite itself needs no separate install: the EF Core provider bundles the native
 
 ## HTTP client
 
-Every lab ships with a `.http` file that contains the requests you need, with variables for the base URL and the tokens from Module 3, so nobody types a JWT by hand. Visual Studio, VS Code (with the REST Client extension), and Rider all run `.http` files natively. If you prefer Postman, the same requests are available as a collection in the repo.
+Every lab ships with a `.http` file that contains the requests you need, with variables for the base URL and the tokens from Module 3, so nobody types a JWT by hand. Visual Studio, VS Code (with the REST Client extension), and Rider all run `.http` files natively. If you prefer Postman or another client, import the requests from the `.http` files by hand; there is no separate collection.
 
 ## Pre-work (about 15 minutes)
 
@@ -43,10 +43,14 @@ Every lab ships with a `.http` file that contains the requests you need, with va
    ```bash
    git clone https://github.com/cwoodruff/aspnet-minimal-api-workshop.git
    cd aspnet-minimal-api-workshop/src/00-start
-   dotnet run
+   dotnet run --launch-profile https
    ```
 
 3. Open `https://localhost:7181/health` in a browser. You should see `Healthy`.
+
+!!! note Why `--launch-profile https`?
+The first profile in `launchSettings.json` is `http`, which listens only on `http://localhost:5181`. Every page and `.http` file in the workshop uses `https://localhost:7181`, so always start the API with `--launch-profile https` (your IDE's **https** run profile does the same thing).
+!!!
 
 !!! success
 If `/health` returns `Healthy`, your machine is ready. That one check exercises the SDK, the HTTPS development certificate, and the project restore, which covers nearly every environment problem we see on the day.

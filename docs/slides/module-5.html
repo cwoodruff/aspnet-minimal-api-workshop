@@ -6,7 +6,6 @@
 <title>Module 5 — Shipping</title>
 <style>
 
-
 :root{
   --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
   --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
@@ -122,7 +121,7 @@ body{overflow:hidden}
 </section>
 <section class="slide">
   <h2>By the end you can</h2>
-
+  
   <ul class="bullets">
     <li class="frag">Orchestrate the API and its dependencies locally with Aspire</li>
     <li class="frag">See the day's telemetry in the dashboard</li>
@@ -132,7 +131,7 @@ body{overflow:hidden}
 </section>
 <section class="slide" data-notes="Local dev-time composition. The manifest is the bridge to real infrastructure.">
   <h2>What Aspire is — and is not</h2>
-
+  
   <ul class="bullets">
     <li class="frag"><b>Is:</b> local orchestration, service discovery, a dashboard</li>
     <li class="frag"><b>Is not:</b> a deployment target</li>
@@ -140,7 +139,7 @@ body{overflow:hidden}
     <li class="frag">Aspire itself runs on your laptop</li>
   </ul>
 </section>
-<section class="slide slide--code" data-notes="The hard-coded localhost:7281 from Lab 4 goes away.">
+<section class="slide slide--code" data-notes="https+http means prefer HTTPS, fall back to HTTP. While Payments:BaseUrl is still in appsettings.json it wins, so remove it to actually use discovery.">
   <h2>The AppHost</h2>
   <pre class="code" data-lang="csharp"><code>var builder = DistributedApplication.CreateBuilder(args);
 
@@ -148,44 +147,50 @@ var payments = builder.AddProject&lt;Projects.Roastery_Payments&gt;(&quot;paymen
 
 builder.AddProject&lt;Projects.Roastery_Api&gt;(&quot;api&quot;)
        .WithReference(payments)
+       .WaitFor(payments)
        .WithExternalHttpEndpoints();
 
 builder.Build().Run();</code></pre>
-  <p class="caption">WithReference injects the payment address; service discovery resolves https://payments.</p>
+  <p class="caption">WithReference injects the payment address; service discovery resolves https+http://payments.</p>
 </section>
-<section class="slide slide--code" data-notes="You wrote it by hand in Module 4 so you&#x27;d know what the template does.">
+<section class="slide slide--code" data-notes="You wrote it by hand in Module 4 so you&#x27;d know what the template does. ServiceDefaults also adds a resilience handler to every HttpClient, so remove the per-client AddStandardResilienceHandler() or the retries stack.">
   <h2>ServiceDefaults</h2>
   <pre class="code" data-lang="csharp"><code>builder.AddServiceDefaults();   // OTel, health, discovery, resilience
 // ...
 app.MapDefaultEndpoints();      // /health and /alive</code></pre>
   <p class="caption">One extension every service calls. The OTel + health code from Lab 4 moves here.</p>
 </section>
-<section class="slide" data-notes="This is the reward for the instrumentation in Module 4.">
+<section class="slide" data-notes="This is the reward for the instrumentation in Module 4. No EF Core instrumentation is registered, and nothing carries trace context through the Channel; both are stretch goals.">
   <h2>The dashboard payoff</h2>
-
+  
   <ul class="bullets">
     <li class="frag">Place an order → open <b>Traces</b></li>
-    <li class="frag">The EF queries, the call to <code>payments</code>, the retry spans</li>
-    <li class="frag">The <code>OrderReadyNotifier</code> log, correlated by trace id</li>
-    <li class="frag">Nothing added to make this visible — it was already there</li>
+    <li class="frag">The call to <code>payments</code>, its <code>POST /charge</code> span, the retry attempts</li>
+    <li class="frag"><b>Structured logs</b>: the <code>OrderReadyNotifier</code> entry</li>
+    <li class="frag">Not there yet: EF spans, and a trace link across the <code>Channel</code></li>
   </ul>
 </section>
-<section class="slide slide--code" data-notes="Everything is overridable with an MSBuild property; no Dockerfile to maintain.">
+<section class="slide slide--code" data-notes="Base image, non-root user, port 8080 are chosen for you. Development makes startup migrate and seed. Expect the menu to work; orders need the payment service, which the container cannot reach on localhost.">
   <h2>A container image — no Dockerfile</h2>
   <pre class="code" data-lang="bash"><code>dotnet publish src/Roastery.Api -c Release \
-    --os linux --arch x64 /t:PublishContainer
+    --os linux /t:PublishContainer -p:ContainerRepository=roastery-api
 
-# base image, non-root user, port 8080 — all chosen for you
-docker run -p 8080:8080 -e Jwt__SigningKey=$KEY roastery-api</code></pre>
+docker run --rm -p 8080:8080 \
+  -e ASPNETCORE_ENVIRONMENT=Development \
+  -e ConnectionStrings__Roastery=&quot;Data Source=/tmp/roastery.db&quot; \
+  -e Jwt__SigningKey=&quot;$JWT_KEY&quot; roastery-api</code></pre>
   <p class="caption">Double-underscore env vars map to config sections. Same code, laptop → container → cloud.</p>
 </section>
-<section class="slide slide--code" data-notes="Add versioning before a client depends on you — when it costs nothing.">
+<section class="slide slide--code" data-notes="Add versioning before a client depends on you — when it costs nothing. The feature groups drop their /api prefix (/products, /orders) or you get /api/v1/api/products.">
   <h2>Version before the first client</h2>
   <pre class="code" data-lang="csharp"><code>builder.Services.AddApiVersioning(o =&gt;
 {
     o.DefaultApiVersion = new ApiVersion(1);
     o.ReportApiVersions = true;
 });
+
+var versions = app.NewApiVersionSet()
+    .HasApiVersion(new ApiVersion(1)).HasApiVersion(new ApiVersion(2)).Build();
 
 var v1 = app.MapGroup(&quot;/api/v{version:apiVersion}&quot;)
             .WithApiVersionSet(versions).MapToApiVersion(1);
@@ -201,7 +206,7 @@ v1.MapProductEndpoints();</code></pre>
   <div class="kicker">Lab</div>
   <h2>Lab 5 · Run It Like Production</h2>
   <ul class="bullets"><li class="frag">Add the AppHost + ServiceDefaults; move OTel/health into defaults</li>
-<li class="frag">Find the order's trace, retry spans, and notifier log in the dashboard</li>
+<li class="frag">Find the order's trace and retry spans, and the notifier log, in the dashboard</li>
 <li class="frag">Build the container image and version the API as v1 + v2</li></ul>
   <p class="checkpoint">Ends at <code>checkpoint-5</code></p>
 </section>

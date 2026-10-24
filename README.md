@@ -75,17 +75,18 @@ cd aspnet-minimal-api-workshop
 
 # Environment check: run the starter and confirm the health endpoint
 cd src/00-start
-dotnet run
+dotnet run --launch-profile https
 # then open https://localhost:7181/health  →  "Healthy"
 ```
 
-To follow along from the beginning, `git checkout start` and work through the labs on the
-workshop site. To run the finished API:
+To follow along from the beginning, create your own branch from the starter with
+`git switch -c my-roastery start`, then work through the labs on the workshop site in
+`src/Roastery.Api`. To run the finished API:
 
 ```bash
 git checkout checkpoint-5
-dotnet run --project src/Roastery.Api            # https://localhost:7181
-dotnet run --project src/Roastery.Payments       # https://localhost:7281 (for the order flow)
+dotnet run --project src/Roastery.Api --launch-profile https        # https://localhost:7181
+dotnet run --project src/Roastery.Payments --launch-profile https   # https://localhost:7281 (for the order flow)
 ```
 
 The API applies migrations and seeds data automatically in Development. Browse the API
@@ -107,7 +108,7 @@ From Module 3 onward the API uses these development-only accounts:
 |---|---|---|
 | `ConnectionStrings:Roastery` | `appsettings.Development.json` | SQLite file; created on first run |
 | `Jwt:SigningKey` | user secrets (dev), env var (prod) | HS256 key, at least 32 bytes; a dev value ships in `appsettings.Development.json` so the checkpoints run out of the box |
-| `Payments:BaseUrl` | `appsettings.json` / env | Address of the payment provider; under Aspire this is resolved by service discovery |
+| `Payments:BaseUrl` | `appsettings.json` / env | Address of the payment provider. When set it wins; remove it to let Aspire service discovery resolve `https+http://payments` |
 
 ## Tests
 

@@ -11,12 +11,19 @@ In this lab you build the read side of Roastery: a product catalog served from a
 
 ## Starting point
 
+You build every lab in `src/Roastery.Api`. (`src/00-start` was only the pre-workshop environment check.) From the repo root:
+
 ```bash
-cd src/00-start
-dotnet run
+git switch -c my-roastery start
+cd src/Roastery.Api
+dotnet run --launch-profile https
 ```
 
-Open `http/module-1.http` in your editor. Every request in this lab is already written there.
+The `https` profile listens on `https://localhost:7181`, which every `.http` file uses. Plain `dotnet run` picks the first profile, which is HTTP-only on `:5181`.
+
+Every command and file path below is relative to `src/Roastery.Api`. The starter holds a `Program.cs` with one `/health` endpoint and seed data in `Data/Seed.cs`.
+
+Open `http/module-1.http` (at the repo root) in your editor. Every request in this lab is already written there.
 
 ## Step 1: The domain and a catalog service
 
@@ -37,37 +44,161 @@ public class Product
 }
 ```
 
-Create `Contracts/ProductDto.cs` and a query record:
+Create `Contracts/ProductContracts.cs` with the DTO, the create request, and a query record:
 
 ```csharp
 namespace Roastery.Api.Contracts;
 
 public record ProductDto(int Id, string Name, string Roast, decimal Price, bool InStock);
+
 public record CreateProductRequest(string Name, string Roast, decimal Price, int StockQuantity);
+
+/// <summary>Query-string filters for the product list, bound with [AsParameters].</summary>
 public record ProductQuery(string? Roast, bool? InStock);
 ```
 
-Create `Services/IProductCatalog.cs` with an in-memory implementation seeded with four or five products (the starter has a seed list in `Data/Seed.cs` you can copy). Register it:
+Create `Contracts/Mapping.cs` with the `ToDto()` extension:
 
 ```csharp
-builder.Services.AddSingleton<IProductCatalog, InMemoryProductCatalog>();
+using Roastery.Api.Models;
+
+namespace Roastery.Api.Contracts;
+
+public static class Mapping
+{
+    public static ProductDto ToDto(this Product p) =>
+        new(p.Id, p.Name, p.Roast.ToString(), p.Price, p.StockQuantity > 0);
+}
 ```
+
+Create `Services/IProductCatalog.cs`:
+
+```csharp
+using Roastery.Api.Contracts;
+using Roastery.Api.Models;
+
+namespace Roastery.Api.Services;
+
+public interface IProductCatalog
+{
+    Task<IReadOnlyList<Product>> ListAsync(string? roast, bool? inStock, CancellationToken ct);
+    Task<Product?> FindAsync(int id, CancellationToken ct);
+    Task<Product> AddAsync(CreateProductRequest request, CancellationToken ct);
+}
+```
+
+Then create `Services/InMemoryProductCatalog.cs`, which loads the five products from `Data/Seed.cs` and assigns ids 1 to 5. Write it yourself or paste it from the panel.
+
+==- Show the in-memory catalog
+```csharp
+using Roastery.Api.Contracts;
+using Roastery.Api.Data;
+using Roastery.Api.Models;
+
+namespace Roastery.Api.Services;
+
+/// <summary>Lab 1 catalog. Replaced by EfProductCatalog in Lab 2.</summary>
+public class InMemoryProductCatalog : IProductCatalog
+{
+    private readonly List<Product> _products;
+    private readonly Lock _lock = new();
+
+    public InMemoryProductCatalog()
+    {
+        _products = Seed.Products
+            .Select((p, i) => new Product
+            {
+                Id = i + 1,
+                Name = p.Name,
+                Roast = Enum.Parse<Roast>(p.Roast),
+                Price = p.Price,
+                StockQuantity = p.Stock
+            })
+            .ToList();
+    }
+
+    public Task<IReadOnlyList<Product>> ListAsync(string? roast, bool? inStock, CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            IEnumerable<Product> query = _products;
+            if (roast is not null && Enum.TryParse<Roast>(roast, true, out var r))
+                query = query.Where(p => p.Roast == r);
+            if (inStock is true)
+                query = query.Where(p => p.StockQuantity > 0);
+            return Task.FromResult<IReadOnlyList<Product>>(query.ToList());
+        }
+    }
+
+    public Task<Product?> FindAsync(int id, CancellationToken ct)
+    {
+        lock (_lock) return Task.FromResult(_products.FirstOrDefault(p => p.Id == id));
+    }
+
+    public Task<Product> AddAsync(CreateProductRequest request, CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            var product = new Product
+            {
+                Id = _products.Count == 0 ? 1 : _products.Max(p => p.Id) + 1,
+                Name = request.Name,
+                Roast = Enum.Parse<Roast>(request.Roast, true),
+                Price = request.Price,
+                StockQuantity = request.StockQuantity
+            };
+            _products.Add(product);
+            return Task.FromResult(product);
+        }
+    }
+}
+```
+===
+
+Register it in `Program.cs`. Service registrations go after `CreateBuilder` and **before** `builder.Build()`:
+
+```csharp
+using Roastery.Api.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IProductCatalog, InMemoryProductCatalog>();
+
+var app = builder.Build();
+// …
+```
+
+It is a singleton because the list *is* the database: a scoped or transient catalog would reseed on every request and lose your `POST`. One instance shared by concurrent requests is also why the class takes a lock.
 
 ## Step 2: The products group
 
 Create `Endpoints/ProductEndpoints.cs`:
 
 ```csharp
+using System.Diagnostics;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Roastery.Api.Contracts;
+using Roastery.Api.Services;
+
+namespace Roastery.Api.Endpoints;
+
 public static class ProductEndpoints
 {
     public static RouteGroupBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/products").WithTags("Products");
 
-        group.MapGet("/", GetProducts).WithName("GetProducts")
+        group.MapGet("/", GetProducts)
+             .WithName("GetProducts")
              .WithSummary("List products, optionally filtered by roast and stock.");
-        group.MapGet("/{id:int}", GetProduct).WithName("GetProduct");
-        group.MapPost("/", CreateProduct).WithName("CreateProduct");
+
+        group.MapGet("/{id:int}", GetProduct)
+             .WithName("GetProduct")
+             .WithSummary("Get a single product.");
+
+        group.MapPost("/", CreateProduct)
+             .WithName("CreateProduct")
+             .WithSummary("Add a product to the menu.");
 
         return group;
     }
@@ -95,17 +226,39 @@ public static class ProductEndpoints
 }
 ```
 
-Add the `ToDto()` extension in `Contracts/Mapping.cs`, then call `app.MapProductEndpoints();` in `Program.cs`.
+`System.Diagnostics` is for the `Stopwatch` you add in Step 4.
 
-Run the app and send the first three requests in `module-1.http`. You should see a list, a single product, and a `404` for id `999`.
+In `Program.cs`, add `using Roastery.Api.Endpoints;` at the top and call `app.MapProductEndpoints();` **after** `builder.Build()`, next to the `/health` mapping.
+
+Restart the app (`Ctrl+C`, then `dotnet run --launch-profile https` again) and send these requests from `module-1.http`:
+
+| Request | Expect |
+|---|---|
+| **List all products** | `200`, five products |
+| **Filter by roast** (`?roast=Dark`) | `200`, two products: Sumatra Mandheling and House Espresso Blend |
+| **Filter by stock** (`?inStock=true`) | `200`, four products; Guatemala Antigua (stock 0) is missing |
+| **Single product** (`/1`) | `200`, Ethiopia Yirgacheffe |
+| **Unknown product** (`/999`) | `404` |
 
 ## Step 3: Create and link
 
-Send the `POST` request. Confirm the response is `201 Created` with a `Location` header that points at the new product, then `GET` that location.
+Send **Create a product**. You should get `201 Created` with:
+
+```
+Location: https://localhost:7181/api/products/6
+```
+
+```json
+{"id":6,"name":"Kenya AA","roast":"Light","price":19.50,"inStock":true}
+```
+
+`GET` that location and you get the same product back. The id is 6 because the seed holds five; it resets every time you restart the app.
 
 !!! warning
 If you get an exception mentioning a route named `GetProduct`, the `.WithName("GetProduct")` call is missing or misspelled. `CreatedAtRoute` resolves the name at runtime.
 !!!
+
+Now change `"roast"` in the request body to `"Espresso"` and send it again. You get a `500`: `Enum.Parse` in `AddAsync` throws on a roast that does not exist. Nothing validates the request yet. That is the first job of Module 2.
 
 ## Step 4: A timing filter on the group
 
@@ -121,31 +274,74 @@ group.AddEndpointFilter(async (context, next) =>
 });
 ```
 
-Send any request and look for `X-Elapsed-Ms` in the response headers. Then add a `Console.WriteLine` at the top of the filter and another in a small inline middleware in `Program.cs` (`app.Use(async (ctx, next) => { … await next(); })`) and watch the order in which they print.
+Send any products request and look for `X-Elapsed-Ms` in the response headers. Expect `0` or `1`; an in-memory list is fast.
+
+Now watch the order things run in. Add `Console.WriteLine("filter");` at the top of the filter and `Console.WriteLine("handler");` at the top of `GetProducts`. In `Program.cs`, after `builder.Build()`, add a small inline middleware:
+
+```csharp
+app.Use(async (ctx, next) =>
+{
+    Console.WriteLine("middleware");
+    await next();
+});
+```
+
+Send **List all products**. The console prints `middleware`, then `filter`, then `handler`. Middleware wraps everything; the filter wraps only the handler. Remove the three logging lines and the middleware when you are done; `checkpoint-1` does not have them.
 
 ## Step 5: Read the OpenAPI document
 
-Add the packages and wiring:
+Add the packages, pinned to the versions the checkpoint uses:
 
 ```bash
-dotnet add package Microsoft.AspNetCore.OpenApi
-dotnet add package Scalar.AspNetCore
+dotnet add package Microsoft.AspNetCore.OpenApi --version 10.0.11
+dotnet add package Scalar.AspNetCore --version 2.17.1
 ```
 
+Register OpenAPI before `builder.Build()`, and map the document and UI after it:
+
 ```csharp
-builder.Services.AddOpenApi();
+using Scalar.AspNetCore;
+
+builder.Services.AddOpenApi();         // before builder.Build()
 // …
-app.MapOpenApi();
+app.MapOpenApi();                      // after builder.Build()
 app.MapScalarApiReference();
 ```
 
-Browse to `https://localhost:7181/scalar/v1`. Find `GetProduct` and confirm it shows both `200` (with the `ProductDto` schema) and `404`.
+Restart and browse to `https://localhost:7181/scalar/v1`. Find `GetProduct` and confirm it shows both `200` (with the `ProductDto` schema) and `404`.
 
-Now find the endpoint in the starter marked `// BUG: wrong Produces`. It declares `.Produces<Product>(200)` on an endpoint that returns a `ProductDto`. Remove the attribute, since `TypedResults` already describes the response, and refresh the document to see the schema correct itself.
+Now find the line in `Program.cs` marked `// BUG: wrong Produces`. The starter's `/health` endpoint declares `.Produces<int>(200)` even though it returns a string, and the OpenAPI document dutifully reports an integer. Replace the `Produces` call with `.ExcludeFromDescription()` (a health probe does not belong in the public API document) and restart. **Health check** still returns `200 Healthy`; the endpoint just no longer appears in Scalar or `/openapi/v1.json`. The lesson: metadata you write by hand can lie; metadata inferred from `TypedResults` cannot.
+
+Your `Program.cs` should now match this:
+
+==- Show the finished Program.cs
+```csharp
+using Roastery.Api.Endpoints;
+using Roastery.Api.Services;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOpenApi();
+builder.Services.AddSingleton<IProductCatalog, InMemoryProductCatalog>();
+
+var app = builder.Build();
+
+app.UseHttpsRedirection();
+
+app.MapGet("/health", () => "Healthy").ExcludeFromDescription();
+app.MapProductEndpoints();
+
+app.MapOpenApi();
+app.MapScalarApiReference();
+
+app.Run();
+```
+===
 
 ## Step 6: Exercise everything
 
-Run through every request in `module-1.http` one more time. The expected status for each is written in a comment above the request.
+Restart the app so the catalog is back to its seed, then run through every request in `module-1.http` one more time. The expected status for each is written in the comment above the request.
 
 ## Stretch goals
 
@@ -155,16 +351,23 @@ Run through every request in `module-1.http` one more time. The expected status 
 
 ## Common pitfalls
 
-- **Ambiguous routes.** If you add `/featured` alongside `/{id}`, the `int` constraint on `id` is what keeps them apart. Without it, `/featured` fails to bind and returns `400`.
+- **Unconstrained route parameters.** With `/{id}` and an `int id` parameter, `/api/products/abc` matches the route, fails to bind, and returns `400`. With `/{id:int}` the route does not match at all and the client gets `404`. (A literal segment like `/featured` always beats a parameter, constraint or not, so the constraint is about bad input, not about keeping routes apart.)
 - **`Results` versus `TypedResults`.** Both compile; only the typed version populates OpenAPI and gives you a compile-time contract.
-- **Filters versus middleware.** Filters run after binding and can see arguments; middleware runs before routing and cannot. Choose based on what you need to see.
+- **Filters versus middleware.** Filters run after binding and can see the handler's arguments; middleware runs before binding and cannot. Choose based on what you need to see.
+- **Forgetting to restart.** `dotnet run` does not pick up code changes. Restart after each edit, or use `dotnet watch run --launch-profile https`.
 
 ## Checkpoint
 
+Commit your work on your `my-roastery` branch:
+
 ```bash
 git add -A && git commit -m "Lab 1 complete"
-# or, if you fell behind:
-git checkout checkpoint-1
+```
+
+If you fell behind, commit what you have, then start Lab 2 from the checkpoint on a fresh branch:
+
+```bash
+git switch -c my-roastery-2 checkpoint-1
 ```
 
 Next: [Module 2: Data, Validation, and the Shape of a Good API](../module-2-data/concepts.md)

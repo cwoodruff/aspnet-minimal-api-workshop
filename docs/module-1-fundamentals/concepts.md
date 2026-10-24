@@ -79,6 +79,14 @@ app.MapProductEndpoints();
 
 Anything you apply to the group, such as a tag, a filter, an authorization policy, or a cache policy, applies to every endpoint inside it. That is how Module 3 locks down all staff endpoints in one line.
 
+## Route constraints
+
+`{id:int}` is a route constraint: the segment must parse as an integer or the route does not match. A non-matching request never reaches binding, so `/api/products/abc` gets a `404`, the same as any unknown URL. Drop the constraint and the route matches, binding to `int id` fails, and the client gets a `400`. Constraints compose (`{id:int:min(1)}`), and a literal segment such as `/featured` always takes precedence over a parameter segment, constrained or not.
+
+## Services and lifetimes
+
+Everything you register on `builder.Services` gets a lifetime. **Transient** creates a new instance every time one is requested, **scoped** creates one per HTTP request, and **singleton** creates one for the life of the app. Lab 1's in-memory catalog is a singleton because its list *is* the data store; any shorter lifetime would reseed it and lose what you `POST`. A singleton is shared by every concurrent request, so the catalog guards its list with a lock. In Module 2 the EF Core version becomes scoped, matching the `DbContext` it wraps.
+
 ## Parameter binding
 
 Handlers are plain methods, and the framework binds each parameter from the most sensible source.
@@ -103,16 +111,21 @@ public record ProductQuery(string? Roast, bool? InStock);
 | Services | Any registered service, or `[FromServices]` to be explicit |
 | Special | `HttpContext`, `HttpRequest`, `CancellationToken`, `ClaimsPrincipal` |
 
-When binding fails, for example `/{id:int}` receiving `abc`, the client gets a `400` before your handler runs. You will make that response consistent with `ProblemDetails` in Module 2.
+When binding fails, for example a `?inStock=maybe` that cannot become a `bool`, the client gets a `400` before your handler runs. (A route constraint failure is different: the route never matches, so it is a `404`.) You will make that response consistent with `ProblemDetails` in Module 2.
+
+## DTOs, not domain models
+
+`Product` is the domain model: it has a `Roast` enum and a `StockQuantity`. `ProductDto` is the contract: it exposes `Roast` as a string and collapses stock into `InStock`. Keeping them separate means you can rename a column, add an internal field, or change how stock is tracked without breaking a client. `Roast` is a string in the DTO so the JSON reads `"Dark"` rather than `2`, and so adding a roast later is not a breaking change to a numeric contract. The cost is a small mapping step (`ToDto()`), and the risk is that string input needs validating, which is Module 2's job.
 
 ## TypedResults, not Results
 
 `Results.Ok(product)` compiles, but it tells neither the compiler nor OpenAPI what your endpoint returns. `TypedResults` does both:
 
 ```csharp
-static async Task<Results<Ok<ProductDto>, NotFound>> GetProduct(int id, IProductCatalog catalog)
+static async Task<Results<Ok<ProductDto>, NotFound>> GetProduct(
+    int id, IProductCatalog catalog, CancellationToken ct)
 {
-    var product = await catalog.FindAsync(id);
+    var product = await catalog.FindAsync(id, ct);
     return product is null
         ? TypedResults.NotFound()
         : TypedResults.Ok(product.ToDto());
@@ -121,9 +134,13 @@ static async Task<Results<Ok<ProductDto>, NotFound>> GetProduct(int id, IProduct
 
 The `Results<T1, T2, T3>` union in the return type is the contract. If you try to return something not in the union, it is a compile error, and the OpenAPI document lists both a `200` with a schema and a `404`.
 
+## CreatedAtRoute and the Location header
+
+A `POST` that creates something should return `201 Created` and a `Location` header telling the client where the new resource lives. `TypedResults.CreatedAtRoute(dto, "GetProduct", new { id = product.Id })` builds that URL from the named route and its values, so you never hand-assemble a path string. If you change the `GetProduct` route template later, the `Location` header follows. The response body is the created resource, which saves the client a round trip.
+
 ## Endpoint filters
 
-A filter wraps a handler. It runs after routing and binding, so it sees the bound arguments, which is something middleware cannot do.
+A filter wraps a handler. It runs after routing and binding, so it sees the bound arguments, which is something middleware cannot do. (`WebApplication` adds routing at the very start of the pipeline, so your middleware already knows which endpoint matched; it just runs before binding.)
 
 ```csharp
 group.AddEndpointFilter(async (context, next) =>
@@ -140,13 +157,13 @@ Order matters: middleware runs outside filters, filters run outside the handler.
 
 ```mermaid
 flowchart LR
-    R[Request] --> M1[Middleware] --> Rt[Routing] --> B[Binding] --> F[Endpoint filters] --> H[Handler]
+    R[Request] --> Rt[Routing] --> M1[Middleware] --> B[Binding] --> F[Endpoint filters] --> H[Handler]
     H --> F --> M1 --> Rs[Response]
 ```
 
 ## OpenAPI in .NET 10
 
-Document generation is built in; no Swashbuckle package is required.
+Document generation comes from a first-party package, `Microsoft.AspNetCore.OpenApi`; no Swashbuckle required.
 
 ```csharp
 builder.Services.AddOpenApi();
@@ -161,6 +178,10 @@ app.MapScalarApiReference();           // serves /scalar/v1
 ```
 
 Metadata flows into the document from the code you already wrote: the return-type union, `.WithName`, `.WithSummary`, `.WithDescription`, and `.Produces<T>()` where the type cannot be inferred. The lab has you fix a deliberately wrong `Produces` so you can see how a mismatch looks.
+
+### Keeping endpoints out of the document
+
+Not every endpoint belongs in your public contract. Health probes, internal callbacks, and diagnostics still need to work, but clients should not see them. `.ExcludeFromDescription()` removes an endpoint from the OpenAPI document without changing its behavior: it still routes and responds, it just is not listed.
 
 !!! tip
 `.WithName("GetProduct")` is not decoration. `TypedResults.CreatedAtRoute("GetProduct", ...)` looks the name up at runtime and throws if it is missing. Name every endpoint you will ever link to.
