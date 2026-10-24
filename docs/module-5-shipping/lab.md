@@ -82,7 +82,7 @@ The dashboard opens in the browser. If it does not, or it asks you to log in, co
 !!!
 
 1. Confirm both `api` and `payments` show **Running**. Click each resource's endpoint and browse to `/health`; both should return `Healthy`.
-2. Open `module-5.http`. Set `@baseUrl` to the `api` address shown in the dashboard (usually still `https://localhost:7181`). **Until you finish Step 4, the routes are not versioned yet**, so change `@api = {{baseUrl}}/api/v1` to `@api = {{baseUrl}}/api` for now, and skip the `v2` request at the bottom. Get a staff token and a customer token, then place an order as the customer.
+2. Open `module-5.http`. Set `@baseUrl` to the `api` address shown in the dashboard (usually still `https://localhost:7181`). **Until you finish Step 4, the routes are not versioned yet**, so change {%{`@api = {{baseUrl}}/api/v1`}%} to {%{`@api = {{baseUrl}}/api`}%} for now, and skip the `v2` request at the bottom. Get a staff token and a customer token, then place an order as the customer.
 3. Open **Traces** and find `POST /api/orders`. Expand it and find the outbound `HttpClient` call to `payments` and the `POST /charge` span from the payment service under it, which is the cross-service trace you came for. The fake provider fails about 30% of charges, so place a few more orders until you catch one where the `payments` call shows several attempts: that is the resilience handler retrying.
 4. Advance the order to `Roasting`, then `Ready`, as staff. Open **Structured logs**, filter to `api`, and find the `OrderReadyNotifier` entry, `Order {OrderId} is ready; notifying {Email}`.
 
@@ -185,11 +185,11 @@ app.MapGroup("/api/v{version:apiVersion}").WithApiVersionSet(versions).MapToApiV
    .MapProductEndpointsV2();
 ```
 
-In `module-5.http`, set `@api` back to `{{baseUrl}}/api/v1`. Then check:
+In `module-5.http`, set `@api` back to {%{`{{baseUrl}}/api/v1`}%}. Then check:
 
-- `GET {{api}}/products` returns `200` with an `api-supported-versions: 1, 2` response header.
-- `GET {{baseUrl}}/api/v2/products/1` returns the product with an `origin` field (`"Ethiopia"` for product 1).
-- `GET {{api}}/products/1` returns the same product without `origin`.
+- {%{`GET {{api}}/products`}%} returns `200` with an `api-supported-versions: 1, 2` response header.
+- {%{`GET {{baseUrl}}/api/v2/products/1`}%} returns the product with an `origin` field (`"Ethiopia"` for product 1).
+- {%{`GET {{api}}/products/1`}%} returns the same product without `origin`.
 - The old `GET /api/products` now returns `404`.
 
 Scalar still shows a single OpenAPI document; there is one `AddOpenApi()` call, so both versions' routes appear in it as `/api/v{version}/...`. Separate per-version documents are a stretch goal.

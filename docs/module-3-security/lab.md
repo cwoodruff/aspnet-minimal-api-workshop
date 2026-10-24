@@ -257,7 +257,7 @@ Restart and send the two `token` requests in the `.http` file, one per seed user
 The file captures each token into a variable (`@customerToken`, `@staffToken`) that later requests use automatically. Paste one token into [jwt.io](https://jwt.io) and confirm the claims: Sam's token has `customer_id: "1"`; the barista's has the role claim (it appears under the long `http://schemas.microsoft.com/ws/2008/06/identity/claims/role` name) and no `customer_id`.
 
 !!! warning If the captured token is empty
-Some editors do not resolve `{{customerLogin.response.body.$.accessToken}}` (or lose it after a restart). If later requests return `401` and the variable looks empty, copy the `accessToken` value from the response and paste it directly: `@customerToken = eyJhbGci…`. Do the same for `@staffToken`.
+Some editors do not resolve {%{`{{customerLogin.response.body.$.accessToken}}`}%} (or lose it after a restart). If later requests return `401` and the variable looks empty, copy the `accessToken` value from the response and paste it directly: `@customerToken = eyJhbGci…`. Do the same for `@staffToken`.
 !!!
 
 ## Step 3: Validate tokens and declare policies
