@@ -9,7 +9,6 @@ public static class SecurityHeadersMiddleware
             headers["X-Content-Type-Options"] = "nosniff";
             headers["Referrer-Policy"] = "no-referrer";
             headers["X-Frame-Options"] = "DENY";
-            headers.Remove("Server");
             await next();
         });
 }

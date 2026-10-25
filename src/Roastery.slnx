@@ -3,4 +3,5 @@
   <Project Path="Roastery.AppHost/Roastery.AppHost.csproj" />
   <Project Path="Roastery.Payments/Roastery.Payments.csproj" />
   <Project Path="Roastery.ServiceDefaults/Roastery.ServiceDefaults.csproj" />
+  <Project Path="Roastery.Tests/Roastery.Tests.csproj" />
 </Solution>

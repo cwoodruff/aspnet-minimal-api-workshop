@@ -553,7 +553,7 @@ app.UseStatusCodePages();
 app.UseHttpsRedirection();
 ```
 
-The last two requests in `module-2.http` both target **order 1** (Sam's seeded order). The first moves it `Pending → Roasting` (expect `200`). The second tries `Roasting → PickedUp`, which skips `Ready` (expect `409`):
+The last two requests in `module-2.http` both target the order you placed with the valid `POST` (the request is named `newOrder`, and the `PUT` URLs read its `id` from the response). The first moves it `Pending → Roasting` (expect `200`). The second tries `Roasting → PickedUp`, which skips `Ready` (expect `409`):
 
 ```json
 {
@@ -567,8 +567,8 @@ The last two requests in `module-2.http` both target **order 1** (Sam's seeded o
 }
 ```
 
-!!! warning These requests run once
-After the first run, order 1 is already `Roasting`, so the "legal" request returns `409` too. To repeat the pair, change the id to the order you placed in Step 3 (it starts `Pending`), or reset the database: stop the app, delete `roastery.db*`, and start it again. Leave order 2 alone either way.
+!!! note Repeating the pair
+After one run that order is already `Roasting`, so the "legal" request returns `409` too. Send "Place a valid order" again to get a fresh `Pending` order, then repeat the two `PUT`s. If your client says `newOrder` is undefined, you have not sent that `POST` yet in this session.
 !!!
 
 Also try `{ "status": "Bogus" }` (`400` with `errors.Status`) and `PUT /api/orders/999/status` (`404`, still `application/problem+json` thanks to `UseStatusCodePages`).
@@ -581,7 +581,7 @@ You now have four different failures: a binding error (`GET /api/orders?page=abc
 In Development, a binding failure throws `BadHttpRequestException` rather than quietly returning a bare `400`, so Step 5 registered a small `BadRequestExceptionHandler` that maps it to the same `ProblemDetails` shape. That is why even a malformed query string comes back as `application/problem+json`.
 !!!
 
-The `.http` file's "Binding failure" request, `GET /api/orders/abc`, returns `404`, not `400`: `abc` fails the `{id:int}` route constraint, so no endpoint matches and binding never runs. Type `?page=abc` yourself to see the binding path.
+The `.http` file has two "bad input" requests next to each other. `GET /api/orders?page=abc` is the binding failure (`400`). `GET /api/orders/abc` returns `404`, not `400`: `abc` fails the `{id:int}` route constraint, so no endpoint matches and binding never runs.
 
 ## Stretch goals
 
@@ -597,7 +597,7 @@ The `.http` file's "Binding failure" request, `GET /api/orders/abc`, returns `40
 - **"No project was found".** You ran `dotnet ef` outside `src/Roastery.Api`.
 - **`DateTimeOffset` ordering not supported.** SQLite cannot `ORDER BY` a `DateTimeOffset`; add the `PlacedAt` ticks conversion, then add a new migration (or delete `Migrations/` and `roastery.db*` and recreate `InitialCreate`).
 - **`500` on `POST /api/products`.** A product with that name already exists; the name is unique now.
-- **`409` on a transition that should be legal.** The order already moved on an earlier run; see the warning in Step 5.
+- **`409` on a transition that should be legal.** The order already moved on an earlier run; see the note in Step 5.
 - **`AddSingleton` on a `DbContext`-backed service.** A `DbContext` is scoped; a singleton that captures it will fail on the second request.
 
 ## Checkpoint

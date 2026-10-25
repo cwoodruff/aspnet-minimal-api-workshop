@@ -220,9 +220,10 @@ builder.Services.AddRateLimiter(options =>
         o.PermitLimit = 5;
         o.QueueLimit = 0;
     });
+    // UseRateLimiter runs before UseAuthentication, so there is no user yet: partition by client IP.
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
         RateLimitPartition.GetSlidingWindowLimiter(
-            context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new SlidingWindowRateLimiterOptions
             {
                 Window = TimeSpan.FromSeconds(10), PermitLimit = 100, SegmentsPerWindow = 5, QueueLimit = 0
@@ -236,10 +237,10 @@ var auth = app.MapGroup("/api/auth").WithTags("Auth").RequireRateLimiting("auth"
 Two things about this configuration are worth saying out loud:
 
 - **The `"auth"` limiter is one bucket.** `AddFixedWindowLimiter` is not partitioned, so every request to every `/api/auth/*` endpoint, from every caller, shares the same 5 permits a minute. That is fine for a workshop and too blunt for production, where you would partition by IP (and by the email being attempted) with `AddPolicy` and `RateLimitPartition.GetFixedWindowLimiter`.
-- **The global limiter partitions by IP, not by user, here.** It reads `context.User.Identity?.Name`, but `UseRateLimiter` runs before `UseAuthentication`, so `User` is still anonymous when the limiter looks at it and every request falls through to the IP address. To partition authenticated callers by user, move `UseRateLimiter()` after `UseAuthentication()`.
+- **The global limiter partitions by IP, not by user.** `UseRateLimiter` runs before `UseAuthentication`, so `context.User` is still anonymous when the limiter runs; reading the user name there would always fall through to the IP anyway. To partition authenticated callers by user, move `UseRateLimiter()` after `UseAuthentication()` and key on `context.User.Identity?.Name`.
 
 !!! warning Removing the `Server` header
-`context.Response.Headers.Remove("Server")` in middleware does nothing useful: Kestrel adds `Server: Kestrel` when the response starts, after your middleware has run. The right switch is on Kestrel itself: `builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);`. The checkpoint keeps the `Remove` call and still sends `Server: Kestrel`; the lab shows the fix.
+`context.Response.Headers.Remove("Server")` in middleware does nothing useful: Kestrel adds `Server: Kestrel` when the response starts, after your middleware has run. The right switch is on Kestrel itself, and it is what the checkpoint uses: `builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);`.
 !!!
 
 ## The OWASP API Top 10 in five minutes
