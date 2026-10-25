@@ -20,7 +20,7 @@ Content-Type: application/json
 ###
 @customerToken = {{customerLogin.response.body.$.accessToken}}
 
-### Send three times: X-Elapsed-Ms drops and an Age header appears on the cached hit
+### Send three times: the cached hits replay the first response unchanged (same X-Elapsed-Ms) with an Age header
 GET {{baseUrl}}/api/products
 
 ### Update a product as staff — evicts the "products" tag
