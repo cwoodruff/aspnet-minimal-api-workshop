@@ -46,9 +46,10 @@ Building and running the AppHost requires the Aspire CLI (the dashboard and orch
 
 ```csharp
 builder.Services.AddHttpClient<PaymentClient>(client =>
-        client.BaseAddress = new Uri(builder.Configuration["Payments:BaseUrl"] ?? "https+http://payments"))
-    .AddStandardResilienceHandler();
+        client.BaseAddress = new Uri(builder.Configuration["Payments:BaseUrl"] ?? "https+http://payments"));
 ```
+
+This snippet already drops the `.AddStandardResilienceHandler()` call; the next paragraph explains why.
 
 `payments` is the resource name from the AppHost. The `https+http://` scheme is service-discovery syntax for "use the HTTPS endpoint if the service has one, otherwise HTTP"; the resolver swaps in the real address that the AppHost injected as `services__payments__https__0`.
 
@@ -58,7 +59,7 @@ The `??` only falls through when `Payments:BaseUrl` is not set, and `appsettings
 The AppHost's `.WithEnvironment("Payments__BaseUrl", "https+http://payments")` fixes that. Environment variables override `appsettings.json`, so under the AppHost the configured address becomes the service name and discovery resolves it. Run standalone, the API still uses `appsettings.json`; in a container, Step 3 sets the variable to a real URL.
 !!!
 
-**Remove the duplicate resilience handler.** The `ServiceDefaults` template calls `ConfigureHttpClientDefaults(http => http.AddStandardResilienceHandler())`, which gives *every* `HttpClient` a resilience pipeline. The `.AddStandardResilienceHandler()` from Lab 4 on `PaymentClient` adds a second pipeline inside the first. Now every retry from the outer pipeline runs the inner pipeline's retries too, and the timeouts nest. Delete the `.AddStandardResilienceHandler()` on the `PaymentClient` registration in your branch so only the default applies. (The checkpoint still has both, so expect more retry spans than you would think if you are running the checkpoint.)
+**Remove the duplicate resilience handler.** The `ServiceDefaults` template calls `ConfigureHttpClientDefaults(http => http.AddStandardResilienceHandler())`, which gives *every* `HttpClient` a resilience pipeline. The `.AddStandardResilienceHandler()` from Lab 4 on `PaymentClient` adds a second pipeline inside the first. Now every retry from the outer pipeline runs the inner pipeline's retries too, and the timeouts nest. Delete the `.AddStandardResilienceHandler()` on the `PaymentClient` registration so only the default applies. The checkpoint does exactly that.
 
 ## Step 2: Run it and read the trace
 
@@ -120,7 +121,7 @@ Browse to `http://localhost:8080/api/v1/products`, or `http://localhost:8080/api
 **Only the menu is expected to work.** Placing an order calls payments over HTTPS on the host, and the development certificate is issued for `localhost`, not `host.docker.internal`, and is not trusted inside the container anyway. The charge fails with a TLS error. Making that work means a real certificate or running both services in containers, which is what Aspire and `azd` do for you.
 
 !!! tip
-`docker inspect roastery-api` shows the user the SDK chose (`app`, not root) and the exposed port. Neither required a line of Dockerfile.
+`docker inspect roastery-api --format '{{.Config.User}} {{.Config.ExposedPorts}}'` shows the user the SDK chose and the exposed port: `1654 map[8080/tcp:{}]`. `1654` is the UID of the non-root `app` user built into the .NET images. Neither required a line of Dockerfile.
 !!!
 
 ## Step 4: Version the API

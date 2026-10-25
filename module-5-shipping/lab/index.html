@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846206763893">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846207262780">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846206763893" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846207262780" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846206763893" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846207262780" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -288,9 +288,9 @@ dotnet add reference ../Roastery.ServiceDefaults</code></pre>
 <p><strong>Point the payment client at the service name.</strong> Change the fallback in the <code translate="no" v-pre>PaymentClient</code> registration from <code translate="no" v-pre>&quot;https://localhost:7281&quot;</code> to <code translate="no" v-pre>&quot;https+http://payments&quot;</code>:</p>
 <div id="step-1-add-the-aspire-projects-code-3" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHttpClient&lt;PaymentClient&gt;(client =&gt;
-        client.BaseAddress = new Uri(builder.Configuration[&quot;Payments:BaseUrl&quot;] ?? &quot;https+http://payments&quot;))
-    .AddStandardResilienceHandler();</code></pre>
+        client.BaseAddress = new Uri(builder.Configuration[&quot;Payments:BaseUrl&quot;] ?? &quot;https+http://payments&quot;));</code></pre>
 </doc-codeblock></div>
+<p>This snippet already drops the <code translate="no" v-pre>.AddStandardResilienceHandler()</code> call; the next paragraph explains why.</p>
 <p><code translate="no" v-pre>payments</code> is the resource name from the AppHost. The <code translate="no" v-pre>https+http://</code> scheme is service-discovery syntax for &quot;use the HTTPS endpoint if the service has one, otherwise HTTP&quot;; the resolver swaps in the real address that the AppHost injected as <code translate="no" v-pre>services__payments__https__0</code>.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
@@ -311,7 +311,7 @@ dotnet add reference ../Roastery.ServiceDefaults</code></pre>
         </div>
     </div>
 </div>
-<p><strong>Remove the duplicate resilience handler.</strong> The <code translate="no" v-pre>ServiceDefaults</code> template calls <code translate="no" v-pre>ConfigureHttpClientDefaults(http =&gt; http.AddStandardResilienceHandler())</code>, which gives <em>every</em> <code translate="no" v-pre>HttpClient</code> a resilience pipeline. The <code translate="no" v-pre>.AddStandardResilienceHandler()</code> from Lab 4 on <code translate="no" v-pre>PaymentClient</code> adds a second pipeline inside the first. Now every retry from the outer pipeline runs the inner pipeline&#x27;s retries too, and the timeouts nest. Delete the <code translate="no" v-pre>.AddStandardResilienceHandler()</code> on the <code translate="no" v-pre>PaymentClient</code> registration in your branch so only the default applies. (The checkpoint still has both, so expect more retry spans than you would think if you are running the checkpoint.)</p>
+<p><strong>Remove the duplicate resilience handler.</strong> The <code translate="no" v-pre>ServiceDefaults</code> template calls <code translate="no" v-pre>ConfigureHttpClientDefaults(http =&gt; http.AddStandardResilienceHandler())</code>, which gives <em>every</em> <code translate="no" v-pre>HttpClient</code> a resilience pipeline. The <code translate="no" v-pre>.AddStandardResilienceHandler()</code> from Lab 4 on <code translate="no" v-pre>PaymentClient</code> adds a second pipeline inside the first. Now every retry from the outer pipeline runs the inner pipeline&#x27;s retries too, and the timeouts nest. Delete the <code translate="no" v-pre>.AddStandardResilienceHandler()</code> on the <code translate="no" v-pre>PaymentClient</code> registration so only the default applies. The checkpoint does exactly that.</p>
 <h2 id="step-2-run-it-and-read-the-trace">Step 2: Run it and read the trace</h2>
 <p>Set <code translate="no" v-pre>Roastery.AppHost</code> as the startup project and run it, or from the repo root:</p>
 <div id="step-2-run-it-and-read-the-trace-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -401,7 +401,7 @@ docker images roastery-api</code></pre>
         </div>
         <div class="pr-5 ml-3 w-full">
             <h5>tip</h5>
-<p><code translate="no" v-pre>docker inspect roastery-api</code> shows the user the SDK chose (<code translate="no" v-pre>app</code>, not root) and the exposed port. Neither required a line of Dockerfile.</p>
+<p><code translate="no" v-pre>docker inspect roastery-api --format '{{.Config.User}} {{.Config.ExposedPorts}}'</code> shows the user the SDK chose and the exposed port: <code translate="no" v-pre>1654 map[8080/tcp:{}]</code>. <code translate="no" v-pre>1654</code> is the UID of the non-root <code translate="no" v-pre>app</code> user built into the .NET images. Neither required a line of Dockerfile.</p>
         </div>
     </div>
 </div>

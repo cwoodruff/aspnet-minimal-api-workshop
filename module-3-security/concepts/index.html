@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846206763893">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846207262780">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846206763893" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846207262780" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846206763893" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846207262780" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -461,9 +461,10 @@ if (!int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var customer
         o.PermitLimit = 5;
         o.QueueLimit = 0;
     });
+    // UseRateLimiter runs before UseAuthentication, so there is no user yet: partition by client IP.
     options.GlobalLimiter = PartitionedRateLimiter.Create&lt;HttpContext, string&gt;(context =&gt;
         RateLimitPartition.GetSlidingWindowLimiter(
-            context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? &quot;anonymous&quot;,
+            context.Connection.RemoteIpAddress?.ToString() ?? &quot;unknown&quot;,
             _ =&gt; new SlidingWindowRateLimiterOptions
             {
                 Window = TimeSpan.FromSeconds(10), PermitLimit = 100, SegmentsPerWindow = 5, QueueLimit = 0
@@ -476,7 +477,7 @@ var auth = app.MapGroup(&quot;/api/auth&quot;).WithTags(&quot;Auth&quot;).Requir
 <p>Two things about this configuration are worth saying out loud:</p>
 <ul>
 <li><strong>The <code translate="no" v-pre>&quot;auth&quot;</code> limiter is one bucket.</strong> <code translate="no" v-pre>AddFixedWindowLimiter</code> is not partitioned, so every request to every <code translate="no" v-pre>/api/auth/*</code> endpoint, from every caller, shares the same 5 permits a minute. That is fine for a workshop and too blunt for production, where you would partition by IP (and by the email being attempted) with <code translate="no" v-pre>AddPolicy</code> and <code translate="no" v-pre>RateLimitPartition.GetFixedWindowLimiter</code>.</li>
-<li><strong>The global limiter partitions by IP, not by user, here.</strong> It reads <code translate="no" v-pre>context.User.Identity?.Name</code>, but <code translate="no" v-pre>UseRateLimiter</code> runs before <code translate="no" v-pre>UseAuthentication</code>, so <code translate="no" v-pre>User</code> is still anonymous when the limiter looks at it and every request falls through to the IP address. To partition authenticated callers by user, move <code translate="no" v-pre>UseRateLimiter()</code> after <code translate="no" v-pre>UseAuthentication()</code>.</li>
+<li><strong>The global limiter partitions by IP, not by user.</strong> <code translate="no" v-pre>UseRateLimiter</code> runs before <code translate="no" v-pre>UseAuthentication</code>, so <code translate="no" v-pre>context.User</code> is still anonymous when the limiter runs; reading the user name there would always fall through to the IP anyway. To partition authenticated callers by user, move <code translate="no" v-pre>UseRateLimiter()</code> after <code translate="no" v-pre>UseAuthentication()</code> and key on <code translate="no" v-pre>context.User.Identity?.Name</code>.</li>
 </ul>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
@@ -492,7 +493,7 @@ var auth = app.MapGroup(&quot;/api/auth&quot;).WithTags(&quot;Auth&quot;).Requir
         </div>
         <div class="pr-5 ml-3 w-full">
             <h5>warning Removing the <code translate="no" v-pre>Server</code> header</h5>
-<p><code translate="no" v-pre>context.Response.Headers.Remove(&quot;Server&quot;)</code> in middleware does nothing useful: Kestrel adds <code translate="no" v-pre>Server: Kestrel</code> when the response starts, after your middleware has run. The right switch is on Kestrel itself: <code translate="no" v-pre>builder.WebHost.ConfigureKestrel(o =&gt; o.AddServerHeader = false);</code>. The checkpoint keeps the <code translate="no" v-pre>Remove</code> call and still sends <code translate="no" v-pre>Server: Kestrel</code>; the lab shows the fix.</p>
+<p><code translate="no" v-pre>context.Response.Headers.Remove(&quot;Server&quot;)</code> in middleware does nothing useful: Kestrel adds <code translate="no" v-pre>Server: Kestrel</code> when the response starts, after your middleware has run. The right switch is on Kestrel itself, and it is what the checkpoint uses: <code translate="no" v-pre>builder.WebHost.ConfigureKestrel(o =&gt; o.AddServerHeader = false);</code>.</p>
         </div>
     </div>
 </div>

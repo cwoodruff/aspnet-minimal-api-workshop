@@ -446,7 +446,7 @@ builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 ```
 
 !!! warning Why not `Headers.Remove("Server")`?
-The checkpoint's middleware calls `headers.Remove("Server")`. It has no effect: Kestrel writes the `Server` header when the response starts, after middleware runs, so the checkpoint still sends `Server: Kestrel`. `AddServerHeader = false` is the switch that works.
+Removing the header in the middleware has no effect: Kestrel writes the `Server` header when the response starts, after middleware runs, so the response still carries `Server: Kestrel`. `AddServerHeader = false` is the switch that works, and it is what the checkpoint uses.
 !!!
 
 The finished pipeline, in this order (from the checkpoint's `Program.cs`):
@@ -474,7 +474,7 @@ app.MapOpenApi();
 app.MapScalarApiReference();
 ```
 
-Because `UseRateLimiter` runs before `UseAuthentication`, the global limiter never sees a signed-in user and partitions every request by IP address. That is a reasonable choice (it throttles a flood of bad tokens too), but know that it is the behavior you have. To partition by user, move `UseRateLimiter()` after `UseAuthentication()`.
+Because `UseRateLimiter` runs before `UseAuthentication`, there is no signed-in user yet when the global limiter runs, so it partitions by client IP address (the concepts page code reads `RemoteIpAddress` for exactly that reason). That is a reasonable choice: it rejects a flood of requests with bad tokens before any token is validated. To partition by user instead, move `UseRateLimiter()` after `UseAuthentication()` and key on `context.User.Identity?.Name`, falling back to the IP for anonymous callers.
 
 ## Step 6: Prove it
 

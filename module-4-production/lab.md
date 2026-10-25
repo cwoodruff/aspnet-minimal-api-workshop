@@ -115,10 +115,6 @@ await db.SaveChangesAsync(ct);
 
 Finally, in the three staff product handlers, inject `HybridCache hybrid` (`using Microsoft.Extensions.Caching.Hybrid;`) and add `await hybrid.RemoveByTagAsync("products", ct);` next to the output-cache eviction. The two caches are separate stores, so evicting one does not touch the other.
 
-!!! warning The checkpoint skips this eviction
-`checkpoint-4` only calls `EvictByTagAsync`, so its cached pricing (including `StockQuantity`) can be up to five minutes stale after a staff edit. Add `RemoveByTagAsync` in your own code anyway; it is the correct pattern.
-!!!
-
 ## Step 3: Order-ready notifications in the background
 
 Create `Background/OrderReadyNotifier.cs` (namespace `Roastery.Api.Background`) containing `OrderReadyMessage` and `OrderReadyNotifier` from the concepts page. Register the channel and the service in `Program.cs` (add `using System.Threading.Channels;` and `using Roastery.Api.Background;`):

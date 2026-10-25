@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846206763893">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846207262780">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846206763893" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846207262780" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846206763893" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846207262780" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -767,7 +767,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHttpsRedirection();</code></pre>
 </doc-codeblock></div>
-<p>The last two requests in <code translate="no" v-pre>module-2.http</code> both target <strong>order 1</strong> (Sam&#x27;s seeded order). The first moves it <code translate="no" v-pre>Pending → Roasting</code> (expect <code translate="no" v-pre>200</code>). The second tries <code translate="no" v-pre>Roasting → PickedUp</code>, which skips <code translate="no" v-pre>Ready</code> (expect <code translate="no" v-pre>409</code>):</p>
+<p>The last two requests in <code translate="no" v-pre>module-2.http</code> both target the order you placed with the valid <code translate="no" v-pre>POST</code> (the request is named <code translate="no" v-pre>newOrder</code>, and the <code translate="no" v-pre>PUT</code> URLs read its <code translate="no" v-pre>id</code> from the response). The first moves it <code translate="no" v-pre>Pending → Roasting</code> (expect <code translate="no" v-pre>200</code>). The second tries <code translate="no" v-pre>Roasting → PickedUp</code>, which skips <code translate="no" v-pre>Ready</code> (expect <code translate="no" v-pre>409</code>):</p>
 <div id="step-5-enforce-the-lifecycle-code-3" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-json"><code v-pre class="language-json">{
   &quot;type&quot;: &quot;https://tools.ietf.org/html/rfc9110#section-15.5.10&quot;,
@@ -792,8 +792,8 @@ app.UseHttpsRedirection();</code></pre>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>warning These requests run once</h5>
-<p>After the first run, order 1 is already <code translate="no" v-pre>Roasting</code>, so the &quot;legal&quot; request returns <code translate="no" v-pre>409</code> too. To repeat the pair, change the id to the order you placed in Step 3 (it starts <code translate="no" v-pre>Pending</code>), or reset the database: stop the app, delete <code translate="no" v-pre>roastery.db*</code>, and start it again. Leave order 2 alone either way.</p>
+            <h5>note Repeating the pair</h5>
+<p>After one run that order is already <code translate="no" v-pre>Roasting</code>, so the &quot;legal&quot; request returns <code translate="no" v-pre>409</code> too. Send &quot;Place a valid order&quot; again to get a fresh <code translate="no" v-pre>Pending</code> order, then repeat the two <code translate="no" v-pre>PUT</code>s. If your client says <code translate="no" v-pre>newOrder</code> is undefined, you have not sent that <code translate="no" v-pre>POST</code> yet in this session.</p>
         </div>
     </div>
 </div>
@@ -818,7 +818,7 @@ app.UseHttpsRedirection();</code></pre>
         </div>
     </div>
 </div>
-<p>The <code translate="no" v-pre>.http</code> file&#x27;s &quot;Binding failure&quot; request, <code translate="no" v-pre>GET /api/orders/abc</code>, returns <code translate="no" v-pre>404</code>, not <code translate="no" v-pre>400</code>: <code translate="no" v-pre>abc</code> fails the <code translate="no" v-pre>{id:int}</code> route constraint, so no endpoint matches and binding never runs. Type <code translate="no" v-pre>?page=abc</code> yourself to see the binding path.</p>
+<p>The <code translate="no" v-pre>.http</code> file has two &quot;bad input&quot; requests next to each other. <code translate="no" v-pre>GET /api/orders?page=abc</code> is the binding failure (<code translate="no" v-pre>400</code>). <code translate="no" v-pre>GET /api/orders/abc</code> returns <code translate="no" v-pre>404</code>, not <code translate="no" v-pre>400</code>: <code translate="no" v-pre>abc</code> fails the <code translate="no" v-pre>{id:int}</code> route constraint, so no endpoint matches and binding never runs.</p>
 <h2 id="stretch-goals">Stretch goals</h2>
 <ul>
 <li>Add <code translate="no" v-pre>RowVersion</code> to <code translate="no" v-pre>Order</code>, the SQLite trigger from the <a href="https://learn.microsoft.com/ef/core/providers/sqlite/limitations#concurrency-tokens">EF Core docs</a>, and catch <code translate="no" v-pre>DbUpdateConcurrencyException</code> in the status endpoint to return <code translate="no" v-pre>409</code>. Prove it with two overlapping requests.</li>
@@ -833,7 +833,7 @@ app.UseHttpsRedirection();</code></pre>
 <li><strong>&quot;No project was found&quot;.</strong> You ran <code translate="no" v-pre>dotnet ef</code> outside <code translate="no" v-pre>src/Roastery.Api</code>.</li>
 <li><strong><code translate="no" v-pre>DateTimeOffset</code> ordering not supported.</strong> SQLite cannot <code translate="no" v-pre>ORDER BY</code> a <code translate="no" v-pre>DateTimeOffset</code>; add the <code translate="no" v-pre>PlacedAt</code> ticks conversion, then add a new migration (or delete <code translate="no" v-pre>Migrations/</code> and <code translate="no" v-pre>roastery.db*</code> and recreate <code translate="no" v-pre>InitialCreate</code>).</li>
 <li><strong><code translate="no" v-pre>500</code> on <code translate="no" v-pre>POST /api/products</code>.</strong> A product with that name already exists; the name is unique now.</li>
-<li><strong><code translate="no" v-pre>409</code> on a transition that should be legal.</strong> The order already moved on an earlier run; see the warning in Step 5.</li>
+<li><strong><code translate="no" v-pre>409</code> on a transition that should be legal.</strong> The order already moved on an earlier run; see the note in Step 5.</li>
 <li><strong><code translate="no" v-pre>AddSingleton</code> on a <code translate="no" v-pre>DbContext</code>-backed service.</strong> A <code translate="no" v-pre>DbContext</code> is scoped; a singleton that captures it will fail on the second request.</li>
 </ul>
 <h2 id="checkpoint">Checkpoint</h2>
