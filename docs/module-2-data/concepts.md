@@ -7,6 +7,8 @@ label: Concepts
 
 **10:45 AM – 12:00 PM** · Concepts 25 min · [Lab](lab.md) 45 min
 
+[▶ **Present this module**](../slides/module-2.html)
+
 ## Learning objectives
 
 By the end of this module you can persist the domain with EF Core and SQLite, separate entities from contracts, validate input using the .NET 10 built-in validation support, return consistent `ProblemDetails` errors, and page a collection properly.
@@ -38,12 +40,23 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
     public void Configure(EntityTypeBuilder<Order> builder)
     {
         builder.Property(o => o.Total).HasPrecision(10, 2);
-        builder.Property(o => o.Status).HasConversion<string>();
+        builder.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+        // SQLite cannot sort DateTimeOffset columns; store UTC ticks so ORDER BY PlacedAt works.
+        builder.Property(o => o.PlacedAt)
+               .HasConversion(v => v.UtcTicks, v => new DateTimeOffset(v, TimeSpan.Zero));
         builder.HasMany(o => o.Lines).WithOne().HasForeignKey(l => l.OrderId);
         builder.HasIndex(o => new { o.CustomerId, o.PlacedAt });
     }
 }
 ```
+
+### SQLite's type limits
+
+SQLite has no native `decimal` or `DateTimeOffset` type, so EF Core stores both as `TEXT`. Reading, writing, and equality work; ordering and range comparisons do not translate to SQL. `HasPrecision(10, 2)` still documents intent (and matters on SQL Server), but SQLite ignores it. The `PlacedAt` conversion above stores UTC ticks as an `INTEGER` so `OrderByDescending(o => o.PlacedAt)` works. Without it the paged list throws at runtime.
+
+### Watching the SQL
+
+Set `"Microsoft.EntityFrameworkCore.Database.Command": "Information"` under `Logging:LogLevel` in `appsettings.Development.json` and every command EF Core sends appears in the console. It is the fastest way to catch an N+1 or a missing projection.
 
 ## Migrations, even in a workshop
 
@@ -69,8 +82,12 @@ if (app.Environment.IsDevelopment())
 Returning an entity from an endpoint couples your database schema to your public API and, with navigation properties, produces JSON cycles. Request and response types are records, and mapping is a few extension methods; no library is needed at this scale.
 
 ```csharp
-public record OrderDto(int Id, string Status, decimal Total, DateTimeOffset PlacedAt,
+public record OrderDto(int Id, int CustomerId, string Status, decimal Total, DateTimeOffset PlacedAt,
                        IReadOnlyList<OrderLineDto> Lines);
+
+public record OrderLineDto(int ProductId, int Quantity, decimal UnitPrice, decimal LineTotal);
+
+public record OrderSummaryDto(int Id, int CustomerId, string Status, decimal Total, DateTimeOffset PlacedAt);
 
 public record CreateOrderRequest(
     [property: Required, MinLength(1)] List<OrderLineRequest> Lines);
@@ -91,18 +108,21 @@ builder.Services.AddValidation();
 A failing request gets a `400` with a `ValidationProblemDetails` body listing each error by property name. For cross-field rules, implement `IValidatableObject` on the request record:
 
 ```csharp
-public record CreateOrderRequest(List<OrderLineRequest> Lines) : IValidatableObject
+public record CreateOrderRequest(
+    [property: Required, MinLength(1)] List<OrderLineRequest> Lines) : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext _)
     {
-        if (Lines.GroupBy(l => l.ProductId).Any(g => g.Count() > 1))
+        if (Lines is not null && Lines.GroupBy(l => l.ProductId).Any(g => g.Count() > 1))
             yield return new ValidationResult("Each product may appear only once.", [nameof(Lines)]);
     }
 }
 ```
 
+Annotations and `IValidatableObject` combine: the property attributes run first, and `Validate` runs only if they all pass, so a request never gets a pile of overlapping errors. Keep a `null` guard in `Validate` anyway; it is cheap, and the record may be validated by other code that does not stop early.
+
 !!! tip
-Validation runs on the handler's *parameters*. If you forget `AddValidation()`, the annotations are silently ignored and your handler receives whatever the client sent.
+Validation runs on the handler's *parameters*. If you forget `AddValidation()`, the annotations are silently ignored and your handler receives whatever the client sent. The validation source generator only discovers types that appear as Minimal API parameters (and the types they contain); a type you validate some other way needs `[ValidatableType]`.
 !!!
 
 ## One error shape for everything
@@ -111,11 +131,17 @@ Validation runs on the handler's *parameters*. If you forget `AddValidation()`, 
 
 ```csharp
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 // …
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 ```
+
+- `AddProblemDetails()` registers `IProblemDetailsService`, which validation, `TypedResults.ValidationProblem`, and your handlers all write through, so every body gets the same `type`, `title`, `status`, and `traceId`.
+- `UseExceptionHandler()` runs the registered `IExceptionHandler`s in order until one returns `true`; anything unhandled becomes a `500` `ProblemDetails`.
+- `UseStatusCodePages()` fills in empty error responses. `TypedResults.NotFound()` has no body; with this middleware the client still gets `application/problem+json`.
+- In Development, `RouteHandlerOptions.ThrowOnBadRequest` is on, so a binding failure (`?page=abc`) throws `BadHttpRequestException` instead of returning a bare `400`. A small `BadRequestExceptionHandler` maps it to `ProblemDetails` like everything else.
 
 ```csharp
 public class DomainExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
@@ -132,7 +158,8 @@ public class DomainExceptionHandler(IProblemDetailsService problemDetails) : IEx
             {
                 Title = "Invalid order transition",
                 Detail = e.Message,
-                Status = StatusCodes.Status409Conflict
+                Status = StatusCodes.Status409Conflict,
+                Extensions = { ["from"] = e.From.ToString(), ["to"] = e.To.ToString() }
             }
         });
     }
@@ -140,6 +167,12 @@ public class DomainExceptionHandler(IProblemDetailsService problemDetails) : IEx
 ```
 
 For errors you can see coming, return them directly rather than throwing: `TypedResults.Problem(...)` or `TypedResults.ValidationProblem(...)`. The lab uses both approaches so you can compare them.
+
+## Two small bindings worth knowing
+
+**`[AsParameters]`** binds a record's properties as if each were its own handler parameter. `ListOrders([AsParameters] OrderQuery query, …)` reads `page`, `pageSize`, and `status` from the query string, and the record's default values (`Page = 1, PageSize = 20`) apply when they are absent.
+
+**`TimeProvider`** is the framework's abstraction over "now". Register `TimeProvider.System` as a singleton and inject it instead of calling `DateTimeOffset.UtcNow`; a test can swap in a fake clock and assert exact timestamps.
 
 ## Paging and projection
 
@@ -159,7 +192,7 @@ var query = db.Orders.AsNoTracking()
 var total = await query.CountAsync(ct);
 var items = await query
     .Skip((page - 1) * pageSize).Take(pageSize)
-    .Select(o => new OrderSummaryDto(o.Id, o.Status.ToString(), o.Total, o.PlacedAt))
+    .Select(o => new OrderSummaryDto(o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))
     .ToListAsync(ct);
 ```
 

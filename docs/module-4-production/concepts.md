@@ -7,6 +7,8 @@ label: Concepts
 
 **2:30 – 3:45 PM** · Concepts 25 min · [Lab](lab.md) 45 min
 
+[▶ **Present this module**](../slides/module-4.html)
+
 ## Learning objectives
 
 By the end of this module you can cache safely at two layers, move slow work off the request path, make outbound calls resilient, add health checks and traces, and write integration tests that exercise the real pipeline including authentication.
@@ -36,8 +38,10 @@ builder.Services.AddOutputCache(options =>
         .Tag("products"));
 });
 // …
-app.UseOutputCache();                  // after UseRouting/UseCors, before endpoints
-products.CacheOutput("Products");       // on the public group
+app.UseOutputCache();                  // after UseCors and UseAuthorization, before the Map calls
+
+products.MapGet("/", GetProducts).CacheOutput("Products");          // on each public GET,
+products.MapGet("/{id:int}", GetProduct).CacheOutput("Products");   // not on the group
 ```
 
 When a barista changes a product, evict everything with the tag:
@@ -64,7 +68,16 @@ var product = await cache.GetOrCreateAsync(
     cancellationToken: ct);
 ```
 
-Use output caching for whole public responses. Use `HybridCache` for lookups inside authenticated handlers. Roastery uses both, and they share the `products` tag so one eviction clears both.
+Use output caching for whole public responses. Use `HybridCache` for lookups inside authenticated handlers. Roastery uses both and gives both the `products` tag, but they are separate stores: `IOutputCacheStore.EvictByTagAsync` clears only the output cache, and `HybridCache.RemoveByTagAsync` clears only the hybrid cache. When a product changes, call both:
+
+```csharp
+await outputCache.EvictByTagAsync("products", ct);   // IOutputCacheStore
+await hybridCache.RemoveByTagAsync("products", ct);  // HybridCache
+```
+
+!!! warning Cached data is a snapshot
+The pricing lookup caches the whole `Product`, including `StockQuantity`. Until the entry is removed or expires, a stock check reads the value from when it was cached, up to five minutes old. Placing an order decrements stock in the database without touching the cache, so prices are a good fit for caching and live stock counts are not. Load the tracked entity when you need to change it; the cached copy was loaded with `AsNoTracking` and is detached, so EF Core will not save changes made to it.
+!!!
 
 ## Move slow work off the request
 
@@ -78,6 +91,10 @@ builder.Services.AddHostedService<OrderReadyNotifier>();
 ```
 
 ```csharp
+using System.Threading.Channels;
+
+namespace Roastery.Api.Background;
+
 public class OrderReadyNotifier(Channel<OrderReadyMessage> channel, ILogger<OrderReadyNotifier> log)
     : BackgroundService
 {
@@ -114,18 +131,19 @@ dotnet add package Microsoft.Extensions.Http.Resilience
 ```
 
 ```csharp
-builder.Services.AddHttpClient<PaymentClient>(c => c.BaseAddress = new Uri("https://localhost:7281"))
+builder.Services.AddHttpClient<PaymentClient>(client =>
+        client.BaseAddress = new Uri(builder.Configuration["Payments:BaseUrl"] ?? "https://localhost:7281"))
     .AddStandardResilienceHandler();
 ```
 
 | Strategy | Protects against |
 |---|---|
 | Retry (3 attempts, exponential backoff with jitter) | Transient failures |
-| Circuit breaker | A dependency that is down; stop hammering it and fail fast |
+| Circuit breaker (opens at 10% failures, once it has seen at least 100 calls in 30 s) | A dependency that is down under real load; stop hammering it and fail fast |
 | Attempt timeout (10 s) and total timeout (30 s) | A dependency that hangs |
 | Rate limiter | Overwhelming the dependency from your side |
 
-Every retry shows up as a span in the trace, which is how you will see it in the Aspire dashboard in Module 5.
+Resilience does not change what happens when every attempt fails: the last exception still reaches your code. In Roastery, `PaymentClient` throws, nothing maps that exception to a specific status, so the client gets a `500` ProblemDetails from the global exception handler and no order is saved. Each attempt is logged by Polly (`Resilience event occurred. EventName: 'OnRetry'`) and shows up as its own `HttpClient` span in the trace, which is how you will see it in the Aspire dashboard in Module 5.
 
 ## Health checks and telemetry
 
@@ -139,7 +157,7 @@ app.MapHealthChecks("/alive", new() { Predicate = _ => false });   // liveness: 
 
 `/alive` runs no checks and answers "the process is running." `/health` runs all of them and answers "the process can do its job." Orchestrators use the first to decide whether to restart you and the second to decide whether to send you traffic.
 
-OpenTelemetry for ASP.NET Core and `HttpClient` is a handful of registrations. The lab puts them in place directly; in Module 5 they move into the `ServiceDefaults` project, which is the conventional Aspire home for exactly this code.
+OpenTelemetry for ASP.NET Core and `HttpClient` is a handful of registrations. The lab puts them in an `AddRoasteryTelemetry()` extension in `Observability/Telemetry.cs`; in Module 5 they move into the `ServiceDefaults` project, which is the conventional Aspire home for exactly this code.
 
 ## Testing the real thing
 
@@ -162,24 +180,44 @@ builder.ConfigureServices(services =>
 **A test authentication handler.** Rather than issuing real JWTs in tests, register a scheme that reads the desired identity from a header:
 
 ```csharp
+using System.Security.Claims;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Roastery.Tests;
+
 public class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions> o, ILoggerFactory l, UrlEncoder e)
     : AuthenticationHandler<AuthenticationSchemeOptions>(o, l, e)
 {
+    public const string SchemeName = "Test";
+
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (!Request.Headers.TryGetValue("X-Test-User", out var spec))
+        if (!Request.Headers.TryGetValue("X-Test-User", out var raw) || string.IsNullOrWhiteSpace(raw))
             return Task.FromResult(AuthenticateResult.NoResult());
 
-        // "staff" or "customer:1"
-        var claims = new List<Claim> { new(ClaimTypes.Name, spec!) };
-        if (spec == "staff") claims.Add(new(ClaimTypes.Role, "Staff"));
-        else claims.Add(new("customer_id", spec.ToString().Split(':')[1]));
+        // "staff" or "customer:1"; anything else is an authenticated user with no role
+        var spec = raw.ToString();
+        var claims = new List<Claim> { new(ClaimTypes.Name, spec) };
+        if (spec == "staff")
+            claims.Add(new Claim(ClaimTypes.Role, "Staff"));
+        else if (spec.StartsWith("customer:"))
+            claims.Add(new Claim("customer_id", spec["customer:".Length..]));
 
-        var identity = new ClaimsIdentity(claims, Scheme.Name);
-        return Task.FromResult(AuthenticateResult.Success(
-            new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name)));
+        var identity = new ClaimsIdentity(claims, SchemeName);
+        var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
+        return Task.FromResult(AuthenticateResult.Success(ticket));
     }
 }
+```
+
+Register it in the factory and make it the default scheme:
+
+```csharp
+services.AddAuthentication(TestAuthHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
 ```
 
 The policies from Module 3 run unchanged against whatever identity the header describes, so the tests verify the real authorization rules.
