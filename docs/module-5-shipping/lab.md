@@ -126,7 +126,7 @@ Browse to `http://localhost:8080/api/v1/products`, or `http://localhost:8080/api
 **Only the menu is expected to work.** Placing an order calls payments over HTTPS on the host, and the development certificate is issued for `localhost`, not `host.docker.internal`, and is not trusted inside the container anyway. The charge fails with a TLS error. Making that work means a real certificate or running both services in containers, which is what Aspire and `azd` do for you.
 
 !!! tip
-`docker inspect roastery-api` shows the user the SDK chose (`app`, not root) and the exposed port. Neither required a line of Dockerfile.
+{%{`docker inspect roastery-api --format '{{.Config.User}} {{.Config.ExposedPorts}}'`}%} shows the user the SDK chose and the exposed port: `1654 map[8080/tcp:{}]`. `1654` is the UID of the non-root `app` user built into the .NET images. Neither required a line of Dockerfile.
 !!!
 
 ## Step 4: Version the API
