@@ -1,12 +1,13 @@
-// Paste into Program.cs during Lab 4, Step 5. In Lab 5 this moves into
-// Roastery.ServiceDefaults, which is where Aspire expects it.
+// The telemetry registration used from Lab 4 onward. Lab 4 has you create it as
+// Roastery.Api/Observability/Telemetry.cs and call it with builder.AddRoasteryTelemetry().
+// In Lab 5 the same logic moves into Roastery.ServiceDefaults, where Aspire expects it.
 //
 // Packages:
 //   dotnet add package OpenTelemetry.Extensions.Hosting
 //   dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
 //   dotnet add package OpenTelemetry.Instrumentation.AspNetCore
 //   dotnet add package OpenTelemetry.Instrumentation.Http
-//   dotnet add package OpenTelemetry.Instrumentation.EntityFrameworkCore
+//   dotnet add package OpenTelemetry.Instrumentation.Runtime
 
 builder.Logging.AddOpenTelemetry(logging =>
 {
@@ -22,6 +23,9 @@ builder.Services.AddOpenTelemetry()
         .AddRuntimeInstrumentation())
     .WithTracing(tracing => tracing
         .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddEntityFrameworkCoreInstrumentation())
-    .UseOtlpExporter();   // reads OTEL_EXPORTER_OTLP_ENDPOINT; the Aspire dashboard sets it for you
+        .AddHttpClientInstrumentation());
+
+// Export only when an OTLP endpoint is configured. The Aspire dashboard (Module 5)
+// sets OTEL_EXPORTER_OTLP_ENDPOINT automatically.
+if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+    builder.Services.AddOpenTelemetry().UseOtlpExporter();
