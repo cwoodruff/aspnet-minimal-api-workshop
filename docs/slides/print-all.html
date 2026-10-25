@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Decks — Minimal API Workshop</title>
+<style>
+
+:root{
+  --bg:#faf6f1; --surface:#ffffff; --ink:#2b211c; --muted:#6f5f54;
+  --accent:#b5651d; --accent2:#3c6e57; --line:#e7dccf;
+  --code-bg:#241a13; --code-ink:#f0e6da; --code-com:#8a7d70;
+  --shadow:0 10px 40px rgba(60,40,20,.14);
+}
+:root[data-theme="dark"]{
+  --bg:#181310; --surface:#241d18; --ink:#f3ece4; --muted:#b8a494;
+  --accent:#e0975a; --accent2:#7bbd9c; --line:#3a2f27;
+  --code-bg:#120e0b; --code-ink:#f0e6da; --code-com:#8a7d70;
+  --shadow:0 10px 40px rgba(0,0,0,.5);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#181310; --surface:#241d18; --ink:#f3ece4; --muted:#b8a494;
+    --accent:#e0975a; --accent2:#7bbd9c; --line:#3a2f27;
+    --code-bg:#120e0b; --code-ink:#f0e6da; --code-com:#8a7d70;
+    --shadow:0 10px 40px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:400 clamp(16px,1.9vw,22px)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+h1{font-size:clamp(34px,6.2vw,74px);line-height:1.05;margin:.1em 0;letter-spacing:-.02em}
+h2{font-size:clamp(26px,4.4vw,50px);line-height:1.1;margin:0 0 .55em;letter-spacing:-.01em}
+h3{font-size:clamp(18px,2.4vw,26px);margin:0 0 .4em;color:var(--accent2)}
+.kicker{text-transform:uppercase;letter-spacing:.18em;font-size:clamp(12px,1.5vw,15px);font-weight:700;color:var(--accent);margin-bottom:.6em}
+.lead{color:var(--muted);font-size:clamp(18px,2.6vw,30px);margin:.2em 0}
+.meta{color:var(--muted);margin-top:1.4em;font-size:clamp(14px,1.8vw,20px)}
+.brand{display:flex;align-items:center;gap:.55em;color:var(--accent);margin-bottom:1.1em;font-weight:700;letter-spacing:.01em}
+.brand .logo{width:clamp(34px,4.6vw,52px);height:auto;flex:0 0 auto}
+.brand span{font-size:clamp(15px,1.9vw,21px)}
+.slide--title h1{max-width:16ch}
+.slide--section{align-items:flex-start}
+.section-title{font-size:clamp(30px,6vw,66px);border-left:.18em solid var(--accent);padding-left:.5em;letter-spacing:-.01em}
+ul.bullets{margin:.2em 0;padding:0;list-style:none;max-width:36ch}
+ul.bullets li{position:relative;padding:.32em 0 .32em 1.3em;border-bottom:1px solid var(--line)}
+ul.bullets li:last-child{border-bottom:0}
+ul.bullets li::before{content:"";position:absolute;left:.15em;top:.95em;width:.5em;height:.5em;background:var(--accent);border-radius:2px;transform:rotate(45deg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,54px)}
+.col ul.bullets{max-width:none}
+.tablewrap{overflow:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:clamp(14px,1.9vw,21px)}
+th,td{text-align:left;padding:.5em .7em;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--accent);font-weight:700;border-bottom:2px solid var(--line)}
+code{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;font-size:.92em}
+pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,28px);overflow:auto;max-height:64vh;position:relative;font-size:clamp(13px,1.7vw,20px);line-height:1.55}
+pre.code::before{content:attr(data-lang);position:absolute;top:.5em;right:.8em;font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:var(--code-com)}
+pre.code code{color:var(--code-ink);white-space:pre}
+.caption{color:var(--muted);font-size:clamp(13px,1.7vw,18px);margin-top:.7em;max-width:52ch}
+.slide--lab{background:radial-gradient(120% 100% at 100% 0%, color-mix(in srgb,var(--accent) 12%,transparent), transparent 60%)}
+.slide--lab .checkpoint{margin-top:1em;color:var(--muted)}
+.slide--lab code{background:color-mix(in srgb,var(--accent) 18%,transparent);padding:.1em .5em;border-radius:6px;color:var(--ink)}
+/* build-in fragments: hidden until revealed; keep their space so nothing reflows */
+.frag{opacity:0;transition:opacity .3s ease}
+.frag.on{opacity:1}
+
+.toolbar{position:sticky;top:0;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;
+  padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.toolbar .brand{margin:0}
+.toolbar button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:.5em 1em;font:inherit;font-weight:700;cursor:pointer}
+.deckhead{padding:26px 40px 6px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:14px;border-top:3px solid var(--line)}
+.slide{display:flex;flex-direction:column;justify-content:center;min-height:92vh;padding:6vh 8vw;border-bottom:1px solid var(--line)}
+.frag{opacity:1}
+@media print{
+  .toolbar{display:none}
+  .deckhead{border-top:0}
+  .slide{min-height:100vh;page-break-after:always;break-after:page;border:0}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 15c-3-4 3-7 0-11"/><path d="M32 15c-3-4 3-7 0-11"/><path d="M40 15c-3-4 3-7 0-11"/><path d="M16 24h32l-3 20a6 6 0 0 1-6 5H25a6 6 0 0 1-6-5z"/><path d="M48 28h4a5 5 0 0 1 0 10h-3"/><path d="M14 55h36"/></svg><span>Minimal API Workshop — all decks</span></div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <a href="./" style="color:var(--muted);text-decoration:none;font-weight:600">&larr; Back to slides</a>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+<div class="deckhead">Welcome — Minimal API Workshop</div>
+<section class="slide slide--title" data-notes="Welcome. Today we build one real API end to end. Introduce yourself; ask who has shipped a Minimal API, who is coming from controllers, who is new to .NET.">
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 15c-3-4 3-7 0-11"/><path d="M32 15c-3-4 3-7 0-11"/><path d="M40 15c-3-4 3-7 0-11"/><path d="M16 24h32l-3 20a6 6 0 0 1-6 5H25a6 6 0 0 1-6-5z"/><path d="M48 28h4a5 5 0 0 1 0 10h-3"/><path d="M14 55h36"/></svg><span>Minimal API Workshop</span></div>
+  <div class="kicker">ASP.NET 10 · Minimal APIs</div>
+  <h1>Building Secure &amp; Scalable Minimal APIs</h1>
+  <p class="lead">A full-day, hands-on workshop</p>
+  <p class="meta">9:00 AM – 5:00 PM</p>
+</section>
+<section class="slide" data-notes="One product all day. Every topic has a natural home in this domain — no todo app.">
+  <h2>What you&#x27;ll build</h2>
+  <p class="lead"><b>Roastery</b> — an ordering API for a small coffee roaster</p>
+  <ul class="bullets">
+    <li class="frag">Browse a public <b>menu</b> — anyone</li>
+    <li class="frag">Place <b>orders</b> — signed-in customers</li>
+    <li class="frag">Run <b>fulfillment</b> — staff (baristas)</li>
+    <li class="frag">By 5 PM: persisted, secured, cached, resilient, tested, and containerized</li>
+  </ul>
+</section>
+<section class="slide" data-notes="Five modules, each a short demo then a lab. Slides are the map; the code is the material.">
+  <h2>The day</h2>
+  <div class="tablewrap"><table><thead><tr><th>Time</th><th>Module</th></tr></thead><tbody><tr><td>9:20</td><td>1 · Fundamentals & the endpoint pipeline</td></tr><tr><td>10:45</td><td>2 · Data, validation & the shape of a good API</td></tr><tr><td>1:00</td><td>3 · Identity, tokens & authorization</td></tr><tr><td>2:30</td><td>4 · Performance, resilience & testing</td></tr><tr><td>3:45</td><td>5 · Aspire, containers & shipping</td></tr></tbody></table></div>
+  <p class="caption">Morning break 10:30 · Lunch 12:00 · Afternoon break 2:15 · Wrap-up 4:40</p>
+</section>
+<section class="slide" data-notes="Nobody is stuck at 2 PM because of a typo at 10 AM.">
+  <h2>How each module works</h2>
+  
+  <ul class="bullets">
+    <li class="frag">~25 min concept demo — follow along or just watch</li>
+    <li class="frag">~45 min lab — you build it at your own pace</li>
+    <li class="frag">Every lab ends at a git <b>checkpoint</b> tag</li>
+    <li class="frag">Behind? <code>git checkout checkpoint-N</code> and rejoin the group</li>
+  </ul>
+</section>
+<section class="slide" data-notes="Seed accounts: sam@example.com / barista@roastery.dev. Passwords in src/README.md.">
+  <h2>Two kinds of users</h2>
+  <div class="cols">
+    <div class="col frag"><h3>Customer</h3><ul class="bullets"><li>Browse the menu</li>
+<li>Place orders</li>
+<li>View <b>their own</b> orders</li></ul></div>
+    <div class="col frag"><h3>Staff (barista)</h3><ul class="bullets"><li>Everything a customer can</li>
+<li>Manage products</li>
+<li>Advance <b>any</b> order</li></ul></div>
+  </div>
+</section>
+<section class="slide slide--code" data-notes="This state machine drives Module 2 (rules), Module 4 (the Ready notification).">
+  <h2>The order lifecycle</h2>
+  <pre class="code" data-lang="text"><code>Pending  -&gt;  Roasting  -&gt;  Ready  -&gt;  PickedUp
+   |
+   +-------&gt;  Cancelled
+
+The API enforces every transition. Illegal moves return 409.</code></pre>
+  
+</section>
+<section class="slide">
+  <h2>Ground rules</h2>
+  
+  <ul class="bullets">
+    <li class="frag">Ask questions any time — interrupt me</li>
+    <li class="frag">Pair up if you like</li>
+    <li class="frag">The <code>.http</code> files have every request ready to send</li>
+    <li class="frag">Fall back to a checkpoint rather than fall behind</li>
+  </ul>
+</section>
+<section class="slide slide--lab" data-notes="Get everyone green before Module 1 starts. Plain dotnet run picks the http profile (:5181) and the https URL fails. Labs are built in src/Roastery.Api on a branch: git switch -c my-roastery start.">
+  <div class="kicker">Lab</div>
+  <h2>Environment check</h2>
+  <ul class="bullets"><li class="frag"><code>cd src/00-start</code> then <code>dotnet run --launch-profile https</code></li>
+<li class="frag">Open <code>https://localhost:7181/health</code> → <b>Healthy</b></li>
+<li class="frag">If it works, you're ready. If not, raise a hand now.</li></ul>
+  <p class="checkpoint">Ends at <code>let&#x27;s build</code></p>
+</section>
+<div class="deckhead">Module 1 — Fundamentals</div>
+<section class="slide slide--title" data-notes="Goal: understand everything between CreateBuilder and app.Run().">
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 15c-3-4 3-7 0-11"/><path d="M32 15c-3-4 3-7 0-11"/><path d="M40 15c-3-4 3-7 0-11"/><path d="M16 24h32l-3 20a6 6 0 0 1-6 5H25a6 6 0 0 1-6-5z"/><path d="M48 28h4a5 5 0 0 1 0 10h-3"/><path d="M14 55h36"/></svg><span>Minimal API Workshop</span></div>
+  <div class="kicker">Module 1</div>
+  <h1>Fundamentals &amp; the Endpoint Pipeline</h1>
+  <p class="lead">Route groups · binding · TypedResults · filters · OpenAPI</p>
+  <p class="meta">9:20 – 10:30 AM</p>
+</section>
+<section class="slide">
+  <h2>By the end you can</h2>
+  
+  <ul class="bullets">
+    <li class="frag">Explain the builder → services → pipeline → endpoints shape</li>
+    <li class="frag">Organize endpoints with route groups and feature folders</li>
+    <li class="frag">Bind parameters from every source</li>
+    <li class="frag">Return strongly typed results and read the OpenAPI document</li>
+  </ul>
+</section>
+<section class="slide slide--section">
+  <h2 class="section-title">Anatomy of Program.cs</h2>
+  <p class="lead">Four parts — every line belongs to one</p>
+</section>
+<section class="slide slide--code" data-notes="Everything ASP.NET Core offers plugs into this same builder and pipeline.">
+  <h2>The four parts</h2>
+  <pre class="code" data-lang="csharp"><code>var builder = WebApplication.CreateBuilder(args);   // 1. builder
+
+builder.Services.AddOpenApi();                      // 2. services (DI)
+
+var app = builder.Build();
+
+app.UseHttpsRedirection();                          // 3. pipeline
+
+app.MapGet(&quot;/health&quot;, () =&gt; &quot;Healthy&quot;);            // 4. endpoints
+app.Run();</code></pre>
+  <p class="caption">“Minimal” = fewer abstractions between you and HTTP, not fewer capabilities.</p>
+</section>
+<section class="slide" data-notes="What was implicit in a controller becomes an explicit choice. That&#x27;s the point.">
+  <h2>Coming from controllers</h2>
+  <div class="tablewrap"><table><thead><tr><th>Controller world</th><th>Minimal API world</th></tr></thead><tbody><tr><td><code>[Route("api/[controller]")]</code></td><td><code>app.MapGroup("/api/products")</code></td></tr><tr><td><code>[HttpGet("{id}")]</code></td><td><code>group.MapGet("/{id}", handler)</code></td></tr><tr><td><code>ActionResult&lt;T&gt;</code></td><td><code>Results&lt;Ok&lt;T&gt;, NotFound&gt;</code></td></tr><tr><td>Action filters</td><td>Endpoint filters</td></tr><tr><td><code>[Authorize]</code></td><td><code>.RequireAuthorization()</code></td></tr></tbody></table></div>
+  
+</section>
+<section class="slide slide--code" data-notes="This is how Module 3 locks down all staff endpoints in one line.">
+  <h2>Route groups + feature folders</h2>
+  <pre class="code" data-lang="csharp"><code>public static RouteGroupBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
+{
+    var group = app.MapGroup(&quot;/api/products&quot;).WithTags(&quot;Products&quot;);
+
+    group.MapGet(&quot;/&quot;, GetProducts).WithName(&quot;GetProducts&quot;);
+    group.MapGet(&quot;/{id:int}&quot;, GetProduct).WithName(&quot;GetProduct&quot;);
+    group.MapPost(&quot;/&quot;, CreateProduct).WithName(&quot;CreateProduct&quot;);
+    return group;
+}</code></pre>
+  <p class="caption">Anything applied to the group — a tag, filter, policy, cache — applies to every endpoint in it.</p>
+</section>
+<section class="slide" data-notes="Binding failure returns 400 before your handler runs; we make that consistent in Module 2. A route constraint is different: /api/products/abc against {id:int} does not match at all, so it is a 404.">
+  <h2>Parameter binding</h2>
+  <div class="tablewrap"><table><thead><tr><th>Source</th><th>How it binds</th></tr></thead><tbody><tr><td>Route <code>/{id}</code></td><td>Parameter with a matching name</td></tr><tr><td>Query string</td><td>Simple types not matched by a route value</td></tr><tr><td>Body</td><td>A complex type on POST / PUT / PATCH</td></tr><tr><td>Header</td><td><code>[FromHeader]</code></td></tr><tr><td>Services</td><td>Any registered service</td></tr><tr><td>Special</td><td><code>HttpContext</code>, <code>CancellationToken</code>, <code>ClaimsPrincipal</code></td></tr></tbody></table></div>
+  <p class="caption">Bind a group of query values into one record with [AsParameters].</p>
+</section>
+<section class="slide slide--code" data-notes="Return something outside the union → compile error. OpenAPI lists 200 (with schema) and 404.">
+  <h2>TypedResults, not Results</h2>
+  <pre class="code" data-lang="csharp"><code>static async Task&lt;Results&lt;Ok&lt;ProductDto&gt;, NotFound&gt;&gt; GetProduct(
+    int id, IProductCatalog catalog, CancellationToken ct)
+{
+    var product = await catalog.FindAsync(id, ct);
+    return product is null
+        ? TypedResults.NotFound()
+        : TypedResults.Ok(product.ToDto());
+}</code></pre>
+  <p class="caption">The Results<…> union is the contract: compile-time correctness and OpenAPI for free.</p>
+</section>
+<section class="slide slide--code" data-notes="WebApplication routes first, so middleware can see the endpoint. What it cannot see is the bound arguments; filters run after binding.">
+  <h2>Endpoint filters</h2>
+  <pre class="code" data-lang="csharp"><code>group.AddEndpointFilter(async (context, next) =&gt;
+{
+    var sw = Stopwatch.StartNew();
+    var result = await next(context);
+    context.HttpContext.Response.Headers[&quot;X-Elapsed-Ms&quot;] = sw.ElapsedMilliseconds.ToString();
+    return result;
+});</code></pre>
+  <p class="caption">Middleware runs outside filters; filters run outside the handler — and see the bound arguments.</p>
+</section>
+<section class="slide slide--code" data-notes="The starter&#x27;s /health declares .Produces&lt;int&gt; but returns a string. The lab swaps it for .ExcludeFromDescription(): hand-written metadata can lie; TypedResults cannot.">
+  <h2>OpenAPI in .NET 10</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddOpenApi();
+// ...
+app.MapOpenApi();               // /openapi/v1.json
+app.MapScalarApiReference();    // /scalar/v1  (browsable UI)</code></pre>
+  <p class="caption">First-party Microsoft.AspNetCore.OpenApi package — no Swashbuckle. Metadata flows from TypedResults, .WithName, .WithSummary.</p>
+</section>
+<section class="slide slide--lab">
+  <div class="kicker">Lab</div>
+  <h2>Lab 1 · The Public Menu</h2>
+  <ul class="bullets"><li class="frag">Build <code>/api/products</code> with filters, a single-item GET, and create</li>
+<li class="frag">Return <code>TypedResults</code>; add a timing endpoint filter</li>
+<li class="frag">Read the OpenAPI document and fix the planted <code>Produces</code> bug</li></ul>
+  <p class="checkpoint">Ends at <code>checkpoint-1</code></p>
+</section>
+<div class="deckhead">Module 2 — Data &amp; Validation</div>
+<section class="slide slide--title">
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 15c-3-4 3-7 0-11"/><path d="M32 15c-3-4 3-7 0-11"/><path d="M40 15c-3-4 3-7 0-11"/><path d="M16 24h32l-3 20a6 6 0 0 1-6 5H25a6 6 0 0 1-6-5z"/><path d="M48 28h4a5 5 0 0 1 0 10h-3"/><path d="M14 55h36"/></svg><span>Minimal API Workshop</span></div>
+  <div class="kicker">Module 2</div>
+  <h1>Data, Validation &amp; the Shape of a Good API</h1>
+  <p class="lead">EF Core · DTOs · validation · ProblemDetails · paging</p>
+  <p class="meta">10:45 AM – 12:00 PM</p>
+</section>
+<section class="slide">
+  <h2>By the end you can</h2>
+  
+  <ul class="bullets">
+    <li class="frag">Persist the domain with EF Core and SQLite</li>
+    <li class="frag">Separate entities from contracts (DTOs)</li>
+    <li class="frag">Validate input with the .NET 10 built-in support</li>
+    <li class="frag">Return one consistent <code>ProblemDetails</code> error shape</li>
+    <li class="frag">Page a collection without the N+1 trap</li>
+  </ul>
+</section>
+<section class="slide slide--code" data-notes="One IEntityTypeConfiguration&lt;T&gt; per entity keeps the model readable. SQLite gotcha: it cannot ORDER BY a DateTimeOffset, so OrderConfiguration stores PlacedAt as UTC ticks with HasConversion.">
+  <h2>The DbContext</h2>
+  <pre class="code" data-lang="csharp"><code>public class RoasteryDbContext(DbContextOptions&lt;RoasteryDbContext&gt; options)
+    : DbContext(options)
+{
+    public DbSet&lt;Product&gt; Products =&gt; Set&lt;Product&gt;();
+    public DbSet&lt;Order&gt; Orders =&gt; Set&lt;Order&gt;();
+}
+
+builder.Services.AddDbContext&lt;RoasteryDbContext&gt;(o =&gt;
+    o.UseSqlite(builder.Configuration.GetConnectionString(&quot;Roastery&quot;)));</code></pre>
+  
+</section>
+<section class="slide" data-notes="Migrations are the record of how the schema got here.">
+  <h2>Migrations — even in a workshop</h2>
+  
+  <ul class="bullets">
+    <li class="frag"><code>dotnet ef migrations add InitialCreate</code></li>
+    <li class="frag"><code>dotnet ef database update</code></li>
+    <li class="frag">Apply pending migrations at startup <b>in Development only</b></li>
+    <li class="frag"><code>EnsureCreated()</code> is a dead end — you can't evolve it</li>
+  </ul>
+</section>
+<section class="slide slide--code" data-notes="A client can&#x27;t set Total or Status because they&#x27;re not on the request.">
+  <h2>Entities are not contracts</h2>
+  <pre class="code" data-lang="csharp"><code>public record OrderDto(int Id, int CustomerId, string Status, decimal Total,
+                       DateTimeOffset PlacedAt, IReadOnlyList&lt;OrderLineDto&gt; Lines);
+
+public record CreateOrderRequest(
+    [property: Required, MinLength(1)] List&lt;OrderLineRequest&gt; Lines);</code></pre>
+  <p class="caption">DTOs decouple schema from contract, prevent JSON cycles, and close OWASP API3.</p>
+</section>
+<section class="slide slide--code" data-notes="Validation runs on the handler&#x27;s parameters, before your code.">
+  <h2>Validation in .NET 10</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddValidation();   // turn it on once
+
+// annotations on the request record are now enforced;
+// a failure returns 400 ValidationProblemDetails.
+
+public record CreateOrderRequest(List&lt;OrderLineRequest&gt; Lines)
+    : IValidatableObject   // for cross-field rules
+{ /* ... */ }</code></pre>
+  <p class="caption">Forget AddValidation() and the annotations are silently ignored.</p>
+</section>
+<section class="slide slide--code" data-notes="Clients write one error handler for the whole API. In Development a binding failure throws BadHttpRequestException; BadRequestExceptionHandler turns it into a 400 ProblemDetails instead of a 500.">
+  <h2>One error shape: ProblemDetails</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler&lt;BadRequestExceptionHandler&gt;();
+builder.Services.AddExceptionHandler&lt;DomainExceptionHandler&gt;();
+// ...
+app.UseExceptionHandler();
+app.UseStatusCodePages();</code></pre>
+  <p class="caption">Binding errors, validation, domain exceptions, unhandled crashes — all application/problem+json.</p>
+</section>
+<section class="slide slide--code" data-notes="Touching order.Lines in a loop is the N+1 trap — Include or project instead.">
+  <h2>Paging &amp; projection</h2>
+  <pre class="code" data-lang="csharp"><code>var query = db.Orders.AsNoTracking()
+    .Where(o =&gt; status == null || o.Status == status)
+    .OrderByDescending(o =&gt; o.PlacedAt);
+
+var total = await query.CountAsync(ct);
+var items = await query.Skip((page-1)*size).Take(size)
+    .Select(o =&gt; new OrderSummaryDto(o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))
+    .ToListAsync(ct);</code></pre>
+  <p class="caption">Project before you materialize · AsNoTracking for reads · never an unbounded list.</p>
+</section>
+<section class="slide" data-notes="SQLite needs a small trigger for row versions — that&#x27;s the stretch goal.">
+  <h2>Concurrency in one slide</h2>
+  
+  <ul class="bullets">
+    <li class="frag">Two baristas update the same order at once</li>
+    <li class="frag">Add a <code>RowVersion</code> concurrency token</li>
+    <li class="frag">EF throws <code>DbUpdateConcurrencyException</code></li>
+    <li class="frag">Translate it to a <b>409 Conflict</b></li>
+  </ul>
+</section>
+<section class="slide slide--lab">
+  <div class="kicker">Lab</div>
+  <h2>Lab 2 · Real Orders in a Real Database</h2>
+  <ul class="bullets"><li class="frag">Swap the in-memory catalog for EF Core — the HTTP contract doesn't change</li>
+<li class="frag">Place orders with validation and server-side totals</li>
+<li class="frag">Enforce the lifecycle; illegal transitions return a 409 <code>ProblemDetails</code></li></ul>
+  <p class="checkpoint">Ends at <code>checkpoint-2</code></p>
+</section>
+<div class="deckhead">Module 3 — Security</div>
+<section class="slide slide--title">
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 15c-3-4 3-7 0-11"/><path d="M32 15c-3-4 3-7 0-11"/><path d="M40 15c-3-4 3-7 0-11"/><path d="M16 24h32l-3 20a6 6 0 0 1-6 5H25a6 6 0 0 1-6-5z"/><path d="M48 28h4a5 5 0 0 1 0 10h-3"/><path d="M14 55h36"/></svg><span>Minimal API Workshop</span></div>
+  <div class="kicker">Module 3</div>
+  <h1>Identity, Tokens &amp; Authorization</h1>
+  <p class="lead">Identity · JWT · policies · resource authz · hardening</p>
+  <p class="meta">1:00 – 2:15 PM</p>
+</section>
+<section class="slide">
+  <h2>By the end you can</h2>
+  
+  <ul class="bullets">
+    <li class="frag">Add ASP.NET Core Identity and issue your own JWTs</li>
+    <li class="frag">Protect endpoints with JWT bearer authentication</li>
+    <li class="frag">Express permissions as <b>policies</b>, not scattered role checks</li>
+    <li class="frag">Harden against the most common API attacks</li>
+  </ul>
+</section>
+<section class="slide slide--section">
+  <h2 class="section-title">Authentication ≠ Authorization</h2>
+  <p class="lead">Who are you? vs. May you do this?</p>
+</section>
+<section class="slide slide--code" data-notes="A very common bug: UseAuthorization before UseAuthentication.">
+  <h2>Order is not negotiable</h2>
+  <pre class="code" data-lang="csharp"><code>app.UseAuthentication();   // validate token -&gt; ClaimsPrincipal
+app.UseAuthorization();    // evaluate policies against it
+app.MapProductEndpoints(); // endpoints come after both
+
+// no principal        -&gt; 401 Unauthorized
+// principal, denied   -&gt; 403 Forbidden</code></pre>
+  
+</section>
+<section class="slide" data-notes="Roastery uses both: Identity for accounts, a small /api/auth/token endpoint for tokens. AddIdentityCore().AddApiEndpoints() does not register the Identity.Bearer scheme, so we add .AddBearerToken(IdentityConstants.BearerScheme); without it /login returns 500. JWT stays the default, so the /login token gets 401 from our endpoints.">
+  <h2>Two ways to get a token</h2>
+  <div class="cols">
+    <div class="col frag"><h3>MapIdentityApi&lt;T&gt;()</h3><ul class="bullets"><li>Register, confirm, reset for free</li>
+<li>Great for account management</li>
+<li><code>/login</code> returns an opaque token, not a JWT</li></ul></div>
+    <div class="col frag"><h3>Issue your own JWT</h3><ul class="bullets"><li>Control the claims</li>
+<li>Add <code>role</code> + <code>customer_id</code></li>
+<li>Authz without a DB hit</li></ul></div>
+  </div>
+</section>
+<section class="slide slide--code" data-notes="A short key throws at token creation with a confusing message.">
+  <h2>Validating the token</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =&gt; o.TokenValidationParameters = new()
+    {
+        ValidIssuer = jwt.Issuer, ValidAudience = jwt.Audience,
+        IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+        ClockSkew = TimeSpan.FromSeconds(30),
+    });</code></pre>
+  <p class="caption">Signing key lives in user secrets / env — never appsettings.json. HS256 needs ≥ 32 bytes.</p>
+</section>
+<section class="slide slide--code" data-notes="Per-endpoint means new endpoints are open by default — the wrong default.">
+  <h2>Authorization as policy</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(&quot;Staff&quot;, p =&gt; p.RequireRole(&quot;Staff&quot;))
+    .AddPolicy(&quot;OwnsOrder&quot;, p =&gt; p.AddRequirements(new OwnsOrderRequirement()));
+
+var staff = products.MapGroup(&quot;/&quot;).RequireAuthorization(&quot;Staff&quot;);
+staff.MapPost(&quot;/&quot;, CreateProduct);   // and PUT, DELETE</code></pre>
+  <p class="caption">Policy on the group → new endpoints are protected by default. Fail safe.</p>
+</section>
+<section class="slide slide--code" data-notes="“A customer sees only their own orders” isn&#x27;t a role check — it depends on the resource.">
+  <h2>Resource-based authorization</h2>
+  <pre class="code" data-lang="csharp"><code>protected override Task HandleRequirementAsync(
+    AuthorizationHandlerContext ctx, OwnsOrderRequirement req, Order order)
+{
+    if (ctx.User.IsInRole(&quot;Staff&quot;) ||
+        ctx.User.FindFirstValue(&quot;customer_id&quot;) == order.CustomerId.ToString())
+        ctx.Succeed(req);
+    return Task.CompletedTask;
+}</code></pre>
+  <p class="caption">Return 404 (not 403) for another customer's order — a 403 confirms it exists.</p>
+</section>
+<section class="slide" data-notes="Broken Object Level Authorization. The fix is to refuse to read who-you-are from what-you-sent.">
+  <h2>Never trust the body for identity</h2>
+  
+  <ul class="bullets">
+    <li class="frag">Read the customer from the <b>token</b>, not the request</li>
+    <li class="frag"><code>user.FindFirstValue("customer_id")</code></li>
+    <li class="frag">A <code>customerId</code> in the body = order as someone else</li>
+    <li class="frag">This is <b>OWASP API1</b> — the most common API vuln</li>
+  </ul>
+</section>
+<section class="slide" data-notes="Each is a few lines. The lab adds all of them. Removing the Server header in middleware does nothing: Kestrel adds it later. Turn it off on Kestrel. The global limiter runs before authentication, so it can only partition by IP.">
+  <h2>Hardening quick hits</h2>
+  <div class="tablewrap"><table><thead><tr><th>Concern</th><th>What you add</th></tr></thead><tbody><tr><td>Brute force on login</td><td>Rate limiter, fixed window on <code>/api/auth/*</code></td></tr><tr><td>Abuse elsewhere</td><td>Global sliding-window limiter, partitioned by IP</td></tr><tr><td>Cross-origin calls</td><td>CORS with an explicit origin list</td></tr><tr><td>Transport</td><td>HTTPS redirection + HSTS</td></tr><tr><td>Response headers</td><td>nosniff, Referrer-Policy, <code>AddServerHeader = false</code></td></tr></tbody></table></div>
+  
+</section>
+<section class="slide slide--lab">
+  <div class="kicker">Lab</div>
+  <h2>Lab 3 · Customers and Baristas</h2>
+  <ul class="bullets"><li class="frag">Issue JWTs with role and <code>customer_id</code> claims</li>
+<li class="frag">Lock products to Staff; orders to the authenticated customer</li>
+<li class="frag">Verify: 401 · 403 · 404-not-403 · 429 all behave</li>
+<li class="frag">Fail closed: no <code>customer_id</code> → empty list, 403 on create</li></ul>
+  <p class="checkpoint">Ends at <code>checkpoint-3</code></p>
+</section>
+<div class="deckhead">Module 4 — Production Readiness</div>
+<section class="slide slide--title">
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 15c-3-4 3-7 0-11"/><path d="M32 15c-3-4 3-7 0-11"/><path d="M40 15c-3-4 3-7 0-11"/><path d="M16 24h32l-3 20a6 6 0 0 1-6 5H25a6 6 0 0 1-6-5z"/><path d="M48 28h4a5 5 0 0 1 0 10h-3"/><path d="M14 55h36"/></svg><span>Minimal API Workshop</span></div>
+  <div class="kicker">Module 4</div>
+  <h1>Performance, Resilience &amp; Testing</h1>
+  <p class="lead">caching · background work · resilience · health · tests</p>
+  <p class="meta">2:30 – 3:45 PM</p>
+</section>
+<section class="slide">
+  <h2>By the end you can</h2>
+  
+  <ul class="bullets">
+    <li class="frag">Cache safely at two layers</li>
+    <li class="frag">Move slow work off the request path</li>
+    <li class="frag">Make outbound calls resilient</li>
+    <li class="frag">Add health checks and OpenTelemetry</li>
+    <li class="frag">Test the real pipeline — including auth</li>
+  </ul>
+</section>
+<section class="slide" data-notes="Same HTTP contract for the first two rows — the difference is what EF is asked to do.">
+  <h2>Where the time goes</h2>
+  <div class="tablewrap"><table><thead><tr><th>Version</th><th>Elapsed</th></tr></thead><tbody><tr><td>Tracking query, entities, mapped in memory</td><td>~9 ms</td></tr><tr><td>AsNoTracking + projection (Module 2)</td><td>~3 ms</td></tr><tr><td>Output cached</td><td>&lt; 1 ms</td></tr></tbody></table></div>
+  <p class="caption">Measure first. Caching is what you reach for after the query is already good.</p>
+</section>
+<section class="slide slide--code" data-notes="Caching a customer&#x27;s order list and serving it to another customer ends careers.">
+  <h2>Output caching — cache the response</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddOutputCache(o =&gt; o.AddPolicy(&quot;Products&quot;, p =&gt; p
+    .Expire(TimeSpan.FromMinutes(5)).SetVaryByQuery(&quot;roast&quot;,&quot;inStock&quot;).Tag(&quot;products&quot;)));
+// ...
+products.CacheOutput(&quot;Products&quot;);
+await cache.EvictByTagAsync(&quot;products&quot;, ct);   // when a product changes</code></pre>
+  <p class="caption">Authenticated responses are never cached — that's the right default.</p>
+</section>
+<section class="slide slide--code" data-notes="Output cache for whole public responses; HybridCache for lookups inside authenticated handlers. Same tag, two stores: EvictByTagAsync clears only the output cache, RemoveByTagAsync only HybridCache. Call both.">
+  <h2>HybridCache — cache the data</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddHybridCache();
+
+var product = await cache.GetOrCreateAsync($&quot;product:{id}&quot;,
+    async ct =&gt; await db.Products.AsNoTracking().FirstOrDefaultAsync(p =&gt; p.Id == id, ct),
+    tags: [&quot;products&quot;], cancellationToken: ct);</code></pre>
+  <p class="caption">In-process L1 (+ optional L2), with stampede protection. A separate store: evict it with RemoveByTagAsync too.</p>
+</section>
+<section class="slide slide--code" data-notes="The barista pressing Ready shouldn&#x27;t wait on an email provider.">
+  <h2>Move slow work off the request</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddSingleton(Channel.CreateBounded&lt;OrderReadyMessage&gt;(100));
+builder.Services.AddHostedService&lt;OrderReadyNotifier&gt;();
+
+// in the status handler, when the order becomes Ready:
+await channel.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);</code></pre>
+  <p class="caption">A Channel + BackgroundService. Wrap each message in try/catch — an escape stops the host.</p>
+</section>
+<section class="slide slide--code" data-notes="Retry = transient blips; breaker = a dependency that&#x27;s down; timeout = one that hangs. With Payments stopped you see 3 retries over roughly 5-15 s (jittered), then a 500 ProblemDetails. The breaker needs 100 calls in 30 s before it can open, so you will not trip it by hand.">
+  <h2>Outbound resilience — one line</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddHttpClient&lt;PaymentClient&gt;(c =&gt; c.BaseAddress = new(paymentsUrl))
+    .AddStandardResilienceHandler();
+
+// retry (backoff+jitter) · circuit breaker · timeout · rate limiter</code></pre>
+  <p class="caption">The fake payment provider fails ~30% on purpose. Every retry is a span you'll see in Aspire.</p>
+</section>
+<section class="slide" data-notes="A test that calls a handler method directly skips binding, validation, filters, and authz.">
+  <h2>Testing the real thing</h2>
+  
+  <ul class="bullets">
+    <li class="frag"><code>WebApplicationFactory&lt;Program&gt;</code> boots the full app in memory</li>
+    <li class="frag">Tests go through <b>HTTP</b>, like real clients</li>
+    <li class="frag">Swap SQLite to an in-memory connection</li>
+    <li class="frag">A test auth handler acts as Staff or Customer</li>
+    <li class="frag">The Module 3 policies run <b>unchanged</b></li>
+  </ul>
+</section>
+<section class="slide slide--code" data-notes="Four tests: anonymous menu read, customer can&#x27;t change status, staff can, illegal → 409. Pass SchemeName (a string), not Scheme, or you get CS1503.">
+  <h2>Test authentication handler</h2>
+  <pre class="code" data-lang="csharp"><code>// X-Test-User: &quot;staff&quot;  or  &quot;customer:1&quot;
+var identity = new ClaimsIdentity(claims, SchemeName);
+return AuthenticateResult.Success(
+    new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
+
+services.AddAuthentication(TestAuthHandler.SchemeName)
+    .AddScheme&lt;AuthenticationSchemeOptions, TestAuthHandler&gt;(TestAuthHandler.SchemeName, _ =&gt; { });</code></pre>
+  <p class="caption">Real JWTs aren't needed in tests — the header describes the identity; the policies do the rest.</p>
+</section>
+<section class="slide slide--lab">
+  <div class="kicker">Lab</div>
+  <h2>Lab 4 · Fast, Resilient &amp; Proven</h2>
+  <ul class="bullets"><li class="frag">Output + hybrid caching with tag eviction</li>
+<li class="frag">Background notifier · resilient payment client · health checks · OpenTelemetry</li>
+<li class="frag">Four integration tests — <code>dotnet test</code> stays green</li></ul>
+  <p class="checkpoint">Ends at <code>checkpoint-4</code></p>
+</section>
+<div class="deckhead">Module 5 — Shipping</div>
+<section class="slide slide--title">
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 15c-3-4 3-7 0-11"/><path d="M32 15c-3-4 3-7 0-11"/><path d="M40 15c-3-4 3-7 0-11"/><path d="M16 24h32l-3 20a6 6 0 0 1-6 5H25a6 6 0 0 1-6-5z"/><path d="M48 28h4a5 5 0 0 1 0 10h-3"/><path d="M14 55h36"/></svg><span>Minimal API Workshop</span></div>
+  <div class="kicker">Module 5</div>
+  <h1>Aspire, Containers &amp; Shipping</h1>
+  <p class="lead">AppHost · dashboard · containers · versioning</p>
+  <p class="meta">3:45 – 4:40 PM</p>
+</section>
+<section class="slide">
+  <h2>By the end you can</h2>
+  
+  <ul class="bullets">
+    <li class="frag">Orchestrate the API and its dependencies locally with Aspire</li>
+    <li class="frag">See the day's telemetry in the dashboard</li>
+    <li class="frag">Build a container image with no Dockerfile</li>
+    <li class="frag">Version the API before the first client</li>
+  </ul>
+</section>
+<section class="slide" data-notes="Local dev-time composition. The manifest is the bridge to real infrastructure.">
+  <h2>What Aspire is — and is not</h2>
+  
+  <ul class="bullets">
+    <li class="frag"><b>Is:</b> local orchestration, service discovery, a dashboard</li>
+    <li class="frag"><b>Is not:</b> a deployment target</li>
+    <li class="frag">It produces a manifest that tools like <code>azd</code> deploy</li>
+    <li class="frag">Aspire itself runs on your laptop</li>
+  </ul>
+</section>
+<section class="slide slide--code" data-notes="https+http means prefer HTTPS, fall back to HTTP. appsettings.json still sets Payments:BaseUrl for standalone runs; the WithEnvironment line overrides it under Aspire so discovery actually runs.">
+  <h2>The AppHost</h2>
+  <pre class="code" data-lang="csharp"><code>var builder = DistributedApplication.CreateBuilder(args);
+
+var payments = builder.AddProject&lt;Projects.Roastery_Payments&gt;(&quot;payments&quot;);
+
+builder.AddProject&lt;Projects.Roastery_Api&gt;(&quot;api&quot;)
+       .WithReference(payments)
+       .WaitFor(payments)
+       .WithEnvironment(&quot;Payments__BaseUrl&quot;, &quot;https+http://payments&quot;)
+       .WithExternalHttpEndpoints();
+
+builder.Build().Run();</code></pre>
+  <p class="caption">WithReference injects the payment address; service discovery resolves https+http://payments.</p>
+</section>
+<section class="slide slide--code" data-notes="You wrote it by hand in Module 4 so you&#x27;d know what the template does. ServiceDefaults also adds a resilience handler to every HttpClient, so remove the per-client AddStandardResilienceHandler() or the retries stack.">
+  <h2>ServiceDefaults</h2>
+  <pre class="code" data-lang="csharp"><code>builder.AddServiceDefaults();   // OTel, health, discovery, resilience
+// ...
+app.MapDefaultEndpoints();      // /health and /alive</code></pre>
+  <p class="caption">One extension every service calls. The OTel + health code from Lab 4 moves here.</p>
+</section>
+<section class="slide" data-notes="This is the reward for the instrumentation in Module 4. No EF Core instrumentation is registered, and nothing carries trace context through the Channel; both are stretch goals.">
+  <h2>The dashboard payoff</h2>
+  
+  <ul class="bullets">
+    <li class="frag">Place an order → open <b>Traces</b></li>
+    <li class="frag">The call to <code>payments</code>, its <code>POST /charge</code> span, the retry attempts</li>
+    <li class="frag"><b>Structured logs</b>: the <code>OrderReadyNotifier</code> entry</li>
+    <li class="frag">Not there yet: EF spans, and a trace link across the <code>Channel</code></li>
+  </ul>
+</section>
+<section class="slide slide--code" data-notes="Base image, non-root user, port 8080 are chosen for you. Development makes startup migrate and seed. Expect the menu to work; orders need the payment service, which the container cannot reach on localhost.">
+  <h2>A container image — no Dockerfile</h2>
+  <pre class="code" data-lang="bash"><code>dotnet publish src/Roastery.Api -c Release \
+    --os linux /t:PublishContainer -p:ContainerRepository=roastery-api
+
+docker run --rm -p 8080:8080 \
+  -e ASPNETCORE_ENVIRONMENT=Development \
+  -e ConnectionStrings__Roastery=&quot;Data Source=/tmp/roastery.db&quot; \
+  -e Jwt__SigningKey=&quot;$JWT_KEY&quot; roastery-api</code></pre>
+  <p class="caption">Double-underscore env vars map to config sections. Same code, laptop → container → cloud.</p>
+</section>
+<section class="slide slide--code" data-notes="Add versioning before a client depends on you — when it costs nothing. The feature groups drop their /api prefix (/products, /orders) or you get /api/v1/api/products.">
+  <h2>Version before the first client</h2>
+  <pre class="code" data-lang="csharp"><code>builder.Services.AddApiVersioning(o =&gt;
+{
+    o.DefaultApiVersion = new ApiVersion(1);
+    o.ReportApiVersions = true;
+});
+
+var versions = app.NewApiVersionSet()
+    .HasApiVersion(new ApiVersion(1)).HasApiVersion(new ApiVersion(2)).Build();
+
+var v1 = app.MapGroup(&quot;/api/v{version:apiVersion}&quot;)
+            .WithApiVersionSet(versions).MapToApiVersion(1);
+v1.MapProductEndpoints();</code></pre>
+  <p class="caption">URLs become /api/v1/…; a v2 endpoint lives beside v1 with no change to v1's code.</p>
+</section>
+<section class="slide" data-notes="The env-var config pattern is what makes all three work.">
+  <h2>The deployment landscape</h2>
+  <div class="tablewrap"><table><thead><tr><th>Target</th><th>How</th></tr></thead><tbody><tr><td>Azure Container Apps</td><td><code>azd up</code> from the Aspire manifest</td></tr><tr><td>Kubernetes</td><td>Aspire manifest → manifests / Helm</td></tr><tr><td>Any container host</td><td>The image + environment variables</td></tr></tbody></table></div>
+  <p class="caption">The instructor plays a recorded azd up — conference Wi-Fi has ended more demos than bad code.</p>
+</section>
+<section class="slide slide--lab">
+  <div class="kicker">Lab</div>
+  <h2>Lab 5 · Run It Like Production</h2>
+  <ul class="bullets"><li class="frag">Add the AppHost + ServiceDefaults; move OTel/health into defaults</li>
+<li class="frag">Find the order's trace and retry spans, and the notifier log, in the dashboard</li>
+<li class="frag">Build the container image and version the API as v1 + v2</li></ul>
+  <p class="checkpoint">Ends at <code>checkpoint-5</code></p>
+</section>
+<section class="slide slide--title" data-notes="Walk the finished Program.cs top to bottom and name every decision. One change each attendee will make Monday.">
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 15c-3-4 3-7 0-11"/><path d="M32 15c-3-4 3-7 0-11"/><path d="M40 15c-3-4 3-7 0-11"/><path d="M16 24h32l-3 20a6 6 0 0 1-6 5H25a6 6 0 0 1-6-5z"/><path d="M48 28h4a5 5 0 0 1 0 10h-3"/><path d="M14 55h36"/></svg><span>Minimal API Workshop</span></div>
+  <div class="kicker">Wrap-up</div>
+  <h1>You built Roastery.</h1>
+  <p class="lead">Architecture review · retrospective · where to go next</p>
+  <p class="meta">4:40 – 5:00 PM</p>
+</section>
+</body>
+</html>

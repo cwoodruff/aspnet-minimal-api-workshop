@@ -1,5 +1,5 @@
-// The telemetry registration used from Lab 4 onward. In the starter this lives in
-// Roastery.Api/Observability/Telemetry.cs and is called with builder.AddRoasteryTelemetry().
+// The telemetry registration used from Lab 4 onward. Lab 4 has you create it as
+// Roastery.Api/Observability/Telemetry.cs and call it with builder.AddRoasteryTelemetry().
 // In Lab 5 the same logic moves into Roastery.ServiceDefaults, where Aspire expects it.
 //
 // Packages:
