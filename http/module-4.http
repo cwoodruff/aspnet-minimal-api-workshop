@@ -1,5 +1,6 @@
 ### Lab 4: Fast, Resilient, and Proven
 @baseUrl = https://localhost:7181
+# Lab 4 routes are unversioned. After Lab 5 Step 4 (and on main) they live under /api/v1.
 
 # @name staffLogin
 POST {{baseUrl}}/api/auth/token
