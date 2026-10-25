@@ -44,6 +44,10 @@ Send `GET /api/products` three times, without an `Authorization` header. The fir
 
 ## Step 2: HybridCache for pricing
 
+!!! note First step to skip
+If you are behind, skip this step and go straight to Step 3; it is the first cut on the [schedule](../schedule.md). Nothing later depends on it, and `checkpoint-4` has it done.
+!!!
+
 From `src/Roastery.Api`:
 
 ```bash
@@ -420,16 +424,63 @@ A few things in that factory are deliberate:
 - **`AddAuthentication("Test")`** registers the test scheme and makes it the default, so the `X-Test-User` header decides who the caller is, and the real `Staff` and `OwnsOrder` policies run against that identity.
 - **`RemoveAll<PaymentClient>()`** drops the typed-client registration and puts `AlwaysApprovePaymentClient` in its place. Its `ChargeAsync` override returns a fake receipt without touching the network, which is why `PaymentClient.ChargeAsync` is `virtual`. Forget `virtual` and the subclass only *hides* the method; the handler still calls the real one, which tries to `POST` to `http://payments.test` and turns the order into a `500`.
 
-Write these four tests in `OrderApiTests.cs`, using `IClassFixture<RoasteryFactory>` and a client created with `new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }`:
+Add the four tests in `OrderApiTests.cs`. Each one names the rule it proves; read the assertions before you run them:
 
+| Test | Request | Expected |
+|---|---|---|
+| `Anonymous_can_read_menu` | `GET /api/products`, no identity | `200` |
+| `Customer_cannot_change_order_status` | `AsCustomer(1)`, `PUT /api/orders/1/status` | `403` |
+| `Staff_can_change_order_status` | `AsStaff()`, order 1 `Pending → Roasting` | `200` |
+| `Illegal_transition_returns_409_problem` | `AsStaff()`, order 2 `→ PickedUp` | `409` + `application/problem+json` |
+
+==- `OrderApiTests.cs`
 ```csharp
-[Fact] public async Task Anonymous_can_read_menu()                // GET /api/products, expect 200
-[Fact] public async Task Customer_cannot_change_order_status()    // AsCustomer(1), PUT /api/orders/1/status, expect 403
-[Fact] public async Task Staff_can_change_order_status()          // AsStaff(), Pending -> Roasting, expect 200
-[Fact] public async Task Illegal_transition_returns_409_problem() // order 2 -> PickedUp, expect 409 + application/problem+json
-```
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Xunit;
 
-`git show checkpoint-4:src/Roastery.Tests/OrderApiTests.cs` has the full versions if you get stuck.
+namespace Roastery.Tests;
+
+public class OrderApiTests(RoasteryFactory factory) : IClassFixture<RoasteryFactory>
+{
+    private HttpClient NewClient() =>
+        factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    [Fact]
+    public async Task Anonymous_can_read_menu()
+    {
+        var response = await NewClient().GetAsync("/api/products");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Customer_cannot_change_order_status()
+    {
+        var client = NewClient().AsCustomer(1);
+        var response = await client.PutAsJsonAsync("/api/orders/1/status", new { status = "Roasting" });
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Staff_can_change_order_status()
+    {
+        var client = NewClient().AsStaff();
+        var response = await client.PutAsJsonAsync("/api/orders/1/status", new { status = "Roasting" });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Illegal_transition_returns_409_problem()
+    {
+        var client = NewClient().AsStaff();
+        var response = await client.PutAsJsonAsync("/api/orders/2/status", new { status = "PickedUp" });
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+}
+```
+===
 
 Run them from the repo root:
 
