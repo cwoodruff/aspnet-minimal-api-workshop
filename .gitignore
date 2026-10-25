@@ -64,3 +64,8 @@ nunit-*.xml
 # Workshop SQLite database (created at runtime)
 src/**/roastery.db
 src/**/roastery.db-*
+
+# SQLite database created on first run
+*.db
+*.db-shm
+*.db-wal
