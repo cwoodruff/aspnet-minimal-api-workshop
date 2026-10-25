@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846208721606">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846209283508">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846208721606" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846209283508" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846208721606" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846209283508" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846208721606" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846208721606" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846209283508" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846209283508" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -320,7 +320,7 @@ public class HybridCacheProductPricing(HybridCache cache, RoasteryDbContext db) 
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddHybridCache();
 builder.Services.AddScoped&lt;IProductPricing, HybridCacheProductPricing&gt;();</code></pre>
 </doc-codeblock></div>
-<p>In <code translate="no" v-pre>CreateOrder</code> (<code translate="no" v-pre>Endpoints/OrderEndpoints.cs</code>), inject <code translate="no" v-pre>IProductPricing pricing</code> and replace the <code translate="no" v-pre>db.Products</code> dictionary lookup with a call per line. The products that come back are cached, no-tracking copies, so changing their <code translate="no" v-pre>StockQuantity</code> does nothing when you call <code translate="no" v-pre>SaveChangesAsync</code>. Load the tracked entities just before saving and decrement those instead:</p>
+<p>In <code translate="no" v-pre>CreateOrder</code> (<code translate="no" v-pre>Endpoints/OrderEndpoints.cs</code>, add <code translate="no" v-pre>using Roastery.Api.Services;</code>), inject <code translate="no" v-pre>IProductPricing pricing</code> and replace the <code translate="no" v-pre>db.Products</code> dictionary lookup with a call per line. The products that come back are cached, no-tracking copies, so changing their <code translate="no" v-pre>StockQuantity</code> does nothing when you call <code translate="no" v-pre>SaveChangesAsync</code>. Load the tracked entities just before saving and decrement those instead:</p>
 <doc-panel id="createorder-with-cached-pricing" collapsed>
     <template #title><code translate="no" v-pre>CreateOrder</code> with cached pricing</template>
 <div class="codeblock-wrapper"><doc-codeblock>
@@ -370,7 +370,7 @@ if (target == OrderStatus.Ready)
     await notifications.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);
 }</code></pre>
 </doc-codeblock></div>
-<p>Advance an order to <code translate="no" v-pre>Ready</code> as staff (order 1 starts <code translate="no" v-pre>Pending</code>, or place a new one first) (<code translate="no" v-pre>Pending</code> → <code translate="no" v-pre>Roasting</code> → <code translate="no" v-pre>Ready</code>) and watch the <code translate="no" v-pre>Order {id} is ready; notifying ...</code> log line appear about half a second after the response returned.</p>
+<p>Advance an order to <code translate="no" v-pre>Ready</code> as staff, <code translate="no" v-pre>Pending</code> → <code translate="no" v-pre>Roasting</code> → <code translate="no" v-pre>Ready</code> (order 1 starts <code translate="no" v-pre>Pending</code>, or place a new one first). The <code translate="no" v-pre>PUT</code> returns at once, and the <code translate="no" v-pre>Order {id} is ready; notifying ...</code> log line appears just after it, written by the background service; its 500 ms delay stands in for the real send.</p>
 <h2 id="step-4-a-resilient-payment-client">Step 4: A resilient payment client</h2>
 <p>Start the fake provider in a <strong>second terminal</strong> from the repo root, and leave the API running in the first:</p>
 <div id="step-4-a-resilient-payment-client-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -422,12 +422,12 @@ public class PaymentClient(HttpClient http, ILogger&lt;PaymentClient&gt; log)
         client.BaseAddress = new Uri(builder.Configuration[&quot;Payments:BaseUrl&quot;] ?? &quot;https://localhost:7281&quot;))
     .AddStandardResilienceHandler();</code></pre>
 </doc-codeblock></div>
-<p>In <code translate="no" v-pre>CreateOrder</code>, inject <code translate="no" v-pre>PaymentClient payments</code> and charge after computing <code translate="no" v-pre>order.Total</code>, before the tracked-stock decrement and <code translate="no" v-pre>SaveChangesAsync</code>:</p>
+<p>In <code translate="no" v-pre>CreateOrder</code> (add <code translate="no" v-pre>using Roastery.Api.Payments;</code> to <code translate="no" v-pre>OrderEndpoints.cs</code> too), inject <code translate="no" v-pre>PaymentClient payments</code> and charge after computing <code translate="no" v-pre>order.Total</code>, before the tracked-stock decrement and <code translate="no" v-pre>SaveChangesAsync</code>:</p>
 <div id="step-4-a-resilient-payment-client-code-5" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">// Charge through the resilient payment client before committing the order.
 await payments.ChargeAsync(order.Total, ct);</code></pre>
 </doc-codeblock></div>
-<p>Place several orders as a customer. Every one succeeds, but some take a couple of seconds longer: in the Payments terminal you see <code translate="no" v-pre>Simulated failure charging ...</code>, and in the API terminal a Polly warning <code translate="no" v-pre>Resilience event occurred. EventName: 'OnRetry'</code> followed by a successful retry.</p>
+<p>Place several orders as a customer. Every one succeeds, but some take a little longer (up to a couple of seconds, depending on the jittered backoff): in the Payments terminal you see <code translate="no" v-pre>Simulated failure charging ...</code>, and in the API terminal a Polly warning <code translate="no" v-pre>Resilience event occurred. EventName: 'OnRetry'</code> followed by a successful retry.</p>
 <p>Then stop the payments process (Ctrl+C) and place one more order. The handler retries three times with exponential backoff (roughly 5 to 15 seconds in total, because the backoff is jittered; you will see three <code translate="no" v-pre>OnRetry</code> events), then the <code translate="no" v-pre>HttpRequestException</code> reaches the global exception handler and you get a <code translate="no" v-pre>500</code> ProblemDetails response. Nothing maps payment failures to a friendlier status yet; a <code translate="no" v-pre>PaymentDeclinedException</code> handler returning <code translate="no" v-pre>502</code> is a good exercise if you finish early.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>

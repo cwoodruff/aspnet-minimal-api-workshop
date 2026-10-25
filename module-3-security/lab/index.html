@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846208721606">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846209283508">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846208721606" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846209283508" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846208721606" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846209283508" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846208721606" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846208721606" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846209283508" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846209283508" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -374,11 +374,11 @@ dotnet user-secrets set &quot;Jwt:SigningKey&quot; &quot;roastery-dev-signing-ke
         </div>
         <div class="pr-5 ml-3 w-full">
             <h5>note Why the checkpoint also has a key in <code translate="no" v-pre>appsettings.Development.json</code></h5>
-<p>The committed <code translate="no" v-pre>checkpoint-3</code> has the same dev key under <code translate="no" v-pre>Jwt:SigningKey</code> in <code translate="no" v-pre>appsettings.Development.json</code>, marked DEV ONLY, so it runs straight after <code translate="no" v-pre>git checkout</code> on a machine without your secrets. User secrets override it. Never put a real key in either file.</p>
+<p>The committed <code translate="no" v-pre>checkpoint-3</code> has a dev key under <code translate="no" v-pre>Jwt:SigningKey</code> in <code translate="no" v-pre>appsettings.Development.json</code>, marked DEV ONLY, so it runs straight after <code translate="no" v-pre>git checkout</code> on a machine without your secrets. User secrets override it. Never put a real key in either file.</p>
         </div>
     </div>
 </div>
-<p>Bind the options in <code translate="no" v-pre>Program.cs</code> (the <code translate="no" v-pre>AddJwtBearer</code> block in Step 3 reuses the <code translate="no" v-pre>jwt</code> variable):</p>
+<p>Bind the options in <code translate="no" v-pre>Program.cs</code> (add <code translate="no" v-pre>using Roastery.Api.Options;</code>). Put these two lines <strong>above</strong> the Step 1 <code translate="no" v-pre>AddAuthentication</code> line: Step 3 replaces that line with a block that uses <code translate="no" v-pre>jwt</code>, and C# will not let you use it before it is declared.</p>
 <div id="step-2-issue-a-jwt-with-roles-and-customer-id-code-4" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.Configure&lt;JwtOptions&gt;(builder.Configuration.GetSection(JwtOptions.SectionName));
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get&lt;JwtOptions&gt;() ?? new JwtOptions();</code></pre>
@@ -797,7 +797,7 @@ app.MapScalarApiReference();</code></pre>
 | `POST /api/products` with no token | `401` |
 | `POST /api/products` with `@customerToken` | `403` |
 | `POST /api/products` with `@staffToken` | `201` |
-| `GET /api/orders` with the Identity token from `/login` (paste it as `Authorization: Bearer …`) | `401`: our endpoints accept only our JWTs |
+| `GET /api/orders` with `@identityToken`, the token from Identity's `/login` | `401`: our endpoints accept only our JWTs |
 | `POST /api/orders` with `@customerToken`, body carries no customer id | `201`, and the order belongs to Sam (`customerId: 1`) |
 | `GET /api/orders/{that order's id}` with `@customerToken` | `200` |
 | `GET /api/orders/2` (Jordan's order) with `@customerToken` | `404` |
@@ -831,7 +831,7 @@ app.MapScalarApiReference();</code></pre>
 <td><code translate="no" v-pre>201</code></td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>GET /api/orders</code> with the Identity token from <code translate="no" v-pre>/login</code> (paste it as <code translate="no" v-pre>Authorization: Bearer …</code>)</td>
+<td><code translate="no" v-pre>GET /api/orders</code> with <code translate="no" v-pre>@identityToken</code>, the token from Identity&#x27;s <code translate="no" v-pre>/login</code></td>
 <td><code translate="no" v-pre>401</code>: our endpoints accept only our JWTs</td>
 </tr>
 <tr>
@@ -899,7 +899,7 @@ app.MapScalarApiReference();</code></pre>
         </div>
         <div class="pr-5 ml-3 w-full">
             <h5>Optional: fail closed (about 5 minutes; skip it if you are behind)</h5>
-<p>Register a new account with <code translate="no" v-pre>POST /api/auth/register</code> (<code translate="no" v-pre>{ &quot;email&quot;: &quot;eve@example.com&quot;, &quot;password&quot;: &quot;Eve12345!&quot; }</code>), get a token for it from <code translate="no" v-pre>/api/auth/token</code>, and call the order endpoints. Eve has no role and no <code translate="no" v-pre>customer_id</code> claim:</p>
+<p>The &quot;Optional: fail closed&quot; block at the bottom of <code translate="no" v-pre>module-3.http</code> registers <code translate="no" v-pre>eve@example.com</code>, gets her a token, and calls the order endpoints. Eve has no role and no <code translate="no" v-pre>customer_id</code> claim:</p>
 <retype-table copy-text="| Request as Eve | Expected |
 |---|---|
 | `GET /api/orders` | `200` with `&quot;items&quot;: []` and `&quot;totalCount&quot;: 0` |
@@ -935,7 +935,7 @@ app.MapScalarApiReference();</code></pre>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">if (!user.IsInRole(&quot;Staff&quot;) &amp;&amp; int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var cid))
     orders = orders.Where(o =&gt; o.CustomerId == cid);</code></pre>
 </doc-codeblock></div>
-<p>Eve now sees <strong>every customer&#x27;s orders</strong>. That is OWASP API1, and it is why authorization code fails closed. Would you rather return an empty page or a <code translate="no" v-pre>403</code> for the list? An alternative is a <code translate="no" v-pre>Customer</code> policy (<code translate="no" v-pre>p.RequireClaim(&quot;customer_id&quot;)</code>) on the order endpoints that customers use.</p>
+<p>Eve now sees <strong>every customer&#x27;s orders</strong>. That is OWASP API1, and it is why authorization code fails closed. <strong>Put the fail-closed version back before you commit.</strong> Would you rather return an empty page or a <code translate="no" v-pre>403</code> for the list? An alternative is a <code translate="no" v-pre>Customer</code> policy (<code translate="no" v-pre>p.RequireClaim(&quot;customer_id&quot;)</code>) on the order endpoints that customers use.</p>
         </div>
     </div>
 </div>

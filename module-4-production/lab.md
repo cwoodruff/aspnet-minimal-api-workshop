@@ -86,7 +86,7 @@ builder.Services.AddHybridCache();
 builder.Services.AddScoped<IProductPricing, HybridCacheProductPricing>();
 ```
 
-In `CreateOrder` (`Endpoints/OrderEndpoints.cs`), inject `IProductPricing pricing` and replace the `db.Products` dictionary lookup with a call per line. The products that come back are cached, no-tracking copies, so changing their `StockQuantity` does nothing when you call `SaveChangesAsync`. Load the tracked entities just before saving and decrement those instead:
+In `CreateOrder` (`Endpoints/OrderEndpoints.cs`, add `using Roastery.Api.Services;`), inject `IProductPricing pricing` and replace the `db.Products` dictionary lookup with a call per line. The products that come back are cached, no-tracking copies, so changing their `StockQuantity` does nothing when you call `SaveChangesAsync`. Load the tracked entities just before saving and decrement those instead:
 
 ==- `CreateOrder` with cached pricing
 ```csharp
@@ -143,7 +143,7 @@ if (target == OrderStatus.Ready)
 }
 ```
 
-Advance an order to `Ready` as staff (order 1 starts `Pending`, or place a new one first) (`Pending` → `Roasting` → `Ready`) and watch the `Order {id} is ready; notifying ...` log line appear about half a second after the response returned.
+Advance an order to `Ready` as staff, `Pending` → `Roasting` → `Ready` (order 1 starts `Pending`, or place a new one first). The `PUT` returns at once, and the `Order {id} is ready; notifying ...` log line appears just after it, written by the background service; its 500 ms delay stands in for the real send.
 
 ## Step 4: A resilient payment client
 
@@ -207,14 +207,14 @@ builder.Services.AddHttpClient<PaymentClient>(client =>
     .AddStandardResilienceHandler();
 ```
 
-In `CreateOrder`, inject `PaymentClient payments` and charge after computing `order.Total`, before the tracked-stock decrement and `SaveChangesAsync`:
+In `CreateOrder` (add `using Roastery.Api.Payments;` to `OrderEndpoints.cs` too), inject `PaymentClient payments` and charge after computing `order.Total`, before the tracked-stock decrement and `SaveChangesAsync`:
 
 ```csharp
 // Charge through the resilient payment client before committing the order.
 await payments.ChargeAsync(order.Total, ct);
 ```
 
-Place several orders as a customer. Every one succeeds, but some take a couple of seconds longer: in the Payments terminal you see `Simulated failure charging ...`, and in the API terminal a Polly warning `Resilience event occurred. EventName: 'OnRetry'` followed by a successful retry.
+Place several orders as a customer. Every one succeeds, but some take a little longer (up to a couple of seconds, depending on the jittered backoff): in the Payments terminal you see `Simulated failure charging ...`, and in the API terminal a Polly warning `Resilience event occurred. EventName: 'OnRetry'` followed by a successful retry.
 
 Then stop the payments process (Ctrl+C) and place one more order. The handler retries three times with exponential backoff (roughly 5 to 15 seconds in total, because the backoff is jittered; you will see three `OnRetry` events), then the `HttpRequestException` reaches the global exception handler and you get a `500` ProblemDetails response. Nothing maps payment failures to a friendlier status yet; a `PaymentDeclinedException` handler returning `502` is a good exercise if you finish early.
 
