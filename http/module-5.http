@@ -2,6 +2,7 @@
 # Under Aspire, replace the port with the one shown for "api" in the dashboard.
 @baseUrl = https://localhost:7181
 @api = {{baseUrl}}/api/v1
+# Until Lab 5 Step 4 adds versioning, use: @api = {{baseUrl}}/api
 
 # @name staffLogin
 POST {{baseUrl}}/api/auth/token

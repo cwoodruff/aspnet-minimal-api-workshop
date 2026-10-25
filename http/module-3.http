@@ -86,7 +86,7 @@ Content-Type: application/json
 
 { "status": "Roasting" }
 
-### Rate limit: send this six times within a minute; the sixth is 429
+### Rate limit: send this several times fast; once the per-minute limit is hit you get 429
 POST {{baseUrl}}/api/auth/token
 Content-Type: application/json
 

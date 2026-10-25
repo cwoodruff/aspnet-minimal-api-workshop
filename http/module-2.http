@@ -4,7 +4,8 @@
 ### Products still work after the swap to EF Core — expect 200
 GET {{baseUrl}}/api/products
 
-### Place a valid order — expect 201
+### Place a valid order — expect 201 (the status requests below use this order)
+# @name newOrder
 POST {{baseUrl}}/api/orders
 Content-Type: application/json
 
@@ -49,16 +50,20 @@ GET {{baseUrl}}/api/orders?page=1&pageSize=10
 GET {{baseUrl}}/api/orders?status=Pending
 
 ### Binding failure — expect 400 ProblemDetails
+GET {{baseUrl}}/api/orders?page=abc
+
+### Route constraint miss — expect 404 ({id:int} rejects "abc" before binding runs)
 GET {{baseUrl}}/api/orders/abc
 
 ### Legal transition Pending -> Roasting — expect 200
-PUT {{baseUrl}}/api/orders/1/status
+# Uses the order placed above, so send "Place a valid order" again to repeat this pair.
+PUT {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}/status
 Content-Type: application/json
 
 { "status": "Roasting" }
 
 ### Illegal transition Roasting -> PickedUp — expect 409 ProblemDetails
-PUT {{baseUrl}}/api/orders/1/status
+PUT {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}/status
 Content-Type: application/json
 
 { "status": "PickedUp" }
