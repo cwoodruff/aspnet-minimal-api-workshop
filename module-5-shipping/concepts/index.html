@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846195899359">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846206763893">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846195899359" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846206763893" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846195899359" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846195899359" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846195899359" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846206763893" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -251,12 +251,13 @@ var payments = builder.AddProject&lt;Projects.Roastery_Payments&gt;(&quot;paymen
 builder.AddProject&lt;Projects.Roastery_Api&gt;(&quot;api&quot;)
        .WithReference(payments)
        .WaitFor(payments)
+       .WithEnvironment(&quot;Payments__BaseUrl&quot;, &quot;https+http://payments&quot;)
        .WithExternalHttpEndpoints();
 
 builder.Build().Run();</code></pre>
 </doc-codeblock></div>
 <p><code translate="no" v-pre>WithReference(payments)</code> injects the payment service&#x27;s address into the API&#x27;s configuration as <code translate="no" v-pre>services__payments__https__0</code>, and <code translate="no" v-pre>WaitFor(payments)</code> holds the API back until payments is running. On the API side, <code translate="no" v-pre>AddServiceDiscovery()</code> teaches <code translate="no" v-pre>HttpClient</code> to resolve a base address of <code translate="no" v-pre>https+http://payments</code> to that injected address. The <code translate="no" v-pre>https+http://</code> scheme means &quot;prefer the HTTPS endpoint, fall back to HTTP&quot;, and <code translate="no" v-pre>payments</code> is the resource name from the AppHost.</p>
-<p>In the lab the API keeps <code translate="no" v-pre>Payments:BaseUrl</code> in <code translate="no" v-pre>appsettings.json</code> and uses <code translate="no" v-pre>https+http://payments</code> only as the fallback, so the same code still runs standalone. That also means discovery is only used once you remove that setting; the lab shows how.</p>
+<p>The API still reads its payment address from <code translate="no" v-pre>Payments:BaseUrl</code>, and <code translate="no" v-pre>appsettings.json</code> still sets it to <code translate="no" v-pre>https://localhost:7281</code> so the API runs on its own. <code translate="no" v-pre>WithEnvironment(&quot;Payments__BaseUrl&quot;, &quot;https+http://payments&quot;)</code> replaces that value when the AppHost starts the API, because environment variables override <code translate="no" v-pre>appsettings.json</code>. Under Aspire the client then asks for <code translate="no" v-pre>payments</code> by name and discovery supplies the address. Without that line the <code translate="no" v-pre>appsettings.json</code> URL would win and discovery would never run.</p>
 <p><strong><code translate="no" v-pre>Roastery.ServiceDefaults</code></strong> is a class library with one extension method that every service calls:</p>
 <div id="the-two-projects-aspire-adds-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.AddServiceDefaults();   // OpenTelemetry, health checks, service discovery, resilience defaults

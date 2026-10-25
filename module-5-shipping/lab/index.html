@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846195899359">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846206763893">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846195899359" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846206763893" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846195899359" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846195899359" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846195899359" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846206763893" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846206763893" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -260,7 +260,7 @@ dotnet add reference ../Roastery.ServiceDefaults
 cd ../Roastery.Payments
 dotnet add reference ../Roastery.ServiceDefaults</code></pre>
 </doc-codeblock></div>
-<p>Replace the AppHost&#x27;s <code translate="no" v-pre>AppHost.cs</code> with the version on the concepts page. Keep the <code translate="no" v-pre>.WaitFor(payments)</code> line: it stops the API starting before the payment service is up.</p>
+<p>Replace the AppHost&#x27;s <code translate="no" v-pre>AppHost.cs</code> with the version on the concepts page. Keep the <code translate="no" v-pre>.WaitFor(payments)</code> line: it stops the API starting before the payment service is up. Keep the <code translate="no" v-pre>.WithEnvironment(&quot;Payments__BaseUrl&quot;, …)</code> line too; the next part explains it.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
@@ -305,9 +305,9 @@ dotnet add reference ../Roastery.ServiceDefaults</code></pre>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>warning Discovery only runs if the fallback is reached</h5>
-<p>The <code translate="no" v-pre>??</code> only falls through when <code translate="no" v-pre>Payments:BaseUrl</code> is not set, and <code translate="no" v-pre>appsettings.json</code> still sets it to <code translate="no" v-pre>https://localhost:7281</code>. The checkpoint keeps that setting so the API still runs on its own, without the AppHost. It also means that under Aspire the API keeps calling <code translate="no" v-pre>localhost:7281</code> directly. That works because Aspire starts payments on the port from its launch profile, but it is not service discovery.</p>
-<p>To actually use discovery, delete the <code translate="no" v-pre>Payments</code> section from the API&#x27;s <code translate="no" v-pre>appsettings.json</code>. After that the API can only find payments when it is started by the AppHost, or when you set <code translate="no" v-pre>Payments__BaseUrl</code> yourself (Step 3 does). This is optional; the lab works either way.</p>
+            <h5>warning Why the AppHost sets <code translate="no" v-pre>Payments__BaseUrl</code></h5>
+<p>The <code translate="no" v-pre>??</code> only falls through when <code translate="no" v-pre>Payments:BaseUrl</code> is not set, and <code translate="no" v-pre>appsettings.json</code> still sets it to <code translate="no" v-pre>https://localhost:7281</code> so the API keeps running on its own. Left alone, that value would win under Aspire too, and the API would call <code translate="no" v-pre>localhost:7281</code> directly without ever using discovery. It would even appear to work, because Aspire happens to start payments on that port.</p>
+<p>The AppHost&#x27;s <code translate="no" v-pre>.WithEnvironment(&quot;Payments__BaseUrl&quot;, &quot;https+http://payments&quot;)</code> fixes that. Environment variables override <code translate="no" v-pre>appsettings.json</code>, so under the AppHost the configured address becomes the service name and discovery resolves it. Run standalone, the API still uses <code translate="no" v-pre>appsettings.json</code>; in a container, Step 3 sets the variable to a real URL.</p>
         </div>
     </div>
 </div>
@@ -467,7 +467,7 @@ app.MapGroup(&quot;/api/v{version:apiVersion}&quot;).WithApiVersionSet(versions)
 <p><strong>Fix the tests.</strong> The integration tests still call the unversioned URLs. In <code translate="no" v-pre>Roastery.Tests/OrderApiTests.cs</code>, change the four request paths to <code translate="no" v-pre>/api/v1/products</code>, <code translate="no" v-pre>/api/v1/orders/1/status</code> (twice), and <code translate="no" v-pre>/api/v1/orders/2/status</code>, then run <code translate="no" v-pre>dotnet test</code>.</p>
 <h2 id="stretch-goals">Stretch goals</h2>
 <ul>
-<li><strong>Exercise real service discovery.</strong> Delete the <code translate="no" v-pre>Payments</code> section from the API&#x27;s <code translate="no" v-pre>appsettings.json</code> (see the warning in Step 1), run under the AppHost, and confirm orders still charge.</li>
+<li><strong>Prove discovery is doing the work.</strong> Change <code translate="no" v-pre>Payments:BaseUrl</code> in the API&#x27;s <code translate="no" v-pre>appsettings.json</code> to a port nothing listens on, such as <code translate="no" v-pre>https://localhost:7999</code>, then run under the AppHost. Orders still charge, because the AppHost&#x27;s value replaces it. Run the API standalone and the same orders fail.</li>
 <li><strong>See EF Core in the trace.</strong> Add the <code translate="no" v-pre>OpenTelemetry.Instrumentation.EntityFrameworkCore</code> package to the API (it is prerelease, so <code translate="no" v-pre>dotnet add package OpenTelemetry.Instrumentation.EntityFrameworkCore --prerelease</code>) and register it with <code translate="no" v-pre>builder.Services.AddOpenTelemetry().WithTracing(t =&gt; t.AddEntityFrameworkCoreInstrumentation());</code>. Your queries then show up as spans under each request.</li>
 <li><strong>Link the notifier to the request.</strong> The <code translate="no" v-pre>OrderReadyNotifier</code> log entry has its own trace, not the <code translate="no" v-pre>PUT</code>&#x27;s, because nothing carries the trace context through the <code translate="no" v-pre>Channel</code>. Add an <code translate="no" v-pre>ActivityContext</code> to <code translate="no" v-pre>OrderReadyMessage</code>, capture <code translate="no" v-pre>Activity.Current?.Context</code> when you write the message, and in the notifier start an <code translate="no" v-pre>Activity</code> with it as the parent from an <code translate="no" v-pre>ActivitySource</code> named <code translate="no" v-pre>Roastery.Api</code> (the name <code translate="no" v-pre>ServiceDefaults</code> already listens to).</li>
 <li>Replace SQLite with Postgres: <code translate="no" v-pre>builder.AddPostgres(&quot;db&quot;).AddDatabase(&quot;roastery&quot;)</code> in the AppHost, <code translate="no" v-pre>.WithReference(db)</code> on the API, the <code translate="no" v-pre>Npgsql</code> EF Core provider, and a fresh migration. Note how little of the API changed.</li>
@@ -478,7 +478,7 @@ app.MapGroup(&quot;/api/v{version:apiVersion}&quot;).WithApiVersionSet(versions)
 <ul>
 <li><strong><code translate="no" v-pre>dotnet new aspire-apphost</code> says no templates match.</strong> Run <code translate="no" v-pre>dotnet new install Aspire.ProjectTemplates</code> first.</li>
 <li><strong>Health endpoints 404 under Aspire.</strong> <code translate="no" v-pre>MapDefaultEndpoints()</code> is missing. If <code translate="no" v-pre>/health</code> returns but reports nothing about the database, you deleted the <code translate="no" v-pre>AddDbContextCheck</code> registration along with the old <code translate="no" v-pre>MapHealthChecks</code> lines.</li>
-<li><strong><code translate="no" v-pre>payments</code> does not resolve.</strong> <code translate="no" v-pre>AddServiceDefaults()</code> is not called in the API (it registers service discovery), or <code translate="no" v-pre>WithReference(payments)</code> is missing in the AppHost. Remember that while <code translate="no" v-pre>Payments:BaseUrl</code> is set, discovery is not used at all.</li>
+<li><strong><code translate="no" v-pre>payments</code> does not resolve.</strong> <code translate="no" v-pre>AddServiceDefaults()</code> is not called in the API (it registers service discovery), or <code translate="no" v-pre>WithReference(payments)</code> is missing in the AppHost. If orders charge under Aspire only while <code translate="no" v-pre>appsettings.json</code> has the right port, the <code translate="no" v-pre>.WithEnvironment(&quot;Payments__BaseUrl&quot;, …)</code> line is missing and <code translate="no" v-pre>appsettings.json</code> is winning (discovery resolves to the same <code translate="no" v-pre>localhost:7281</code>, so the trace alone will not tell you).</li>
 <li><strong>Far more retry spans than expected.</strong> Both <code translate="no" v-pre>ServiceDefaults</code> and your <code translate="no" v-pre>PaymentClient</code> registration add a standard resilience handler. Remove the per-client one.</li>
 <li><strong>Container exits on start, or every request fails.</strong> Read <code translate="no" v-pre>docker logs</code>. <code translate="no" v-pre>SQLite Error 14: unable to open database file</code> means the connection string points somewhere the <code translate="no" v-pre>app</code> user cannot write; use <code translate="no" v-pre>/tmp</code>. <code translate="no" v-pre>no such table</code> means <code translate="no" v-pre>ASPNETCORE_ENVIRONMENT=Development</code> is missing, so migrations did not run.</li>
 <li><strong><code translate="no" v-pre>/health</code> returns 404 in the container.</strong> Same cause: <code translate="no" v-pre>MapDefaultEndpoints()</code> only maps health endpoints in Development.</li>

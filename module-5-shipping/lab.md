@@ -30,7 +30,7 @@ cd ../Roastery.Payments
 dotnet add reference ../Roastery.ServiceDefaults
 ```
 
-Replace the AppHost's `AppHost.cs` with the version on the concepts page. Keep the `.WaitFor(payments)` line: it stops the API starting before the payment service is up.
+Replace the AppHost's `AppHost.cs` with the version on the concepts page. Keep the `.WaitFor(payments)` line: it stops the API starting before the payment service is up. Keep the `.WithEnvironment("Payments__BaseUrl", …)` line too; the next part explains it.
 
 !!! note
 Building and running the AppHost requires the Aspire CLI (the dashboard and orchestrator bundle). If `dotnet run` on the AppHost complains it cannot resolve the Aspire bundle, install the CLI from [get.aspire.dev](https://get.aspire.dev) and re-run. The API, tests, and container build in the other steps do not need it.
@@ -52,10 +52,10 @@ builder.Services.AddHttpClient<PaymentClient>(client =>
 
 `payments` is the resource name from the AppHost. The `https+http://` scheme is service-discovery syntax for "use the HTTPS endpoint if the service has one, otherwise HTTP"; the resolver swaps in the real address that the AppHost injected as `services__payments__https__0`.
 
-!!! warning Discovery only runs if the fallback is reached
-The `??` only falls through when `Payments:BaseUrl` is not set, and `appsettings.json` still sets it to `https://localhost:7281`. The checkpoint keeps that setting so the API still runs on its own, without the AppHost. It also means that under Aspire the API keeps calling `localhost:7281` directly. That works because Aspire starts payments on the port from its launch profile, but it is not service discovery.
+!!! warning Why the AppHost sets `Payments__BaseUrl`
+The `??` only falls through when `Payments:BaseUrl` is not set, and `appsettings.json` still sets it to `https://localhost:7281` so the API keeps running on its own. Left alone, that value would win under Aspire too, and the API would call `localhost:7281` directly without ever using discovery. It would even appear to work, because Aspire happens to start payments on that port.
 
-To actually use discovery, delete the `Payments` section from the API's `appsettings.json`. After that the API can only find payments when it is started by the AppHost, or when you set `Payments__BaseUrl` yourself (Step 3 does). This is optional; the lab works either way.
+The AppHost's `.WithEnvironment("Payments__BaseUrl", "https+http://payments")` fixes that. Environment variables override `appsettings.json`, so under the AppHost the configured address becomes the service name and discovery resolves it. Run standalone, the API still uses `appsettings.json`; in a container, Step 3 sets the variable to a real URL.
 !!!
 
 **Remove the duplicate resilience handler.** The `ServiceDefaults` template calls `ConfigureHttpClientDefaults(http => http.AddStandardResilienceHandler())`, which gives *every* `HttpClient` a resilience pipeline. The `.AddStandardResilienceHandler()` from Lab 4 on `PaymentClient` adds a second pipeline inside the first. Now every retry from the outer pipeline runs the inner pipeline's retries too, and the timeouts nest. Delete the `.AddStandardResilienceHandler()` on the `PaymentClient` registration in your branch so only the default applies. (The checkpoint still has both, so expect more retry spans than you would think if you are running the checkpoint.)
@@ -193,7 +193,7 @@ Scalar still shows a single OpenAPI document; there is one `AddOpenApi()` call, 
 
 ## Stretch goals
 
-- **Exercise real service discovery.** Delete the `Payments` section from the API's `appsettings.json` (see the warning in Step 1), run under the AppHost, and confirm orders still charge.
+- **Prove discovery is doing the work.** Change `Payments:BaseUrl` in the API's `appsettings.json` to a port nothing listens on, such as `https://localhost:7999`, then run under the AppHost. Orders still charge, because the AppHost's value replaces it. Run the API standalone and the same orders fail.
 - **See EF Core in the trace.** Add the `OpenTelemetry.Instrumentation.EntityFrameworkCore` package to the API (it is prerelease, so `dotnet add package OpenTelemetry.Instrumentation.EntityFrameworkCore --prerelease`) and register it with `builder.Services.AddOpenTelemetry().WithTracing(t => t.AddEntityFrameworkCoreInstrumentation());`. Your queries then show up as spans under each request.
 - **Link the notifier to the request.** The `OrderReadyNotifier` log entry has its own trace, not the `PUT`'s, because nothing carries the trace context through the `Channel`. Add an `ActivityContext` to `OrderReadyMessage`, capture `Activity.Current?.Context` when you write the message, and in the notifier start an `Activity` with it as the parent from an `ActivitySource` named `Roastery.Api` (the name `ServiceDefaults` already listens to).
 - Replace SQLite with Postgres: `builder.AddPostgres("db").AddDatabase("roastery")` in the AppHost, `.WithReference(db)` on the API, the `Npgsql` EF Core provider, and a fresh migration. Note how little of the API changed.
@@ -204,7 +204,7 @@ Scalar still shows a single OpenAPI document; there is one `AddOpenApi()` call, 
 
 - **`dotnet new aspire-apphost` says no templates match.** Run `dotnet new install Aspire.ProjectTemplates` first.
 - **Health endpoints 404 under Aspire.** `MapDefaultEndpoints()` is missing. If `/health` returns but reports nothing about the database, you deleted the `AddDbContextCheck` registration along with the old `MapHealthChecks` lines.
-- **`payments` does not resolve.** `AddServiceDefaults()` is not called in the API (it registers service discovery), or `WithReference(payments)` is missing in the AppHost. Remember that while `Payments:BaseUrl` is set, discovery is not used at all.
+- **`payments` does not resolve.** `AddServiceDefaults()` is not called in the API (it registers service discovery), or `WithReference(payments)` is missing in the AppHost. If orders charge under Aspire only while `appsettings.json` has the right port, the `.WithEnvironment("Payments__BaseUrl", …)` line is missing and `appsettings.json` is winning (discovery resolves to the same `localhost:7281`, so the trace alone will not tell you).
 - **Far more retry spans than expected.** Both `ServiceDefaults` and your `PaymentClient` registration add a standard resilience handler. Remove the per-client one.
 - **Container exits on start, or every request fails.** Read `docker logs`. `SQLite Error 14: unable to open database file` means the connection string points somewhere the `app` user cannot write; use `/tmp`. `no such table` means `ASPNETCORE_ENVIRONMENT=Development` is missing, so migrations did not run.
 - **`/health` returns 404 in the container.** Same cause: `MapDefaultEndpoints()` only maps health endpoints in Development.
