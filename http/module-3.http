@@ -2,6 +2,7 @@
 @baseUrl = https://localhost:7181
 
 ### Identity's built-in login — works, but the token lacks our claims
+# @name identityLogin
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
@@ -13,6 +14,9 @@ POST {{baseUrl}}/api/auth/token
 Content-Type: application/json
 
 { "email": "sam@example.com", "password": "Customer1!" }
+
+###
+@identityToken = {{identityLogin.response.body.$.accessToken}}
 
 ###
 @customerToken = {{customerLogin.response.body.$.accessToken}}
@@ -51,6 +55,10 @@ Authorization: Bearer {{staffToken}}
 Content-Type: application/json
 
 { "name": "Kenya AA", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
+
+### Identity's /login token on our endpoints — expect 401 (we accept only our JWTs)
+GET {{baseUrl}}/api/orders
+Authorization: Bearer {{identityToken}}
 
 ### Place an order as customer; no customer id in the body — expect 201, order belongs to Sam
 # @name samOrder
@@ -91,3 +99,36 @@ POST {{baseUrl}}/api/auth/token
 Content-Type: application/json
 
 { "email": "sam@example.com", "password": "wrong" }
+
+### ---------- Optional: fail closed (wait a minute after the rate-limit request) ----------
+
+### Register Eve — expect 200
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "eve@example.com", "password": "Eve12345!" }
+
+### Eve's JWT: no role, no customer_id claim
+# @name eveLogin
+POST {{baseUrl}}/api/auth/token
+Content-Type: application/json
+
+{ "email": "eve@example.com", "password": "Eve12345!" }
+
+###
+@eveToken = {{eveLogin.response.body.$.accessToken}}
+
+### Eve lists orders — expect 200 with an empty page
+GET {{baseUrl}}/api/orders
+Authorization: Bearer {{eveToken}}
+
+### Eve places an order — expect 403
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{eveToken}}
+Content-Type: application/json
+
+{ "lines": [ { "productId": 1, "quantity": 1 } ] }
+
+### Eve reads Sam's order — expect 404
+GET {{baseUrl}}/api/orders/1
+Authorization: Bearer {{eveToken}}
