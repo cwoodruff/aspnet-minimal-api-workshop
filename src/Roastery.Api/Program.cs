@@ -16,6 +16,8 @@ using Roastery.Api.Services;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kestrel writes the Server header after middleware runs, so it has to be turned off here.
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 builder.Services.AddOpenApi();
 
@@ -74,9 +76,10 @@ builder.Services.AddRateLimiter(options =>
         o.PermitLimit = 5;
         o.QueueLimit = 0;
     });
+    // UseRateLimiter runs before UseAuthentication, so there is no user yet: partition by client IP.
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
         RateLimitPartition.GetSlidingWindowLimiter(
-            context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new SlidingWindowRateLimiterOptions
             {
                 Window = TimeSpan.FromSeconds(10), PermitLimit = 100, SegmentsPerWindow = 5, QueueLimit = 0
