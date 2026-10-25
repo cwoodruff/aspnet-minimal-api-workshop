@@ -173,10 +173,10 @@ dotnet user-secrets set "Jwt:SigningKey" "roastery-dev-signing-key-change-me-32-
 ```
 
 !!! note Why the checkpoint also has a key in `appsettings.Development.json`
-The committed `checkpoint-3` has the same dev key under `Jwt:SigningKey` in `appsettings.Development.json`, marked DEV ONLY, so it runs straight after `git checkout` on a machine without your secrets. User secrets override it. Never put a real key in either file.
+The committed `checkpoint-3` has a dev key under `Jwt:SigningKey` in `appsettings.Development.json`, marked DEV ONLY, so it runs straight after `git checkout` on a machine without your secrets. User secrets override it. Never put a real key in either file.
 !!!
 
-Bind the options in `Program.cs` (the `AddJwtBearer` block in Step 3 reuses the `jwt` variable):
+Bind the options in `Program.cs` (add `using Roastery.Api.Options;`). Put these two lines **above** the Step 1 `AddAuthentication` line: Step 3 replaces that line with a block that uses `jwt`, and C# will not let you use it before it is declared.
 
 ```csharp
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
@@ -609,7 +609,7 @@ Send the verification block in `module-3.http`. Every request has its expected s
 | `POST /api/products` with no token | `401` |
 | `POST /api/products` with `@customerToken` | `403` |
 | `POST /api/products` with `@staffToken` | `201` |
-| `GET /api/orders` with the Identity token from `/login` (paste it as `Authorization: Bearer …`) | `401`: our endpoints accept only our JWTs |
+| `GET /api/orders` with `@identityToken`, the token from Identity's `/login` | `401`: our endpoints accept only our JWTs |
 | `POST /api/orders` with `@customerToken`, body carries no customer id | `201`, and the order belongs to Sam (`customerId: 1`) |
 | `GET /api/orders/{that order's id}` with `@customerToken` | `200` |
 | `GET /api/orders/2` (Jordan's order) with `@customerToken` | `404` |
@@ -625,7 +625,7 @@ Why `404` rather than `403` for another customer's order? Would you make the sam
 !!!
 
 !!! Optional: fail closed (about 5 minutes; skip it if you are behind)
-Register a new account with `POST /api/auth/register` (`{ "email": "eve@example.com", "password": "Eve12345!" }`), get a token for it from `/api/auth/token`, and call the order endpoints. Eve has no role and no `customer_id` claim:
+The "Optional: fail closed" block at the bottom of `module-3.http` registers `eve@example.com`, gets her a token, and calls the order endpoints. Eve has no role and no `customer_id` claim:
 
 | Request as Eve | Expected |
 |---|---|
@@ -640,7 +640,7 @@ if (!user.IsInRole("Staff") && int.TryParse(user.FindFirstValue("customer_id"), 
     orders = orders.Where(o => o.CustomerId == cid);
 ```
 
-Eve now sees **every customer's orders**. That is OWASP API1, and it is why authorization code fails closed. Would you rather return an empty page or a `403` for the list? An alternative is a `Customer` policy (`p.RequireClaim("customer_id")`) on the order endpoints that customers use.
+Eve now sees **every customer's orders**. That is OWASP API1, and it is why authorization code fails closed. **Put the fail-closed version back before you commit.** Would you rather return an empty page or a `403` for the list? An alternative is a `Customer` policy (`p.RequireClaim("customer_id")`) on the order endpoints that customers use.
 !!!
 
 ## Stretch goals
