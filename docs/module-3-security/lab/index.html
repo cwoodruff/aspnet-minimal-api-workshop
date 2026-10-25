@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846210956826">
+
+    <!-- See retype.com -->
+    <meta name="generator" content="Retype 4.6.0">
+
+    <!-- Primary Meta Tags -->
+    <title>Lab 3: Customers and Baristas</title>
+    <meta name="title" content="Lab 3: Customers and Baristas">
+    <meta name="description" content="45 minutes · Starts from checkpoint-2 · Ends at checkpoint-3">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://docs.example.com/docs/module-3-security/lab/">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://docs.example.com/sitemap.xml">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://docs.example.com/docs/module-3-security/lab/">
+    <meta property="og:title" content="Lab 3: Customers and Baristas">
+    <meta property="og:description" content="45 minutes · Starts from checkpoint-2 · Ends at checkpoint-3">
+    <meta property="og:site_name" content="Project Name">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://docs.example.com/docs/module-3-security/lab/">
+    <meta name="twitter:title" content="Lab 3: Customers and Baristas">
+    <meta name="twitter:description" content="45 minutes · Starts from checkpoint-2 · Ends at checkpoint-3">
+
+    <!-- Alternate Markdown -->
+    <link rel="alternate" type="text/markdown" href="https://docs.example.com/docs/module-3-security/lab.md">
+
+    <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
+
+    <link href="../../../resources/css/retype.css?v=4.6.0.846210956826" rel="stylesheet">
+
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.846210956826" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.846210956826" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.846210956826" defer></script>
+</head>
+<body>
+    <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
+    <div class="absolute bottom-0 left-0" style="top: 5rem; right: 50%"></div>
+
+    <header id="retype-header" class="sticky top-0 z-30 flex w-full h-16 bg-header-bg border-b border-header-border md:h-20">
+        <div class="container relative flex items-center justify-between pr-6 grow md:justify-start">
+            <!-- Mobile menu button skeleton -->
+            <button v-cloak class="skeleton retype-mobile-menu-button flex items-center justify-center shrink-0 overflow-hidden dark:text-white focus:outline-hidden rounded-full w-10 h-10 ml-3.5 md:hidden"><svg xmlns="http://www.w3.org/2000/svg" class="mb-px shrink-0" width="24" height="24" viewBox="0 0 24 24" role="presentation" style="margin-bottom: 0px;"><g fill="currentColor"><path d="M2 4h20v2H2zM2 11h20v2H2zM2 18h20v2H2z"></path></g></svg></button>
+            <div v-cloak id="retype-sidebar-left-toggle-button"></div>
+    
+            <!-- Logo -->
+            <div class="flex items-center justify-between h-full py-2 md:w-75">
+                <div class="flex items-center px-2 md:px-6">
+                    <a id="retype-branding-logo" href="https://docs.example.com/" class="flex items-center leading-snug text-2xl">
+                        <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Project Name</span>
+                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">Docs</span>
+                </div>
+    
+                <span class="hidden h-8 border-r md:inline-block border-base-border"></span>
+            </div>
+    
+            <div class="flex justify-between md:grow">
+                <!-- Top Nav -->
+                <nav id="retype-header-nav" class="hidden md:flex">
+                    <ul class="flex flex-col mb-4 md:pl-16 md:mb-0 md:flex-row md:items-center">
+                        <li class="mr-6">
+                            <a class="py-2 md:mb-0 inline-flex items-center text-sm whitespace-nowrap transition-colors duration-200 ease-linear md:text-header-text font-header-text hover:text-header-text-hover" href="../../../docs/">Docs</a>
+                        </li>
+    
+                    </ul>
+                </nav>
+    
+                <div v-cloak class="flex justify-end grow">
+                    <div id="retype-mobile-search-button"></div>
+                    <doc-search-desktop></doc-search-desktop>
+    
+                    <doc-theme-switch class="lg:ml-2"></doc-theme-switch>
+                    <doc-history></doc-history>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <div id="retype-container" class="container relative flex bg-white">
+        <!-- Sidebar Skeleton -->
+        <div v-cloak class="fixed flex flex-col shrink-0 duration-300 ease-in-out bg-sidebar-left-bg border-sidebar-left-border sidebar top-20 w-75 border-r h-screen md:sticky transition-transform skeleton">
+        
+            <div class="flex items-center h-16 px-6">
+                <input id="retype-filter-input-mock" class="w-full h-10 pl-8 px-3 py-2 transition-colors duration-200 ease-linear bg-filter-bg border border-filter-border rounded-lg shadow-none md:text-sm hover:border-filter-border-hover focus:outline-hidden focus:border-filter-border-focus placeholder-filter-placeholder" type="text">
+            </div>
+        
+            <div class="pl-6 mt-1 mb-4">
+                <div class="w-32 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-48 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-40 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-32 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-48 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-40 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+            </div>
+        
+            <div class="shrink-0 mt-auto bg-transparent dark:border-base-border">
+                <a class="flex items-center justify-center flex-nowrap h-16 text-gray-350 dark:text-dark-400 hover:text-gray-600 dark:hover:text-dark-300 transition-colors duration-150 ease-in docs-powered-by" target="_blank" href="https://retype.com/" rel="noopener">
+                    <span class="text-xs whitespace-nowrap">Powered by</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="ml-2" fill="currentColor" width="96" height="20" overflow="visible"><path d="M0 0v20h13.59V0H0zm11.15 17.54H2.44V2.46h8.71v15.08zM15.8 20h2.44V4.67L15.8 2.22zM20.45 6.89V20h2.44V9.34z"/><g><path d="M40.16 8.44c0 1.49-.59 2.45-1.75 2.88l2.34 3.32h-2.53l-2.04-2.96h-1.43v2.96h-2.06V5.36h3.5c1.43 0 2.46.24 3.07.73s.9 1.27.9 2.35zm-2.48 1.1c.26-.23.38-.59.38-1.09 0-.5-.13-.84-.4-1.03s-.73-.28-1.39-.28h-1.54v2.75h1.5c.72 0 1.2-.12 1.45-.35zM51.56 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92h4.74v1.83h-6.79V5.36h6.64zM60.09 7.15v7.48h-2.06V7.15h-2.61V5.36h7.28v1.79h-2.61zM70.81 14.64h-2.06v-3.66l-3.19-5.61h2.23l1.99 3.45 1.99-3.45H74l-3.19 5.61v3.66zM83.99 6.19c.65.55.97 1.4.97 2.55s-.33 1.98-1 2.51-1.68.8-3.04.8h-1.23v2.59h-2.06V5.36h3.26c1.42 0 2.45.28 3.1.83zm-1.51 3.65c.25-.28.37-.69.37-1.22s-.16-.92-.48-1.14c-.32-.23-.82-.34-1.5-.34H79.7v3.12h1.38c.68 0 1.15-.14 1.4-.42zM95.85 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92H96v1.83h-6.79V5.36h6.64z"/></g></svg>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Sidebar component -->
+        <doc-sidebar v-cloak>
+            <template #sidebar-footer>
+                <div class="shrink-0 mt-auto border-t md:bg-transparent md:border-none dark:border-base-border">
+        
+                    <div class="py-3 px-6 md:hidden border-b dark:border-base-border">
+                        <nav>
+                            <ul class="flex flex-wrap justify-center items-center">
+                                <li class="mr-6">
+                                    <a class="block py-1 inline-flex items-center text-sm whitespace-nowrap transition-colors duration-200 ease-linear md:text-header-text font-header-text hover:text-header-text-hover" href="../../../docs/">Docs</a>
+                                </li>
+        
+                            </ul>
+                        </nav>
+                    </div>
+        
+                    <a class="flex items-center justify-center flex-nowrap h-16 text-gray-350 dark:text-dark-400 hover:text-gray-600 dark:hover:text-dark-300 transition-colors duration-150 ease-in docs-powered-by" target="_blank" href="https://retype.com/" rel="noopener">
+                        <span class="text-xs whitespace-nowrap">Powered by</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="ml-2" fill="currentColor" width="96" height="20" overflow="visible"><path d="M0 0v20h13.59V0H0zm11.15 17.54H2.44V2.46h8.71v15.08zM15.8 20h2.44V4.67L15.8 2.22zM20.45 6.89V20h2.44V9.34z"/><g><path d="M40.16 8.44c0 1.49-.59 2.45-1.75 2.88l2.34 3.32h-2.53l-2.04-2.96h-1.43v2.96h-2.06V5.36h3.5c1.43 0 2.46.24 3.07.73s.9 1.27.9 2.35zm-2.48 1.1c.26-.23.38-.59.38-1.09 0-.5-.13-.84-.4-1.03s-.73-.28-1.39-.28h-1.54v2.75h1.5c.72 0 1.2-.12 1.45-.35zM51.56 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92h4.74v1.83h-6.79V5.36h6.64zM60.09 7.15v7.48h-2.06V7.15h-2.61V5.36h7.28v1.79h-2.61zM70.81 14.64h-2.06v-3.66l-3.19-5.61h2.23l1.99 3.45 1.99-3.45H74l-3.19 5.61v3.66zM83.99 6.19c.65.55.97 1.4.97 2.55s-.33 1.98-1 2.51-1.68.8-3.04.8h-1.23v2.59h-2.06V5.36h3.26c1.42 0 2.45.28 3.1.83zm-1.51 3.65c.25-.28.37-.69.37-1.22s-.16-.92-.48-1.14c-.32-.23-.82-.34-1.5-.34H79.7v3.12h1.38c.68 0 1.15-.14 1.4-.42zM95.85 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92H96v1.83h-6.79V5.36h6.64z"/></g></svg>
+                    </a>
+                </div>
+            </template>
+        </doc-sidebar>
+
+        <div class="grow min-w-0 bg-body-bg">
+            <!-- Render "toolbar" template here on api pages --><!-- Render page content -->
+<div class="flex">
+    <div id="retype-main" class="min-w-0 p-4 grow md:px-16">
+        <main class="relative pb-12 lg:pt-2">
+            <div class="relative retype-markdown" id="retype-content">
+                <!-- Rendered if sidebar right is enabled -->
+                <div id="retype-sidebar-right-toggle"></div>
+                <doc-page-actions></doc-page-actions>
+
+                <!-- Page content  -->
+<h1 id="lab-3-customers-and-baristas">Lab 3: Customers and Baristas</h1>
+<p><strong>45 minutes</strong> · Starts from <code translate="no" v-pre>checkpoint-2</code> · Ends at <code translate="no" v-pre>checkpoint-3</code></p>
+<p>You add real users, issue tokens, and lock down every endpoint so customers and staff can each do exactly what they should.</p>
+<h2 id="step-1-identity-with-the-ef-core-store">Step 1: Identity with the EF Core store</h2>
+<p>Every command in this lab runs in <code translate="no" v-pre>src/Roastery.Api</code>. Pin the versions so they match the rest of the project:</p>
+<div id="step-1-identity-with-the-ef-core-store-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">cd src/Roastery.Api
+dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 10.0.11
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.0.11
+dotnet add package System.IdentityModel.Tokens.Jwt --version 8.22.0</code></pre>
+</doc-codeblock></div>
+<p>Create <code translate="no" v-pre>Models/RoasteryUser.cs</code>:</p>
+<div id="step-1-identity-with-the-ef-core-store-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using Microsoft.AspNetCore.Identity;
+
+namespace Roastery.Api.Models;
+
+public class RoasteryUser : IdentityUser
+{
+    /// &lt;summary&gt;Links a login to a Customer row; null for staff.&lt;/summary&gt;
+    public int? CustomerId { get; set; }
+}</code></pre>
+</doc-codeblock></div>
+<p>Change <code translate="no" v-pre>Data/RoasteryDbContext.cs</code> to inherit from <code translate="no" v-pre>IdentityDbContext&lt;RoasteryUser&gt;</code>. Only the <code translate="no" v-pre>using</code> and the base class change; keep the <code translate="no" v-pre>base.OnModelCreating</code> call, because Identity configures its tables there:</p>
+<div id="step-1-identity-with-the-ef-core-store-code-3" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Roastery.Api.Models;
+
+namespace Roastery.Api.Data;
+
+public class RoasteryDbContext(DbContextOptions&lt;RoasteryDbContext&gt; options)
+    : IdentityDbContext&lt;RoasteryUser&gt;(options)
+{
+    // DbSets and OnModelCreating unchanged from Lab 2
+}</code></pre>
+</doc-codeblock></div>
+<p>Register Identity in <code translate="no" v-pre>Program.cs</code>, after the exception handlers (add <code translate="no" v-pre>using Microsoft.AspNetCore.Identity;</code> and <code translate="no" v-pre>using Roastery.Api.Models;</code>):</p>
+<div id="step-1-identity-with-the-ef-core-store-code-4" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddIdentityCore&lt;RoasteryUser&gt;(o =&gt; o.User.RequireUniqueEmail = true)
+    .AddRoles&lt;IdentityRole&gt;()
+    .AddEntityFrameworkStores&lt;RoasteryDbContext&gt;()
+    .AddApiEndpoints();
+
+// Identity's /login signs in through its own bearer-token scheme. Step 3 makes JWT the default.
+builder.Services.AddAuthentication().AddBearerToken(IdentityConstants.BearerScheme);</code></pre>
+</doc-codeblock></div>
+<p>Do not skip the <code translate="no" v-pre>AddAuthentication</code> line. <code translate="no" v-pre>AddIdentityCore().AddApiEndpoints()</code> registers a sign-in manager that needs authentication services, and in Development the app validates every registration at startup: without the line, both the migration below and <code translate="no" v-pre>dotnet run</code> fail with <code translate="no" v-pre>Some services are not able to be constructed (... ISecurityStampValidator ...)</code>.</p>
+<p>Add the migration:</p>
+<div id="step-1-identity-with-the-ef-core-store-code-5" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet ef migrations add AddIdentity</code></pre>
+</doc-codeblock></div>
+<p>You do not need <code translate="no" v-pre>dotnet ef database update</code>: the Development startup block from Lab 2 already calls <code translate="no" v-pre>db.Database.MigrateAsync()</code>, so the Identity tables appear the next time you run the app.</p>
+<p>Now seed a <code translate="no" v-pre>Staff</code> role and three users (passwords are in <code translate="no" v-pre>src/README.md</code>): <code translate="no" v-pre>barista@roastery.dev</code> in <code translate="no" v-pre>Staff</code>, and <code translate="no" v-pre>sam@example.com</code> and <code translate="no" v-pre>jordan@example.com</code> linked to their customer rows. Create <code translate="no" v-pre>Auth/IdentitySeed.cs</code>:</p>
+<doc-panel id="authidentityseedcs" collapsed>
+    <template #title><code translate="no" v-pre>Auth/IdentitySeed.cs</code></template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Roastery.Api.Data;
+using Roastery.Api.Models;
+
+namespace Roastery.Api.Auth;
+
+/// &lt;summary&gt;Creates the Staff role and the three workshop accounts.&lt;/summary&gt;
+public static class IdentitySeed
+{
+    public static async Task RunAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        var roles = services.GetRequiredService&lt;RoleManager&lt;IdentityRole&gt;&gt;();
+        var users = services.GetRequiredService&lt;UserManager&lt;RoasteryUser&gt;&gt;();
+        var db = services.GetRequiredService&lt;RoasteryDbContext&gt;();
+
+        if (!await roles.RoleExistsAsync(&quot;Staff&quot;))
+            await roles.CreateAsync(new IdentityRole(&quot;Staff&quot;));
+
+        await EnsureUser(users, &quot;barista@roastery.dev&quot;, &quot;Barista1!&quot;, role: &quot;Staff&quot;);
+
+        var sam = await db.Customers.FirstOrDefaultAsync(c =&gt; c.Email == &quot;sam@example.com&quot;, ct);
+        var jordan = await db.Customers.FirstOrDefaultAsync(c =&gt; c.Email == &quot;jordan@example.com&quot;, ct);
+        await EnsureUser(users, &quot;sam@example.com&quot;, &quot;Customer1!&quot;, customerId: sam?.Id);
+        await EnsureUser(users, &quot;jordan@example.com&quot;, &quot;Customer1!&quot;, customerId: jordan?.Id);
+    }
+
+    private static async Task EnsureUser(
+        UserManager&lt;RoasteryUser&gt; users, string email, string password, string? role = null, int? customerId = null)
+    {
+        if (await users.FindByEmailAsync(email) is not null) return;
+
+        var user = new RoasteryUser { UserName = email, Email = email, EmailConfirmed = true, CustomerId = customerId };
+        var result = await users.CreateAsync(user, password);
+        if (result.Succeeded &amp;&amp; role is not null)
+            await users.AddToRoleAsync(user, role);
+    }
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>Call it right after the existing seed, inside the Development block (add <code translate="no" v-pre>using Roastery.Api.Auth;</code>):</p>
+<div id="step-1-identity-with-the-ef-core-store-code-6" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">await db.Database.MigrateAsync();
+await Seed.RunAsync(db);
+await IdentitySeed.RunAsync(scope.ServiceProvider);</code></pre>
+</doc-codeblock></div>
+<p>It must run after <code translate="no" v-pre>Seed.RunAsync</code>, because it looks up the customer rows to link Sam and Jordan.</p>
+<p>Map Identity&#x27;s endpoints under <code translate="no" v-pre>/api/auth</code>. Put the group in a variable; you add our own token endpoint and the rate limit to the same group in later steps:</p>
+<div id="step-1-identity-with-the-ef-core-store-code-7" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var auth = app.MapGroup(&quot;/api/auth&quot;).WithTags(&quot;Auth&quot;);
+auth.MapIdentityApi&lt;RoasteryUser&gt;();</code></pre>
+</doc-codeblock></div>
+<p>Run the app and open Scalar: you now have <code translate="no" v-pre>/api/auth/register</code>, <code translate="no" v-pre>/login</code>, <code translate="no" v-pre>/refresh</code>, <code translate="no" v-pre>/manage/info</code>, and more.</p>
+<p>Send the first request in <code translate="no" v-pre>module-3.http</code>, <code translate="no" v-pre>POST /api/auth/login</code>. It returns <code translate="no" v-pre>200</code> with an opaque Identity token (<code translate="no" v-pre>CfDJ8…</code>, not a three-part JWT). Copy it: in Step 6 you will see the locked-down endpoints reject it with <code translate="no" v-pre>401</code>, because they only accept the JWTs from <code translate="no" v-pre>POST /api/auth/token</code>, which you build next.</p>
+<h2 id="step-2-issue-a-jwt-with-roles-and-customer-id">Step 2: Issue a JWT with roles and customer id</h2>
+<p>Create <code translate="no" v-pre>Options/JwtOptions.cs</code>:</p>
+<div id="step-2-issue-a-jwt-with-roles-and-customer-id-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">namespace Roastery.Api.Options;
+
+public class JwtOptions
+{
+    public const string SectionName = &quot;Jwt&quot;;
+    public string Issuer { get; set; } = &quot;roastery&quot;;
+    public string Audience { get; set; } = &quot;roastery&quot;;
+    public string SigningKey { get; set; } = &quot;&quot;;
+    public int LifetimeMinutes { get; set; } = 60;
+}</code></pre>
+</doc-codeblock></div>
+<p>Add the non-secret settings to <code translate="no" v-pre>appsettings.json</code>:</p>
+<div id="step-2-issue-a-jwt-with-roles-and-customer-id-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-json"><code v-pre class="language-json">&quot;Jwt&quot;: {
+  &quot;Issuer&quot;: &quot;roastery&quot;,
+  &quot;Audience&quot;: &quot;roastery&quot;,
+  &quot;LifetimeMinutes&quot;: 60
+}</code></pre>
+</doc-codeblock></div>
+<p>Put the key in user secrets. Run these in <code translate="no" v-pre>src/Roastery.Api</code>; <code translate="no" v-pre>init</code> adds a <code translate="no" v-pre>UserSecretsId</code> to the <code translate="no" v-pre>.csproj</code>:</p>
+<div id="step-2-issue-a-jwt-with-roles-and-customer-id-code-3" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet user-secrets init
+dotnet user-secrets set &quot;Jwt:SigningKey&quot; &quot;roastery-dev-signing-key-change-me-32-bytes&quot;</code></pre>
+</doc-codeblock></div>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>note Why the checkpoint also has a key in <code translate="no" v-pre>appsettings.Development.json</code></h5>
+<p>The committed <code translate="no" v-pre>checkpoint-3</code> has a dev key under <code translate="no" v-pre>Jwt:SigningKey</code> in <code translate="no" v-pre>appsettings.Development.json</code>, marked DEV ONLY, so it runs straight after <code translate="no" v-pre>git checkout</code> on a machine without your secrets. User secrets override it. Never put a real key in either file.</p>
+        </div>
+    </div>
+</div>
+<p>Bind the options in <code translate="no" v-pre>Program.cs</code> (add <code translate="no" v-pre>using Roastery.Api.Options;</code>). Put these two lines <strong>above</strong> the Step 1 <code translate="no" v-pre>AddAuthentication</code> line: Step 3 replaces that line with a block that uses <code translate="no" v-pre>jwt</code>, and C# will not let you use it before it is declared.</p>
+<div id="step-2-issue-a-jwt-with-roles-and-customer-id-code-4" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.Configure&lt;JwtOptions&gt;(builder.Configuration.GetSection(JwtOptions.SectionName));
+var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get&lt;JwtOptions&gt;() ?? new JwtOptions();</code></pre>
+</doc-codeblock></div>
+<p>Create <code translate="no" v-pre>Endpoints/AuthEndpoints.cs</code>. It holds the request and response records, a <code translate="no" v-pre>MapTokenEndpoint</code> extension on the auth group, and the <code translate="no" v-pre>IssueToken</code> handler from the concepts page. The response property must be <code translate="no" v-pre>AccessToken</code>; the <code translate="no" v-pre>.http</code> file reads <code translate="no" v-pre>$.accessToken</code>.</p>
+<doc-panel id="endpointsauthendpointscs" collapsed>
+    <template #title><code translate="no" v-pre>Endpoints/AuthEndpoints.cs</code></template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Roastery.Api.Models;
+using Roastery.Api.Options;
+
+namespace Roastery.Api.Endpoints;
+
+public record TokenRequest(string Email, string Password);
+public record TokenResponse(string AccessToken, string TokenType = &quot;Bearer&quot;);
+
+public static class AuthEndpoints
+{
+    public static RouteGroupBuilder MapTokenEndpoint(this RouteGroupBuilder group)
+    {
+        group.MapPost(&quot;/token&quot;, IssueToken).WithName(&quot;IssueToken&quot;)
+             .WithSummary(&quot;Exchange credentials for a JWT carrying role and customer_id claims.&quot;);
+        return group;
+    }
+
+    static async Task&lt;Results&lt;Ok&lt;TokenResponse&gt;, UnauthorizedHttpResult&gt;&gt; IssueToken(
+        TokenRequest request, UserManager&lt;RoasteryUser&gt; users, IOptions&lt;JwtOptions&gt; jwtOptions)
+    {
+        var user = await users.FindByEmailAsync(request.Email);
+        if (user is null || !await users.CheckPasswordAsync(user, request.Password))
+            return TypedResults.Unauthorized();
+
+        var jwt = jwtOptions.Value;
+        var roles = await users.GetRolesAsync(user);
+
+        var claims = new List&lt;Claim&gt;
+        {
+            new(JwtRegisteredClaimNames.Sub, user.Id),
+            new(JwtRegisteredClaimNames.Email, user.Email!),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+        };
+        if (user.CustomerId is int cid) claims.Add(new Claim(&quot;customer_id&quot;, cid.ToString()));
+        claims.AddRange(roles.Select(r =&gt; new Claim(ClaimTypes.Role, r)));
+
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey));
+        var token = new JwtSecurityToken(
+            issuer: jwt.Issuer, audience: jwt.Audience, claims: claims,
+            expires: DateTime.UtcNow.AddMinutes(jwt.LifetimeMinutes),
+            signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+
+        var encoded = new JwtSecurityTokenHandler().WriteToken(token);
+        return TypedResults.Ok(new TokenResponse(encoded));
+    }
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>Add it to the auth group (add <code translate="no" v-pre>using Roastery.Api.Endpoints;</code> if it is not already there):</p>
+<div id="step-2-issue-a-jwt-with-roles-and-customer-id-code-5" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var auth = app.MapGroup(&quot;/api/auth&quot;).WithTags(&quot;Auth&quot;);
+auth.MapIdentityApi&lt;RoasteryUser&gt;();
+auth.MapTokenEndpoint();</code></pre>
+</doc-codeblock></div>
+<p>Restart and send the two <code translate="no" v-pre>token</code> requests in the <code translate="no" v-pre>.http</code> file, one per seed user. Each returns:</p>
+<div id="step-2-issue-a-jwt-with-roles-and-customer-id-code-6" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-json"><code v-pre class="language-json">{ &quot;accessToken&quot;: &quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…&quot;, &quot;tokenType&quot;: &quot;Bearer&quot; }</code></pre>
+</doc-codeblock></div>
+<p>The file captures each token into a variable (<code translate="no" v-pre>@customerToken</code>, <code translate="no" v-pre>@staffToken</code>) that later requests use automatically. Paste one token into <a href="https://jwt.io">jwt.io</a> and confirm the claims: Sam&#x27;s token has <code translate="no" v-pre>customer_id: &quot;1&quot;</code>; the barista&#x27;s has the role claim (it appears under the long <code translate="no" v-pre>http://schemas.microsoft.com/ws/2008/06/identity/claims/role</code> name) and no <code translate="no" v-pre>customer_id</code>.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning If the captured token is empty</h5>
+<p>Some editors do not resolve <code translate="no" v-pre>{{customerLogin.response.body.$.accessToken}}</code> (or lose it after a restart). If later requests return <code translate="no" v-pre>401</code> and the variable looks empty, copy the <code translate="no" v-pre>accessToken</code> value from the response and paste it directly: <code translate="no" v-pre>@customerToken = eyJhbGci…</code>. Do the same for <code translate="no" v-pre>@staffToken</code>.</p>
+        </div>
+    </div>
+</div>
+<h2 id="step-3-validate-tokens-and-declare-policies">Step 3: Validate tokens and declare policies</h2>
+<p>Replace the Step 1 <code translate="no" v-pre>builder.Services.AddAuthentication().AddBearerToken(...)</code> line with the <code translate="no" v-pre>AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(...).AddBearerToken(IdentityConstants.BearerScheme)</code> block from the concepts page (it uses the <code translate="no" v-pre>jwt</code> variable from Step 2). JWT is now the default scheme, and <code translate="no" v-pre>/login</code> keeps working because its scheme is still registered. Then add the policies:</p>
+<div id="step-3-validate-tokens-and-declare-policies-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(&quot;Staff&quot;, p =&gt; p.RequireRole(&quot;Staff&quot;))
+    .AddPolicy(&quot;OwnsOrder&quot;, p =&gt; p.AddRequirements(new OwnsOrderRequirement()));
+builder.Services.AddScoped&lt;IAuthorizationHandler, OwnsOrderHandler&gt;();</code></pre>
+</doc-codeblock></div>
+<p>Put <code translate="no" v-pre>OwnsOrderRequirement</code> and the <code translate="no" v-pre>OwnsOrderHandler</code> from the concepts page in <code translate="no" v-pre>Auth/OwnsOrder.cs</code> (namespace <code translate="no" v-pre>Roastery.Api.Auth</code>; <code translate="no" v-pre>using System.Security.Claims;</code>, <code translate="no" v-pre>using Microsoft.AspNetCore.Authorization;</code>, <code translate="no" v-pre>using Roastery.Api.Models;</code>). The requirement is a one-liner: <code translate="no" v-pre>public class OwnsOrderRequirement : IAuthorizationRequirement;</code>.</p>
+<p><code translate="no" v-pre>Program.cs</code> now needs these usings at the top:</p>
+<div id="step-3-validate-tokens-and-declare-policies-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;</code></pre>
+</doc-codeblock></div>
+<p>Then add the two <code translate="no" v-pre>Use</code> calls. Step 5 adds the rest of the pipeline, so the full order is shown there.</p>
+<div id="step-3-validate-tokens-and-declare-policies-code-3" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">app.UseAuthentication();
+app.UseAuthorization();</code></pre>
+</doc-codeblock></div>
+<h2 id="step-4-lock-it-down">Step 4: Lock it down</h2>
+<p>Restructure <code translate="no" v-pre>ProductEndpoints</code> into two groups that share a prefix. Keep the timing filter and the endpoint names from Lab 2: <code translate="no" v-pre>CreateProduct</code> returns <code translate="no" v-pre>CreatedAtRoute(..., &quot;GetProduct&quot;, ...)</code>, which fails if <code translate="no" v-pre>GetProduct</code> loses its name.</p>
+<div id="step-4-lock-it-down-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public static IEndpointRouteBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
+{
+    var products = app.MapGroup(&quot;/api/products&quot;).WithTags(&quot;Products&quot;);
+    products.AddEndpointFilter(TimingFilter); // the Lab 2 filter, moved into a static method
+
+    products.MapGet(&quot;/&quot;, GetProducts).WithName(&quot;GetProducts&quot;)
+            .WithSummary(&quot;List products, optionally filtered by roast and stock.&quot;);
+    products.MapGet(&quot;/{id:int}&quot;, GetProduct).WithName(&quot;GetProduct&quot;);
+
+    // Staff-only writes. Any endpoint added to this sub-group later is protected by default.
+    var staff = products.MapGroup(&quot;/&quot;).RequireAuthorization(&quot;Staff&quot;);
+    staff.MapPost(&quot;/&quot;, CreateProduct).WithName(&quot;CreateProduct&quot;);
+    staff.MapPut(&quot;/{id:int}&quot;, UpdateProduct).WithName(&quot;UpdateProduct&quot;);
+    staff.MapDelete(&quot;/{id:int}&quot;, DeleteProduct).WithName(&quot;DeleteProduct&quot;);
+
+    return app;
+}</code></pre>
+</doc-codeblock></div>
+<p><code translate="no" v-pre>UpdateProduct</code> and <code translate="no" v-pre>DeleteProduct</code> are new. They need two more methods on the catalog:</p>
+<doc-panel id="update-and-delete-handlers-and-catalog-methods" collapsed>
+    <template #title>Update and delete: handlers and catalog methods</template>
+<p>Add to <code translate="no" v-pre>Services/IProductCatalog.cs</code>:</p>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">Task&lt;Product?&gt; UpdateAsync(int id, CreateProductRequest request, CancellationToken ct);
+Task&lt;bool&gt; RemoveAsync(int id, CancellationToken ct);</code></pre>
+</doc-codeblock></div>
+<p>Implement them in <code translate="no" v-pre>Services/EfProductCatalog.cs</code>. These load a <em>tracked</em> entity (no <code translate="no" v-pre>AsNoTracking</code>) so <code translate="no" v-pre>SaveChangesAsync</code> sees the change:</p>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public async Task&lt;Product?&gt; UpdateAsync(int id, CreateProductRequest request, CancellationToken ct)
+{
+    var product = await db.Products.FirstOrDefaultAsync(p =&gt; p.Id == id, ct);
+    if (product is null) return null;
+
+    product.Name = request.Name;
+    product.Roast = Enum.Parse&lt;Roast&gt;(request.Roast, true);
+    product.Price = request.Price;
+    product.StockQuantity = request.StockQuantity;
+    await db.SaveChangesAsync(ct);
+    return product;
+}
+
+public async Task&lt;bool&gt; RemoveAsync(int id, CancellationToken ct)
+{
+    var product = await db.Products.FirstOrDefaultAsync(p =&gt; p.Id == id, ct);
+    if (product is null) return false;
+    db.Products.Remove(product);
+    await db.SaveChangesAsync(ct);
+    return true;
+}</code></pre>
+</doc-codeblock></div>
+<p>Add the handlers to <code translate="no" v-pre>Endpoints/ProductEndpoints.cs</code>:</p>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">static async Task&lt;Results&lt;Ok&lt;ProductDto&gt;, NotFound&gt;&gt; UpdateProduct(
+    int id, CreateProductRequest request, IProductCatalog catalog, CancellationToken ct)
+{
+    var updated = await catalog.UpdateAsync(id, request, ct);
+    return updated is null ? TypedResults.NotFound() : TypedResults.Ok(updated.ToDto());
+}
+
+static async Task&lt;Results&lt;NoContent, NotFound&gt;&gt; DeleteProduct(
+    int id, IProductCatalog catalog, CancellationToken ct)
+{
+    var removed = await catalog.RemoveAsync(id, ct);
+    return removed ? TypedResults.NoContent() : TypedResults.NotFound();
+}</code></pre>
+</doc-codeblock></div>
+<p>And the Lab 2 inline filter becomes a named method in the same class:</p>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">static async ValueTask&lt;object?&gt; TimingFilter(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+{
+    var sw = Stopwatch.StartNew();
+    var result = await next(context);
+    context.HttpContext.Response.Headers[&quot;X-Elapsed-Ms&quot;] = sw.ElapsedMilliseconds.ToString();
+    return result;
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>Replace <code translate="no" v-pre>Endpoints/OrderEndpoints.cs</code> with the version below. Read it rather than retyping it; the changes from Lab 2 are:</p>
+<ul>
+<li>The whole group gets <code translate="no" v-pre>.RequireAuthorization()</code> (any authenticated user).</li>
+<li><code translate="no" v-pre>PUT /{id}/status</code> additionally gets <code translate="no" v-pre>.RequireAuthorization(&quot;Staff&quot;)</code>.</li>
+<li><code translate="no" v-pre>ListOrders</code> and <code translate="no" v-pre>CreateOrder</code> take a <code translate="no" v-pre>ClaimsPrincipal user</code> parameter. <code translate="no" v-pre>CreateOrder</code> reads <code translate="no" v-pre>customer_id</code> from it instead of the hard-coded <code translate="no" v-pre>CustomerId = 1</code>, and returns <code translate="no" v-pre>403</code> (<code translate="no" v-pre>ForbidHttpResult</code> joins its return type) when the claim is missing.</li>
+<li><code translate="no" v-pre>GetOrder</code> uses <code translate="no" v-pre>IAuthorizationService</code> with the <code translate="no" v-pre>OwnsOrder</code> policy, and answers <code translate="no" v-pre>404</code> rather than <code translate="no" v-pre>403</code> for someone else&#x27;s order.</li>
+<li><code translate="no" v-pre>ListOrders</code> filters to the caller&#x27;s own orders unless the caller is <code translate="no" v-pre>Staff</code>, and returns an empty page when there is no <code translate="no" v-pre>customer_id</code> at all.</li>
+</ul>
+<doc-panel id="endpointsorderendpointscs" collapsed>
+    <template #title><code translate="no" v-pre>Endpoints/OrderEndpoints.cs</code></template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
+using Roastery.Api.Contracts;
+using Roastery.Api.Data;
+using Roastery.Api.Domain;
+using Roastery.Api.Models;
+
+namespace Roastery.Api.Endpoints;
+
+public static class OrderEndpoints
+{
+    public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder app)
+    {
+        // The whole group requires an authenticated caller.
+        var group = app.MapGroup(&quot;/api/orders&quot;).WithTags(&quot;Orders&quot;).RequireAuthorization();
+
+        group.MapGet(&quot;/&quot;, ListOrders).WithName(&quot;ListOrders&quot;).WithSummary(&quot;List orders, paged.&quot;);
+        group.MapGet(&quot;/{id:int}&quot;, GetOrder).WithName(&quot;GetOrder&quot;);
+        group.MapPost(&quot;/&quot;, CreateOrder).WithName(&quot;CreateOrder&quot;).WithSummary(&quot;Place an order.&quot;);
+
+        // Advancing an order's status is staff-only.
+        group.MapPut(&quot;/{id:int}/status&quot;, ChangeStatus).WithName(&quot;ChangeOrderStatus&quot;)
+             .RequireAuthorization(&quot;Staff&quot;)
+             .WithSummary(&quot;Advance an order through its lifecycle (staff only).&quot;);
+
+        return app;
+    }
+
+    static async Task&lt;Ok&lt;PagedResult&lt;OrderSummaryDto&gt;&gt;&gt; ListOrders(
+        [AsParameters] OrderQuery query, ClaimsPrincipal user, RoasteryDbContext db, CancellationToken ct)
+    {
+        var page = Math.Max(1, query.Page);
+        var pageSize = Math.Clamp(query.PageSize, 1, 100);
+        OrderStatus? status = Enum.TryParse&lt;OrderStatus&gt;(query.Status, true, out var s) ? s : null;
+
+        var orders = db.Orders.AsNoTracking()
+            .Where(o =&gt; status == null || o.Status == status);
+
+        // Customers see only their own orders; staff see everything.
+        if (!user.IsInRole(&quot;Staff&quot;))
+        {
+            // Fail closed: an account with no customer record (e.g. fresh from /register) sees nothing, not everything.
+            if (!int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var cid))
+                return TypedResults.Ok(new PagedResult&lt;OrderSummaryDto&gt;([], page, pageSize, 0));
+            orders = orders.Where(o =&gt; o.CustomerId == cid);
+        }
+
+        var ordered = orders.OrderByDescending(o =&gt; o.PlacedAt);
+        var total = await ordered.CountAsync(ct);
+        var items = await ordered
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(o =&gt; new OrderSummaryDto(o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))
+            .ToListAsync(ct);
+
+        return TypedResults.Ok(new PagedResult&lt;OrderSummaryDto&gt;(items, page, pageSize, total));
+    }
+
+    static async Task&lt;Results&lt;Ok&lt;OrderDto&gt;, NotFound&gt;&gt; GetOrder(
+        int id, ClaimsPrincipal user, RoasteryDbContext db, IAuthorizationService auth, CancellationToken ct)
+    {
+        var order = await db.Orders.AsNoTracking().Include(o =&gt; o.Lines).FirstOrDefaultAsync(o =&gt; o.Id == id, ct);
+        if (order is null) return TypedResults.NotFound();
+
+        var result = await auth.AuthorizeAsync(user, order, &quot;OwnsOrder&quot;);
+        // A customer asking for someone else's order gets 404, not 403: a 403 would confirm it exists.
+        return result.Succeeded ? TypedResults.Ok(order.ToDto()) : TypedResults.NotFound();
+    }
+
+    static async Task&lt;Results&lt;CreatedAtRoute&lt;OrderDto&gt;, ValidationProblem, ForbidHttpResult&gt;&gt; CreateOrder(
+        CreateOrderRequest request, ClaimsPrincipal user, RoasteryDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        // Identity comes from the token, never the request body (OWASP API1). No customer record, no orders.
+        if (!int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var customerId))
+            return TypedResults.Forbid();
+
+        var ids = request.Lines.Select(l =&gt; l.ProductId).ToList();
+        var products = await db.Products.Where(p =&gt; ids.Contains(p.Id)).ToDictionaryAsync(p =&gt; p.Id, ct);
+
+        var errors = new Dictionary&lt;string, string[]&gt;();
+        foreach (var (line, i) in request.Lines.Select((l, i) =&gt; (l, i)))
+        {
+            if (!products.TryGetValue(line.ProductId, out var product))
+                errors[$&quot;Lines[{i}].ProductId&quot;] = [&quot;Unknown product.&quot;];
+            else if (product.StockQuantity &lt; line.Quantity)
+                errors[$&quot;Lines[{i}].Quantity&quot;] = [$&quot;Only {product.StockQuantity} in stock.&quot;];
+        }
+        if (errors.Count &gt; 0) return TypedResults.ValidationProblem(errors);
+
+        var order = new Order
+        {
+            CustomerId = customerId,
+            PlacedAt = clock.GetUtcNow(),
+            Lines = request.Lines.Select(l =&gt; new OrderLine
+            {
+                ProductId = l.ProductId, Quantity = l.Quantity, UnitPrice = products[l.ProductId].Price
+            }).ToList()
+        };
+        order.Total = order.Lines.Sum(l =&gt; l.Quantity * l.UnitPrice);
+        foreach (var line in order.Lines) products[line.ProductId].StockQuantity -= line.Quantity;
+
+        db.Orders.Add(order);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.CreatedAtRoute(order.ToDto(), &quot;GetOrder&quot;, new { id = order.Id });
+    }
+
+    static async Task&lt;Results&lt;Ok&lt;OrderDto&gt;, NotFound, ValidationProblem&gt;&gt; ChangeStatus(
+        int id, ChangeOrderStatusRequest request, RoasteryDbContext db, CancellationToken ct)
+    {
+        if (!Enum.TryParse&lt;OrderStatus&gt;(request.Status, true, out var target))
+            return TypedResults.ValidationProblem(new Dictionary&lt;string, string[]&gt;
+            {
+                [nameof(request.Status)] = [$&quot;Unknown status '{request.Status}'.&quot;]
+            });
+
+        var order = await db.Orders.Include(o =&gt; o.Lines).FirstOrDefaultAsync(o =&gt; o.Id == id, ct);
+        if (order is null) return TypedResults.NotFound();
+
+        if (!OrderLifecycle.CanTransition(order.Status, target))
+            throw new InvalidOrderTransitionException(order.Status, target);
+
+        order.Status = target;
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(order.ToDto());
+    }
+}</code></pre>
+</doc-codeblock></div>
+</doc-panel>
+<p>The inner <code translate="no" v-pre>if</code> is the important part. The tempting one-liner, <code translate="no" v-pre>if (!IsInRole(&quot;Staff&quot;) &amp;&amp; int.TryParse(...)) filter</code>, skips the filter when the claim is missing and shows that caller <strong>every</strong> order. Step 6 proves the difference.</p>
+<h2 id="step-5-rate-limiting-cors-and-headers">Step 5: Rate limiting, CORS, and headers</h2>
+<p>Add the <code translate="no" v-pre>AddRateLimiter</code> configuration from the concepts page (<code translate="no" v-pre>using System.Threading.RateLimiting;</code> and <code translate="no" v-pre>using Microsoft.AspNetCore.RateLimiting;</code>) and put the <code translate="no" v-pre>&quot;auth&quot;</code> limit on the auth group, so the group reads:</p>
+<div id="step-5-rate-limiting-cors-and-headers-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var auth = app.MapGroup(&quot;/api/auth&quot;).WithTags(&quot;Auth&quot;).RequireRateLimiting(&quot;auth&quot;);
+auth.MapIdentityApi&lt;RoasteryUser&gt;();
+auth.MapTokenEndpoint();</code></pre>
+</doc-codeblock></div>
+<p>Add CORS with a named policy that allows only <code translate="no" v-pre>https://localhost:5173</code> (the address of the workshop&#x27;s small demo front end):</p>
+<div id="step-5-rate-limiting-cors-and-headers-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">const string FrontendCors = &quot;Frontend&quot;;
+builder.Services.AddCors(options =&gt; options.AddPolicy(FrontendCors, policy =&gt;
+    policy.WithOrigins(&quot;https://localhost:5173&quot;).AllowAnyHeader().AllowAnyMethod()));</code></pre>
+</doc-codeblock></div>
+<p>Add <code translate="no" v-pre>Auth/SecurityHeadersMiddleware.cs</code>, an extension method so <code translate="no" v-pre>Program.cs</code> stays readable:</p>
+<div id="step-5-rate-limiting-cors-and-headers-code-3" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">namespace Roastery.Api.Auth;
+
+public static class SecurityHeadersMiddleware
+{
+    public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app) =&gt;
+        app.Use(async (context, next) =&gt;
+        {
+            var headers = context.Response.Headers;
+            headers[&quot;X-Content-Type-Options&quot;] = &quot;nosniff&quot;;
+            headers[&quot;Referrer-Policy&quot;] = &quot;no-referrer&quot;;
+            headers[&quot;X-Frame-Options&quot;] = &quot;DENY&quot;;
+            await next();
+        });
+}</code></pre>
+</doc-codeblock></div>
+<p>To drop the <code translate="no" v-pre>Server: Kestrel</code> header, turn it off on Kestrel itself, next to the other <code translate="no" v-pre>builder</code> calls:</p>
+<div id="step-5-rate-limiting-cors-and-headers-code-4" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.WebHost.ConfigureKestrel(o =&gt; o.AddServerHeader = false);</code></pre>
+</doc-codeblock></div>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>warning Why not <code translate="no" v-pre>Headers.Remove(&quot;Server&quot;)</code>?</h5>
+<p>Removing the header in the middleware has no effect: Kestrel writes the <code translate="no" v-pre>Server</code> header when the response starts, after middleware runs, so the response still carries <code translate="no" v-pre>Server: Kestrel</code>. <code translate="no" v-pre>AddServerHeader = false</code> is the switch that works, and it is what the checkpoint uses.</p>
+        </div>
+    </div>
+</div>
+<p>The finished pipeline, in this order (from the checkpoint&#x27;s <code translate="no" v-pre>Program.cs</code>):</p>
+<div id="step-5-rate-limiting-cors-and-headers-code-5" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment()) app.UseHsts();
+app.UseSecurityHeaders();
+app.UseRateLimiter();
+app.UseCors(FrontendCors);
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet(&quot;/health&quot;, () =&gt; &quot;Healthy&quot;).ExcludeFromDescription();
+app.MapProductEndpoints();
+app.MapOrderEndpoints();
+
+var auth = app.MapGroup(&quot;/api/auth&quot;).WithTags(&quot;Auth&quot;).RequireRateLimiting(&quot;auth&quot;);
+auth.MapIdentityApi&lt;RoasteryUser&gt;();
+auth.MapTokenEndpoint();
+
+app.MapOpenApi();
+app.MapScalarApiReference();</code></pre>
+</doc-codeblock></div>
+<p>Because <code translate="no" v-pre>UseRateLimiter</code> runs before <code translate="no" v-pre>UseAuthentication</code>, there is no signed-in user yet when the global limiter runs, so it partitions by client IP address (the concepts page code reads <code translate="no" v-pre>RemoteIpAddress</code> for exactly that reason). That is a reasonable choice: it rejects a flood of requests with bad tokens before any token is validated. To partition by user instead, move <code translate="no" v-pre>UseRateLimiter()</code> after <code translate="no" v-pre>UseAuthentication()</code> and key on <code translate="no" v-pre>context.User.Identity?.Name</code>, falling back to the IP for anonymous callers.</p>
+<h2 id="step-6-prove-it">Step 6: Prove it</h2>
+<p>Send the verification block in <code translate="no" v-pre>module-3.http</code>. Every request has its expected status in a comment:</p>
+<retype-table copy-text="| Request | Expected |
+|---|---|
+| `GET /api/products` with no token | `200` |
+| `POST /api/products` with no token | `401` |
+| `POST /api/products` with `@customerToken` | `403` |
+| `POST /api/products` with `@staffToken` | `201` |
+| `GET /api/orders` with `@identityToken`, the token from Identity's `/login` | `401`: our endpoints accept only our JWTs |
+| `POST /api/orders` with `@customerToken`, body carries no customer id | `201`, and the order belongs to Sam (`customerId: 1`) |
+| `GET /api/orders/{that order's id}` with `@customerToken` | `200` |
+| `GET /api/orders/2` (Jordan's order) with `@customerToken` | `404` |
+| Same request with `@staffToken` | `200` |
+| `PUT /api/orders/{id}/status` with `@customerToken` | `403` |
+| Same request with `@staffToken` | `200` |
+| The last request, `POST /api/auth/token` with a wrong password, sent several times fast | `401`, then `429` once the window's limit is hit |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Request</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>GET /api/products</code> with no token</td>
+<td><code translate="no" v-pre>200</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/products</code> with no token</td>
+<td><code translate="no" v-pre>401</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/products</code> with <code translate="no" v-pre>@customerToken</code></td>
+<td><code translate="no" v-pre>403</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/products</code> with <code translate="no" v-pre>@staffToken</code></td>
+<td><code translate="no" v-pre>201</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/orders</code> with <code translate="no" v-pre>@identityToken</code>, the token from Identity&#x27;s <code translate="no" v-pre>/login</code></td>
+<td><code translate="no" v-pre>401</code>: our endpoints accept only our JWTs</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/orders</code> with <code translate="no" v-pre>@customerToken</code>, body carries no customer id</td>
+<td><code translate="no" v-pre>201</code>, and the order belongs to Sam (<code translate="no" v-pre>customerId: 1</code>)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/orders/{that order's id}</code> with <code translate="no" v-pre>@customerToken</code></td>
+<td><code translate="no" v-pre>200</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/orders/2</code> (Jordan&#x27;s order) with <code translate="no" v-pre>@customerToken</code></td>
+<td><code translate="no" v-pre>404</code></td>
+</tr>
+<tr>
+<td>Same request with <code translate="no" v-pre>@staffToken</code></td>
+<td><code translate="no" v-pre>200</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>PUT /api/orders/{id}/status</code> with <code translate="no" v-pre>@customerToken</code></td>
+<td><code translate="no" v-pre>403</code></td>
+</tr>
+<tr>
+<td>Same request with <code translate="no" v-pre>@staffToken</code></td>
+<td><code translate="no" v-pre>200</code></td>
+</tr>
+<tr>
+<td>The last request, <code translate="no" v-pre>POST /api/auth/token</code> with a wrong password, sent several times fast</td>
+<td><code translate="no" v-pre>401</code>, then <code translate="no" v-pre>429</code> once the window&#x27;s limit is hit</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>The <code translate="no" v-pre>&quot;auth&quot;</code> limiter is a single fixed window of 5 requests a minute shared by <strong>every</strong> <code translate="no" v-pre>/api/auth/*</code> call from every caller. The first three requests in the file (Identity&#x27;s <code translate="no" v-pre>/login</code> and the two token captures) already used three of those permits, so you may see <code translate="no" v-pre>429</code> after only two wrong-password attempts. Wait a minute before the &quot;fail closed&quot; box below; its register and token requests share the same window. If a token capture itself gets <code translate="no" v-pre>429</code>, wait a minute and resend it.</p>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>Discuss with your neighbor</h5>
+<p>Why <code translate="no" v-pre>404</code> rather than <code translate="no" v-pre>403</code> for another customer&#x27;s order? Would you make the same choice for <code translate="no" v-pre>PUT /api/orders/{id}/status</code>? There is a reasonable argument each way; be ready to say which you picked and why.</p>
+        </div>
+    </div>
+</div>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>Optional: fail closed (about 5 minutes; skip it if you are behind)</h5>
+<p>The &quot;Optional: fail closed&quot; block at the bottom of <code translate="no" v-pre>module-3.http</code> registers <code translate="no" v-pre>eve@example.com</code>, gets her a token, and calls the order endpoints. Eve has no role and no <code translate="no" v-pre>customer_id</code> claim:</p>
+<retype-table copy-text="| Request as Eve | Expected |
+|---|---|
+| `GET /api/orders` | `200` with `&quot;items&quot;: []` and `&quot;totalCount&quot;: 0` |
+| `POST /api/orders` | `403` |
+| `GET /api/orders/1` | `404` |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Request as Eve</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>GET /api/orders</code></td>
+<td><code translate="no" v-pre>200</code> with <code translate="no" v-pre>&quot;items&quot;: []</code> and <code translate="no" v-pre>&quot;totalCount&quot;: 0</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/orders</code></td>
+<td><code translate="no" v-pre>403</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/orders/1</code></td>
+<td><code translate="no" v-pre>404</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>Now swap the customer filter in <code translate="no" v-pre>ListOrders</code> for the tempting one-liner and send the list request again:</p>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">if (!user.IsInRole(&quot;Staff&quot;) &amp;&amp; int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var cid))
+    orders = orders.Where(o =&gt; o.CustomerId == cid);</code></pre>
+</doc-codeblock></div>
+<p>Eve now sees <strong>every customer&#x27;s orders</strong>. That is OWASP API1, and it is why authorization code fails closed. <strong>Put the fail-closed version back before you commit.</strong> Would you rather return an empty page or a <code translate="no" v-pre>403</code> for the list? An alternative is a <code translate="no" v-pre>Customer</code> policy (<code translate="no" v-pre>p.RequireClaim(&quot;customer_id&quot;)</code>) on the order endpoints that customers use.</p>
+        </div>
+    </div>
+</div>
+<h2 id="stretch-goals">Stretch goals</h2>
+<ul>
+<li>Add refresh tokens to <code translate="no" v-pre>/api/auth/token</code>: return a <code translate="no" v-pre>refreshToken</code> alongside <code translate="no" v-pre>accessToken</code>, store it against the user, and add <code translate="no" v-pre>POST /api/auth/token/refresh</code>. Set <code translate="no" v-pre>Jwt:LifetimeMinutes</code> to <code translate="no" v-pre>2</code> to test it. (Identity&#x27;s own <code translate="no" v-pre>/api/auth/refresh</code> works, but it refreshes Identity&#x27;s opaque tokens, not our JWTs.)</li>
+<li>Add an <code translate="no" v-pre>ApiKey</code> authentication scheme for a partner integration (a header, a lookup in configuration) and show that a single endpoint can accept either scheme with <code translate="no" v-pre>.RequireAuthorization(p =&gt; p.AddAuthenticationSchemes(&quot;Bearer&quot;, &quot;ApiKey&quot;).RequireAuthenticatedUser())</code>.</li>
+<li>Replace <code translate="no" v-pre>RequireRole(&quot;Staff&quot;)</code> with a claims-based <code translate="no" v-pre>permission</code> scheme (<code translate="no" v-pre>orders:write</code>, <code translate="no" v-pre>products:write</code>) and issue the claims in the token.</li>
+</ul>
+<h2 id="common-pitfalls">Common pitfalls</h2>
+<ul>
+<li><strong>Everything returns 401 even with a token.</strong> <code translate="no" v-pre>UseAuthorization</code> is before <code translate="no" v-pre>UseAuthentication</code>, or the <code translate="no" v-pre>Use</code> calls come after the <code translate="no" v-pre>Map</code> calls.</li>
+<li><strong><code translate="no" v-pre>IDX10653: The encryption algorithm … key size</code>.</strong> The signing key is shorter than 32 bytes.</li>
+<li><strong>The app or <code translate="no" v-pre>dotnet ef</code> fails with &quot;Some services are not able to be constructed&quot;.</strong> The Step 1 <code translate="no" v-pre>AddAuthentication()</code> line is missing.</li>
+<li><strong><code translate="no" v-pre>/api/auth/login</code> returns 500.</strong> The <code translate="no" v-pre>.AddBearerToken(IdentityConstants.BearerScheme)</code> call is missing (you dropped it when you replaced the Step 1 line in Step 3). <code translate="no" v-pre>AddIdentityCore</code> does not register Identity&#x27;s bearer scheme for you.</li>
+<li><strong>The <code translate="no" v-pre>/login</code> token gets <code translate="no" v-pre>401</code> everywhere.</strong> Expected: the endpoints accept only our JWTs. Use <code translate="no" v-pre>/api/auth/token</code>.</li>
+<li><strong><code translate="no" v-pre>user-secrets</code> says it cannot find a project.</strong> Run it in <code translate="no" v-pre>src/Roastery.Api</code>, not the repo root.</li>
+<li><strong><code translate="no" v-pre>CreatedAtRoute</code> throws &quot;No route matches the supplied values&quot;.</strong> <code translate="no" v-pre>GetProduct</code> lost its <code translate="no" v-pre>.WithName(&quot;GetProduct&quot;)</code> in the restructure.</li>
+<li><strong>Sudden <code translate="no" v-pre>429</code> on a token request.</strong> The <code translate="no" v-pre>&quot;auth&quot;</code> window is shared by every <code translate="no" v-pre>/api/auth/*</code> call; wait a minute.</li>
+<li><strong>Some staff endpoints are open.</strong> You applied <code translate="no" v-pre>RequireAuthorization</code> to individual endpoints and missed one. Apply it to the group.</li>
+<li><strong>Orders belong to the wrong customer.</strong> A <code translate="no" v-pre>customerId</code> is still being read from the request body.</li>
+</ul>
+<h2 id="checkpoint">Checkpoint</h2>
+<div id="checkpoint-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">git add -A &amp;&amp; git commit -m &quot;Lab 3 complete&quot;
+# or: git checkout checkpoint-3</code></pre>
+</doc-codeblock></div>
+<p>Next: <a href="../../module-4-production/concepts/">Module 4: Performance, Resilience, and Testing</a></p>
+
+                
+                <!-- Required only on API pages -->
+                <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>
+            </div>
+            <footer id="retype-content-footer" class="clear-both">
+            
+                <nav id="retype-nextprev" class="print:hidden flex mt-14">
+                    <div class="w-1/2">
+                        <a class="px-5 py-4 h-full flex items-center break-normal font-medium text-body-link border border-base-border hover:border-base-border-hover rounded-l-lg transition-colors duration-150 relative hover:z-5" href="../../../docs/module-3-security/concepts/">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mr-3" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" overflow="visible"><path d="M19 11H7.41l5.29-5.29a.996.996 0 10-1.41-1.41l-7 7a1 1 0 000 1.42l7 7a1.024 1.024 0 001.42-.01.996.996 0 000-1.41L7.41 13H19c.55 0 1-.45 1-1s-.45-1-1-1z" /><path fill="none" d="M0 0h24v24H0z" /></svg>
+                            <span>
+                                <span class="block text-xs font-normal text-base-text-muted">Previous</span>
+                                <span class="block mt-1">Concepts</span>
+                            </span>
+                        </a>
+                    </div>
+            
+                    <div class="w-1/2">
+                        <a class="px-5 py-4 -mx-px h-full flex items-center justify-end break-normal font-medium text-body-link border border-base-border hover:border-base-border-hover rounded-r-lg transition-colors duration-150 relative hover:z-5" href="../../../docs/module-4-production/concepts/">
+                            <span>
+                                <span class="block text-xs font-normal text-right text-base-text-muted">Next</span>
+                                <span class="block mt-1">Concepts</span>
+                            </span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="ml-3" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" overflow="visible"><path d="M19.92 12.38a1 1 0 00-.22-1.09l-7-7a.996.996 0 10-1.41 1.41l5.3 5.3H5c-.55 0-1 .45-1 1s.45 1 1 1h11.59l-5.29 5.29a.996.996 0 000 1.41c.19.2.44.3.7.3s.51-.1.71-.29l7-7c.09-.09.16-.21.21-.33z" /><path fill="none" d="M0 0h24v24H0z" /></svg>
+                        </a>
+                    </div>
+                </nav>
+            </footer>
+        </main>
+
+        <div id="retype-page-footer" class="print:border-none border-t border-base-border pt-6 mb-8">
+            <footer class="flex flex-wrap items-center justify-between print:justify-center">
+                <div id="retype-footer-links" class="print:hidden">
+                    <ul class="flex flex-wrap items-center text-sm">
+                    </ul>
+                </div>
+                <div id="retype-copyright" class="print:justify-center py-2 text-footer-text font-footer-link text-sm leading-relaxed"><p>© Copyright 2026. All rights reserved.</p></div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Rendered if sidebar right is enabled -->
+    <!-- Sidebar right skeleton-->
+    <div v-cloak class="fixed top-0 bottom-0 right-0 translate-x-full bg-sidebar-right-bg border-sidebar-right-border lg:sticky lg:border-l lg:shrink-0 lg:pt-6 lg:translate-x-0 sm:w-1/2 lg:w-64 lg:z-0 md:w-104 sidebar-right skeleton">
+        <div class="pl-5">
+            <div class="w-32 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+            <div class="w-48 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+            <div class="w-40 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+        </div>
+    </div>
+
+    <!-- User should be able to hide sidebar right -->
+    <doc-sidebar-right v-cloak></doc-sidebar-right>
+</div>
+
+        </div>
+    </div>
+
+    <doc-search-mobile></doc-search-mobile>
+    <doc-back-to-top></doc-back-to-top>
+</div>
+
+
+    <div id="retype-overlay-target"></div>
+
+        <script data-cfasync="false">window.__DOCS__ = { "title": "Lab 3", level: 3, icon: "file", hasPrism: true, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/docs/module-3-security/lab.md" }</script>
+</body>
+</html>
