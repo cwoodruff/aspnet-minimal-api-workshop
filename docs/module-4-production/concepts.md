@@ -91,6 +91,10 @@ builder.Services.AddHostedService<OrderReadyNotifier>();
 ```
 
 ```csharp
+using System.Threading.Channels;
+
+namespace Roastery.Api.Background;
+
 public class OrderReadyNotifier(Channel<OrderReadyMessage> channel, ILogger<OrderReadyNotifier> log)
     : BackgroundService
 {
@@ -176,6 +180,14 @@ builder.ConfigureServices(services =>
 **A test authentication handler.** Rather than issuing real JWTs in tests, register a scheme that reads the desired identity from a header:
 
 ```csharp
+using System.Security.Claims;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Roastery.Tests;
+
 public class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions> o, ILoggerFactory l, UrlEncoder e)
     : AuthenticationHandler<AuthenticationSchemeOptions>(o, l, e)
 {

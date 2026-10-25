@@ -57,7 +57,12 @@ builder.Services.AddIdentityCore<RoasteryUser>(o => o.User.RequireUniqueEmail = 
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<RoasteryDbContext>()
     .AddApiEndpoints();
+
+// Identity's /login signs in through its own bearer-token scheme. Step 3 makes JWT the default.
+builder.Services.AddAuthentication().AddBearerToken(IdentityConstants.BearerScheme);
 ```
+
+Do not skip the `AddAuthentication` line. `AddIdentityCore().AddApiEndpoints()` registers a sign-in manager that needs authentication services, and in Development the app validates every registration at startup: without the line, both the migration below and `dotnet run` fail with `Some services are not able to be constructed (... ISecurityStampValidator ...)`.
 
 Add the migration:
 
@@ -131,9 +136,7 @@ auth.MapIdentityApi<RoasteryUser>();
 
 Run the app and open Scalar: you now have `/api/auth/register`, `/login`, `/refresh`, `/manage/info`, and more.
 
-!!! warning `/login` returns `500` until Step 3
-The first request in the file, `POST /api/auth/login`, fails for now with "No sign-in authentication handlers are registered… Identity.Bearer". Identity's `/login` signs in through its own `Identity.Bearer` scheme, and `AddIdentityCore<TUser>().AddApiEndpoints()` does not register it. Step 3 adds it with `.AddBearerToken(IdentityConstants.BearerScheme)`. After that, `/login` returns `200` with an opaque Identity token that our endpoints reject with `401`, because they only accept the JWTs from `POST /api/auth/token`, which you build next.
-!!!
+Send the first request in `module-3.http`, `POST /api/auth/login`. It returns `200` with an opaque Identity token (`CfDJ8…`, not a three-part JWT). Copy it: in Step 6 you will see the locked-down endpoints reject it with `401`, because they only accept the JWTs from `POST /api/auth/token`, which you build next.
 
 ## Step 2: Issue a JWT with roles and customer id
 
@@ -166,7 +169,7 @@ Put the key in user secrets. Run these in `src/Roastery.Api`; `init` adds a `Use
 
 ```bash
 dotnet user-secrets init
-dotnet user-secrets set "Jwt:SigningKey" "roastery-dev-signing-key-change-me-32-bytes!!"
+dotnet user-secrets set "Jwt:SigningKey" "roastery-dev-signing-key-change-me-32-bytes"
 ```
 
 !!! note Why the checkpoint also has a key in `appsettings.Development.json`
@@ -262,7 +265,7 @@ Some editors do not resolve {%{`{{customerLogin.response.body.$.accessToken}}`}%
 
 ## Step 3: Validate tokens and declare policies
 
-Add the `AddAuthentication().AddJwtBearer(...).AddBearerToken(IdentityConstants.BearerScheme)` block from the concepts page (it uses the `jwt` variable from Step 2). Send the `/login` request again: it now returns `200` with an opaque Identity token (`CfDJ8…`, not a three-part JWT). Copy it; in Step 6 you will see the locked-down endpoints reject it. Then add the policies:
+Replace the Step 1 `builder.Services.AddAuthentication().AddBearerToken(...)` line with the `AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(...).AddBearerToken(IdentityConstants.BearerScheme)` block from the concepts page (it uses the `jwt` variable from Step 2). JWT is now the default scheme, and `/login` keeps working because its scheme is still registered. Then add the policies:
 
 ```csharp
 builder.Services.AddAuthorizationBuilder()
@@ -500,7 +503,7 @@ Send the verification block in `module-3.http`. Every request has its expected s
 | Same request with `@staffToken` | `200` |
 | The last request, `POST /api/auth/token` with a wrong password, sent several times fast | `401`, then `429` once the window's limit is hit |
 
-The `"auth"` limiter is a single fixed window of 5 requests a minute shared by **every** `/api/auth/*` call from every caller. Your two token captures already used two of those permits, so you may see `429` after only three wrong-password attempts. If a token capture itself gets `429`, wait a minute and resend it.
+The `"auth"` limiter is a single fixed window of 5 requests a minute shared by **every** `/api/auth/*` call from every caller. The first three requests in the file (Identity's `/login` and the two token captures) already used three of those permits, so you may see `429` after only two wrong-password attempts. Wait a minute before the "fail closed" box below; its register and token requests share the same window. If a token capture itself gets `429`, wait a minute and resend it.
 
 !!! Discuss with your neighbor
 Why `404` rather than `403` for another customer's order? Would you make the same choice for `PUT /api/orders/{id}/status`? There is a reasonable argument each way; be ready to say which you picked and why.
@@ -515,7 +518,14 @@ Register a new account with `POST /api/auth/register` (`{ "email": "eve@example.
 | `POST /api/orders` | `403` |
 | `GET /api/orders/1` | `404` |
 
-Comment out the inner `if` in `ListOrders` and send the list request again: Eve now sees **every customer's orders**. That is OWASP API1, and it is why authorization code fails closed. Would you rather return an empty page or a `403` for the list? An alternative is a `Customer` policy (`p.RequireClaim("customer_id")`) on the order endpoints that customers use.
+Now swap the customer filter in `ListOrders` for the tempting one-liner and send the list request again:
+
+```csharp
+if (!user.IsInRole("Staff") && int.TryParse(user.FindFirstValue("customer_id"), out var cid))
+    orders = orders.Where(o => o.CustomerId == cid);
+```
+
+Eve now sees **every customer's orders**. That is OWASP API1, and it is why authorization code fails closed. Would you rather return an empty page or a `403` for the list? An alternative is a `Customer` policy (`p.RequireClaim("customer_id")`) on the order endpoints that customers use.
 !!!
 
 ## Stretch goals
@@ -528,7 +538,8 @@ Comment out the inner `if` in `ListOrders` and send the list request again: Eve 
 
 - **Everything returns 401 even with a token.** `UseAuthorization` is before `UseAuthentication`, or the `Use` calls come after the `Map` calls.
 - **`IDX10653: The encryption algorithm … key size`.** The signing key is shorter than 32 bytes.
-- **`/api/auth/login` returns 500.** The `.AddBearerToken(IdentityConstants.BearerScheme)` call from Step 3 is missing. `AddIdentityCore` does not register Identity's bearer scheme for you.
+- **The app or `dotnet ef` fails with "Some services are not able to be constructed".** The Step 1 `AddAuthentication()` line is missing.
+- **`/api/auth/login` returns 500.** The `.AddBearerToken(IdentityConstants.BearerScheme)` call is missing (you dropped it when you replaced the Step 1 line in Step 3). `AddIdentityCore` does not register Identity's bearer scheme for you.
 - **The `/login` token gets `401` everywhere.** Expected: the endpoints accept only our JWTs. Use `/api/auth/token`.
 - **`user-secrets` says it cannot find a project.** Run it in `src/Roastery.Api`, not the repo root.
 - **`CreatedAtRoute` throws "No route matches the supplied values".** `GetProduct` lost its `.WithName("GetProduct")` in the restructure.

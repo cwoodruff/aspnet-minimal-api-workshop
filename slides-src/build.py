@@ -756,7 +756,7 @@ def deck_m4():
              "    .AddStandardResilienceHandler();\n\n"
              "// retry (backoff+jitter) · circuit breaker · timeout · rate limiter",
              caption="The fake payment provider fails ~30% on purpose. Every retry is a span you'll see in Aspire.",
-             notes="Retry = transient blips; breaker = a dependency that's down; timeout = one that hangs. With Payments stopped you see ~3 retries over ~14 s, then a 500 ProblemDetails. The breaker needs 100 calls in 30 s before it can open, so you will not trip it by hand."),
+             notes="Retry = transient blips; breaker = a dependency that's down; timeout = one that hangs. With Payments stopped you see 3 retries over roughly 5-15 s (jittered), then a 500 ProblemDetails. The breaker needs 100 calls in 30 s before it can open, so you will not trip it by hand."),
         points("Testing the real thing",
                ["<code>WebApplicationFactory&lt;Program&gt;</code> boots the full app in memory",
                 "Tests go through <b>HTTP</b>, like real clients",
