@@ -1,131 +1,97 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://docs.example.com/</loc>
-    <lastmod>2026-10-24T17:49:24Z</lastmod>
+    <loc>https://minimalapiworkshop.com/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/</loc>
-    <lastmod>2026-10-23T13:55:38Z</lastmod>
+    <loc>https://minimalapiworkshop.com/schedule/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/schedule/</loc>
-    <lastmod>2026-10-24T17:30:49Z</lastmod>
+    <loc>https://minimalapiworkshop.com/introduction/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/introduction/</loc>
-    <lastmod>2026-10-23T13:55:38Z</lastmod>
+    <loc>https://minimalapiworkshop.com/prerequisites/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/prerequisites/</loc>
-    <lastmod>2026-10-24T17:49:24Z</lastmod>
+    <loc>https://minimalapiworkshop.com/setup/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/slides/</loc>
-    <lastmod>2026-10-23T13:55:38Z</lastmod>
+    <loc>https://minimalapiworkshop.com/slides/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/setup/</loc>
-    <lastmod>2026-10-24T17:49:24Z</lastmod>
+    <loc>https://minimalapiworkshop.com/welcome/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/welcome/</loc>
-    <lastmod>2026-10-24T17:49:24Z</lastmod>
+    <loc>https://minimalapiworkshop.com/about/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/about/</loc>
-    <lastmod>2026-10-23T13:55:38Z</lastmod>
+    <loc>https://minimalapiworkshop.com/license/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/license/</loc>
-    <lastmod>2026-10-23T13:55:38Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-1-fundamentals/concepts/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/src/</loc>
-    <lastmod>2026-08-25T16:53:42Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-2-data/concepts/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-1-fundamentals/concepts/</loc>
-    <lastmod>2026-10-24T17:51:04Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-3-security/concepts/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-2-data/concepts/</loc>
-    <lastmod>2026-10-24T17:53:16Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-1-fundamentals/lab/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-3-security/concepts/</loc>
-    <lastmod>2026-10-24T21:31:22Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-4-production/concepts/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-1-fundamentals/lab/</loc>
-    <lastmod>2026-10-24T17:51:04Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-2-data/lab/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-2-data/lab/</loc>
-    <lastmod>2026-10-24T21:31:22Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-5-shipping/concepts/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-4-production/concepts/</loc>
-    <lastmod>2026-10-24T21:55:29Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-5-shipping/lab/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/abstracts/asp.net-10-minimal-apis-workshop/</loc>
-    <lastmod>2026-08-25T15:10:30Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-3-security/lab/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-3-security/lab/</loc>
-    <lastmod>2026-10-24T22:07:43Z</lastmod>
+    <loc>https://minimalapiworkshop.com/module-4-production/lab/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-4-production/lab/</loc>
-    <lastmod>2026-10-24T22:07:43Z</lastmod>
+    <loc>https://minimalapiworkshop.com/wrap-up/review/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-5-shipping/concepts/</loc>
-    <lastmod>2026-10-24T21:24:57Z</lastmod>
+    <loc>https://minimalapiworkshop.com/wrap-up/retrospective/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/module-5-shipping/lab/</loc>
-    <lastmod>2026-10-24T21:55:29Z</lastmod>
+    <loc>https://minimalapiworkshop.com/wrap-up/resources/</loc>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/wrap-up/review/</loc>
-    <lastmod>2026-08-25T19:20:15Z</lastmod>
+    <loc>https://minimalapiworkshop.com/slides/module-1.html</loc>
+    <lastmod>2026-10-25T03:36:17Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/wrap-up/resources/</loc>
-    <lastmod>2026-10-24T17:49:24Z</lastmod>
+    <loc>https://minimalapiworkshop.com/slides/module-2.html</loc>
+    <lastmod>2026-10-25T03:36:17Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/wrap-up/retrospective/</loc>
-    <lastmod>2026-08-25T19:20:15Z</lastmod>
+    <loc>https://minimalapiworkshop.com/slides/module-3.html</loc>
+    <lastmod>2026-10-25T03:36:17Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/slides/module-1.html</loc>
-    <lastmod>2026-10-25T02:35:45Z</lastmod>
+    <loc>https://minimalapiworkshop.com/slides/module-4.html</loc>
+    <lastmod>2026-10-25T03:36:17Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/slides/module-2.html</loc>
-    <lastmod>2026-10-25T02:35:45Z</lastmod>
+    <loc>https://minimalapiworkshop.com/slides/module-5.html</loc>
+    <lastmod>2026-10-25T03:36:17Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/slides/module-3.html</loc>
-    <lastmod>2026-10-25T02:35:45Z</lastmod>
+    <loc>https://minimalapiworkshop.com/slides/print-all.html</loc>
+    <lastmod>2026-10-25T03:36:17Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.example.com/docs/slides/module-4.html</loc>
-    <lastmod>2026-10-25T02:35:45Z</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.example.com/docs/slides/module-5.html</loc>
-    <lastmod>2026-10-25T02:35:45Z</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.example.com/docs/slides/print-all.html</loc>
-    <lastmod>2026-10-25T02:35:45Z</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.example.com/docs/slides/welcome.html</loc>
-    <lastmod>2026-10-25T02:35:45Z</lastmod>
+    <loc>https://minimalapiworkshop.com/slides/welcome.html</loc>
+    <lastmod>2026-10-25T03:36:17Z</lastmod>
   </url>
 </urlset>

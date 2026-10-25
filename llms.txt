@@ -1,53 +1,44 @@
 ﻿# Building Secure and Scalable Minimal APIs with ASP.NET 10
 
-> A full-day, hands-on workshop. Over five modules you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.
+> A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.
 
-- [Building Secure and Scalable Minimal APIs with ASP.NET 10](https://docs.example.com/readme.md): Building Secure and Scalable Minimal APIs with ASP.NET 10
-- [Building Secure and Scalable Minimal APIs with ASP.NET 10](https://docs.example.com/docs/index.md): A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.
-- [Roastery source](https://docs.example.com/src/readme.md): Folder
+- [Building Secure and Scalable Minimal APIs with ASP.NET 10](https://minimalapiworkshop.com/index.md): Building Secure and Scalable Minimal APIs with ASP.NET 10
+- [Introduction](https://minimalapiworkshop.com/introduction.md): Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. ASP.NET 10 Minimal APIs
+- [Schedule](https://minimalapiworkshop.com/schedule.md): The workshop runs from 9:00 AM to 5:00 PM with a morning break, lunch, and an afternoon break. Teaching time is five hours and fifty minutes.
+- [Presenter Slides](https://minimalapiworkshop.com/slides.md): Each module has a self-contained slide deck. They open in the browser, work offline (no internet needed once the page loads), and print straight to PDF. Present from the site, or download the repo and open the HTML files directly.
+- [Prerequisites](https://minimalapiworkshop.com/prerequisites.md): Please have everything on this page installed and verified before the workshop. Conference Wi-Fi is not a place to download an SDK.
+- [Setting Up Your Machine](https://minimalapiworkshop.com/setup.md): This page walks through each install in more detail than the Prerequisites checklist.
+- [Welcome](https://minimalapiworkshop.com/welcome/welcome.md): 9:00 – 9:20 AM
+- [About the Workshop](https://minimalapiworkshop.com/about.md): Building Secure and Scalable Minimal APIs with ASP.NET 10 is a full-day, hands-on workshop by Chris Woodruff. Attendees build one complete API, Roastery, from an empty project through data, security, performance, testing, and deployment, with a git checkpoint at the end of every lab.
+- [License for the Workshop](https://minimalapiworkshop.com/license.md): The MIT License (MIT) Copyright © 2025 Chris Woodruff
 
-## Workshop Home
+## Module 1: Fundamentals
 
-- [Introduction](https://docs.example.com/docs/introduction.md): Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. ASP.NET 10 Minimal APIs
-- [Schedule](https://docs.example.com/docs/schedule.md): The workshop runs from 9:00 AM to 5:00 PM with a morning break, lunch, and an afternoon break. Teaching time is five hours and fifty minutes.
-- [Presenter Slides](https://docs.example.com/docs/slides.md): Each module has a self-contained slide deck. They open in the browser, work offline (no internet needed once the page loads), and print straight to PDF. Present from the site, or download the repo and open the HTML files directly.
-- [Prerequisites](https://docs.example.com/docs/prerequisites.md): Please have everything on this page installed and verified before the workshop. Conference Wi-Fi is not a place to download an SDK.
-- [Setting Up Your Machine](https://docs.example.com/docs/setup.md): This page walks through each install in more detail than the Prerequisites checklist.
-- [Welcome](https://docs.example.com/docs/welcome/welcome.md): 9:00 – 9:20 AM
+- [Module 1: Fundamentals and the Endpoint Pipeline](https://minimalapiworkshop.com/module-1-fundamentals/concepts.md): 9:20 – 10:30 AM · Concepts 25 min · Lab 45 min
+- [Lab 1: The Public Menu](https://minimalapiworkshop.com/module-1-fundamentals/lab.md): 45 minutes · Ends at checkpoint-1
 
-### Module 1: Fundamentals
+## Module 2: Data & Validation
 
-- [Module 1: Fundamentals and the Endpoint Pipeline](https://docs.example.com/docs/module-1-fundamentals/concepts.md): 9:20 – 10:30 AM · Concepts 25 min · Lab 45 min
-- [Lab 1: The Public Menu](https://docs.example.com/docs/module-1-fundamentals/lab.md): 45 minutes · Ends at checkpoint-1
+- [Module 2: Data, Validation, and the Shape of a Good API](https://minimalapiworkshop.com/module-2-data/concepts.md): 10:45 AM – 12:00 PM · Concepts 25 min · Lab 45 min
+- [Lab 2: Real Orders in a Real Database](https://minimalapiworkshop.com/module-2-data/lab.md): 45 minutes · Starts from checkpoint-1 · Ends at checkpoint-2
 
-### Module 2: Data & Validation
+## Module 3: Security
 
-- [Module 2: Data, Validation, and the Shape of a Good API](https://docs.example.com/docs/module-2-data/concepts.md): 10:45 AM – 12:00 PM · Concepts 25 min · Lab 45 min
-- [Lab 2: Real Orders in a Real Database](https://docs.example.com/docs/module-2-data/lab.md): 45 minutes · Starts from checkpoint-1 · Ends at checkpoint-2
+- [Module 3: Identity, Tokens, and Authorization](https://minimalapiworkshop.com/module-3-security/concepts.md): 1:00 – 2:15 PM · Concepts 25 min · Lab 45 min
+- [Lab 3: Customers and Baristas](https://minimalapiworkshop.com/module-3-security/lab.md): 45 minutes · Starts from checkpoint-2 · Ends at checkpoint-3
 
-### Module 3: Security
+## Module 4: Prod Readiness
 
-- [Module 3: Identity, Tokens, and Authorization](https://docs.example.com/docs/module-3-security/concepts.md): 1:00 – 2:15 PM · Concepts 25 min · Lab 45 min
-- [Lab 3: Customers and Baristas](https://docs.example.com/docs/module-3-security/lab.md): 45 minutes · Starts from checkpoint-2 · Ends at checkpoint-3
+- [Module 4: Performance, Resilience, and Testing](https://minimalapiworkshop.com/module-4-production/concepts.md): 2:30 – 3:45 PM · Concepts 25 min · Lab 45 min
+- [Lab 4: Fast, Resilient, and Proven](https://minimalapiworkshop.com/module-4-production/lab.md): 45 minutes · Starts from checkpoint-3 · Ends at checkpoint-4
 
-### Module 4: Prod Readiness
+## Module 5: Shipping
 
-- [Module 4: Performance, Resilience, and Testing](https://docs.example.com/docs/module-4-production/concepts.md): 2:30 – 3:45 PM · Concepts 25 min · Lab 45 min
-- [Lab 4: Fast, Resilient, and Proven](https://docs.example.com/docs/module-4-production/lab.md): 45 minutes · Starts from checkpoint-3 · Ends at checkpoint-4
+- [Module 5: Aspire, Containers, and Shipping](https://minimalapiworkshop.com/module-5-shipping/concepts.md): 3:45 – 4:40 PM · Concepts 20 min · Lab 30 min (about 40 if you do every step)
+- [Lab 5: Run It Like Production](https://minimalapiworkshop.com/module-5-shipping/lab.md): 30 minutes on the schedule, closer to 40 if you do every step · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)
 
-### Module 5: Shipping
+## Wrap-up
 
-- [Module 5: Aspire, Containers, and Shipping](https://docs.example.com/docs/module-5-shipping/concepts.md): 3:45 – 4:40 PM · Concepts 20 min · Lab 30 min (about 40 if you do every step)
-- [Lab 5: Run It Like Production](https://docs.example.com/docs/module-5-shipping/lab.md): 30 minutes on the schedule, closer to 40 if you do every step · Starts from checkpoint-4 · Ends at checkpoint-5 (the finished Roastery API)
-
-### Wrap-up
-
-- [Architecture Review](https://docs.example.com/docs/wrap-up/review.md): 4:40 – 4:48 PM
-- [Retrospective](https://docs.example.com/docs/wrap-up/retrospective.md): 4:48 – 4:55 PM
-- [Resources and Next Steps](https://docs.example.com/docs/wrap-up/resources.md): 4:55 – 5:00 PM
-- [About the Workshop](https://docs.example.com/docs/about.md): Building Secure and Scalable Minimal APIs with ASP.NET 10 is a full-day, hands-on workshop by Chris Woodruff. Attendees build one complete API, Roastery, from an empty project through data, security, performance, testing, and deployment, with a git checkpoint at the end of every lab.
-- [License for the Workshop](https://docs.example.com/docs/license.md): The MIT License (MIT) Copyright © 2025 Chris Woodruff
-
-## Abstracts
-
-- [ASP.NET 10 Minimal APIs Workshop](https://docs.example.com/abstracts/asp.net-10-minimal-apis-workshop.md): Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. ASP.NET 10 Minimal APIs
+- [Architecture Review](https://minimalapiworkshop.com/wrap-up/review.md): 4:40 – 4:48 PM
+- [Retrospective](https://minimalapiworkshop.com/wrap-up/retrospective.md): 4:48 – 4:55 PM
+- [Resources and Next Steps](https://minimalapiworkshop.com/wrap-up/resources.md): 4:55 – 5:00 PM
