@@ -61,3 +61,8 @@ nunit-*.xml
 .idea*
 /docs/.retype
 /docs/retype.manifest
+
+# SQLite database created on first run
+*.db
+*.db-shm
+*.db-wal
