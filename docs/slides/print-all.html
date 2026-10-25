@@ -577,7 +577,7 @@ services.AddAuthentication(TestAuthHandler.SchemeName)
     <li class="frag">Aspire itself runs on your laptop</li>
   </ul>
 </section>
-<section class="slide slide--code" data-notes="https+http means prefer HTTPS, fall back to HTTP. While Payments:BaseUrl is still in appsettings.json it wins, so remove it to actually use discovery.">
+<section class="slide slide--code" data-notes="https+http means prefer HTTPS, fall back to HTTP. appsettings.json still sets Payments:BaseUrl for standalone runs; the WithEnvironment line overrides it under Aspire so discovery actually runs.">
   <h2>The AppHost</h2>
   <pre class="code" data-lang="csharp"><code>var builder = DistributedApplication.CreateBuilder(args);
 
@@ -586,6 +586,7 @@ var payments = builder.AddProject&lt;Projects.Roastery_Payments&gt;(&quot;paymen
 builder.AddProject&lt;Projects.Roastery_Api&gt;(&quot;api&quot;)
        .WithReference(payments)
        .WaitFor(payments)
+       .WithEnvironment(&quot;Payments__BaseUrl&quot;, &quot;https+http://payments&quot;)
        .WithExternalHttpEndpoints();
 
 builder.Build().Run();</code></pre>

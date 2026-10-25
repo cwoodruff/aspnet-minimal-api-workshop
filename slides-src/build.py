@@ -803,10 +803,11 @@ def deck_m5():
              "builder.AddProject<Projects.Roastery_Api>(\"api\")\n"
              "       .WithReference(payments)\n"
              "       .WaitFor(payments)\n"
+             "       .WithEnvironment(\"Payments__BaseUrl\", \"https+http://payments\")\n"
              "       .WithExternalHttpEndpoints();\n\n"
              "builder.Build().Run();",
              caption="WithReference injects the payment address; service discovery resolves https+http://payments.",
-             notes="https+http means prefer HTTPS, fall back to HTTP. While Payments:BaseUrl is still in appsettings.json it wins, so remove it to actually use discovery."),
+             notes="https+http means prefer HTTPS, fall back to HTTP. appsettings.json still sets Payments:BaseUrl for standalone runs; the WithEnvironment line overrides it under Aspire so discovery actually runs."),
         code("ServiceDefaults", "csharp",
              "builder.AddServiceDefaults();   // OTel, health, discovery, resilience\n"
              "// ...\n"

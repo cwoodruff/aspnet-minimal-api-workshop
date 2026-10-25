@@ -44,6 +44,7 @@ var payments = builder.AddProject<Projects.Roastery_Payments>("payments");
 builder.AddProject<Projects.Roastery_Api>("api")
        .WithReference(payments)
        .WaitFor(payments)
+       .WithEnvironment("Payments__BaseUrl", "https+http://payments")
        .WithExternalHttpEndpoints();
 
 builder.Build().Run();
@@ -51,7 +52,7 @@ builder.Build().Run();
 
 `WithReference(payments)` injects the payment service's address into the API's configuration as `services__payments__https__0`, and `WaitFor(payments)` holds the API back until payments is running. On the API side, `AddServiceDiscovery()` teaches `HttpClient` to resolve a base address of `https+http://payments` to that injected address. The `https+http://` scheme means "prefer the HTTPS endpoint, fall back to HTTP", and `payments` is the resource name from the AppHost.
 
-In the lab the API keeps `Payments:BaseUrl` in `appsettings.json` and uses `https+http://payments` only as the fallback, so the same code still runs standalone. That also means discovery is only used once you remove that setting; the lab shows how.
+The API still reads its payment address from `Payments:BaseUrl`, and `appsettings.json` still sets it to `https://localhost:7281` so the API runs on its own. `WithEnvironment("Payments__BaseUrl", "https+http://payments")` replaces that value when the AppHost starts the API, because environment variables override `appsettings.json`. Under Aspire the client then asks for `payments` by name and discovery supplies the address. Without that line the `appsettings.json` URL would win and discovery would never run.
 
 **`Roastery.ServiceDefaults`** is a class library with one extension method that every service calls:
 
