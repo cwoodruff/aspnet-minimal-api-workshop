@@ -21,6 +21,8 @@ using Asp.Versioning;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kestrel writes the Server header after middleware runs, so it has to be turned off here.
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 builder.AddServiceDefaults();
 
@@ -52,9 +54,9 @@ builder.Services.AddSingleton(Channel.CreateBounded<OrderReadyMessage>(
     new BoundedChannelOptions(100) { FullMode = BoundedChannelFullMode.Wait }));
 builder.Services.AddHostedService<OrderReadyNotifier>();
 
+// ServiceDefaults already gives every HttpClient the standard resilience handler.
 builder.Services.AddHttpClient<PaymentClient>(client =>
-        client.BaseAddress = new Uri(builder.Configuration["Payments:BaseUrl"] ?? "https+http://payments"))
-    .AddStandardResilienceHandler();
+        client.BaseAddress = new Uri(builder.Configuration["Payments:BaseUrl"] ?? "https+http://payments"));
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<RoasteryDbContext>();
@@ -109,9 +111,10 @@ builder.Services.AddRateLimiter(options =>
         o.PermitLimit = 5;
         o.QueueLimit = 0;
     });
+    // UseRateLimiter runs before UseAuthentication, so there is no user yet: partition by client IP.
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
         RateLimitPartition.GetSlidingWindowLimiter(
-            context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new SlidingWindowRateLimiterOptions
             {
                 Window = TimeSpan.FromSeconds(10), PermitLimit = 100, SegmentsPerWindow = 5, QueueLimit = 0

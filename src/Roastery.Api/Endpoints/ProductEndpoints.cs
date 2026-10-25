@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Roastery.Api.Contracts;
 using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.Extensions.Caching.Hybrid;
 using Roastery.Api.Services;
 
 namespace Roastery.Api.Endpoints;
@@ -52,28 +53,31 @@ public static class ProductEndpoints
     }
 
     static async Task<CreatedAtRoute<ProductDto>> CreateProduct(
-        CreateProductRequest request, IProductCatalog catalog, IOutputCacheStore cache, CancellationToken ct)
+        CreateProductRequest request, IProductCatalog catalog, IOutputCacheStore cache, HybridCache hybrid, CancellationToken ct)
     {
         var product = await catalog.AddAsync(request, ct);
         await cache.EvictByTagAsync("products", ct);
+        await hybrid.RemoveByTagAsync("products", ct);
         return TypedResults.CreatedAtRoute(product.ToDto(), "GetProduct", new { id = product.Id });
     }
 
     static async Task<Results<Ok<ProductDto>, NotFound>> UpdateProduct(
-        int id, CreateProductRequest request, IProductCatalog catalog, IOutputCacheStore cache, CancellationToken ct)
+        int id, CreateProductRequest request, IProductCatalog catalog, IOutputCacheStore cache, HybridCache hybrid, CancellationToken ct)
     {
         var updated = await catalog.UpdateAsync(id, request, ct);
         if (updated is null) return TypedResults.NotFound();
         await cache.EvictByTagAsync("products", ct);
+        await hybrid.RemoveByTagAsync("products", ct);
         return TypedResults.Ok(updated.ToDto());
     }
 
     static async Task<Results<NoContent, NotFound>> DeleteProduct(
-        int id, IProductCatalog catalog, IOutputCacheStore cache, CancellationToken ct)
+        int id, IProductCatalog catalog, IOutputCacheStore cache, HybridCache hybrid, CancellationToken ct)
     {
         var removed = await catalog.RemoveAsync(id, ct);
         if (!removed) return TypedResults.NotFound();
         await cache.EvictByTagAsync("products", ct);
+        await hybrid.RemoveByTagAsync("products", ct);
         return TypedResults.NoContent();
     }
 }

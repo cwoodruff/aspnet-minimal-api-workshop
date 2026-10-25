@@ -67,3 +67,8 @@ src/**/roastery.db-*
 
 # Aspire CLI local bundle
 .aspire/
+
+# SQLite database created on first run
+*.db
+*.db-shm
+*.db-wal
