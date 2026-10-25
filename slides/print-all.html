@@ -511,7 +511,7 @@ builder.Services.AddHostedService&lt;OrderReadyNotifier&gt;();
 await channel.Writer.WriteAsync(new OrderReadyMessage(order.Id, email), ct);</code></pre>
   <p class="caption">A Channel + BackgroundService. Wrap each message in try/catch — an escape stops the host.</p>
 </section>
-<section class="slide slide--code" data-notes="Retry = transient blips; breaker = a dependency that&#x27;s down; timeout = one that hangs. With Payments stopped you see ~3 retries over ~14 s, then a 500 ProblemDetails. The breaker needs 100 calls in 30 s before it can open, so you will not trip it by hand.">
+<section class="slide slide--code" data-notes="Retry = transient blips; breaker = a dependency that&#x27;s down; timeout = one that hangs. With Payments stopped you see 3 retries over roughly 5-15 s (jittered), then a 500 ProblemDetails. The breaker needs 100 calls in 30 s before it can open, so you will not trip it by hand.">
   <h2>Outbound resilience — one line</h2>
   <pre class="code" data-lang="csharp"><code>builder.Services.AddHttpClient&lt;PaymentClient&gt;(c =&gt; c.BaseAddress = new(paymentsUrl))
     .AddStandardResilienceHandler();

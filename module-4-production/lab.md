@@ -39,6 +39,10 @@ Send `GET /api/products` three times, without an `Authorization` header. The fir
 
 ## Step 2: HybridCache for pricing
 
+!!! note First step to skip
+If you are behind, skip this step and go straight to Step 3; it is the first cut on the [schedule](../schedule.md). Nothing later depends on it, and `checkpoint-4` has it done.
+!!!
+
 From `src/Roastery.Api`:
 
 ```bash
@@ -117,7 +121,7 @@ Finally, in the three staff product handlers, inject `HybridCache hybrid` (`usin
 
 ## Step 3: Order-ready notifications in the background
 
-Create `Background/OrderReadyNotifier.cs` (namespace `Roastery.Api.Background`) containing `OrderReadyMessage` and `OrderReadyNotifier` from the concepts page. Register the channel and the service in `Program.cs` (add `using System.Threading.Channels;` and `using Roastery.Api.Background;`):
+Create `Background/OrderReadyNotifier.cs` (namespace `Roastery.Api.Background`) containing `OrderReadyMessage` and `OrderReadyNotifier` from the concepts page, with `using System.Threading.Channels;` at the top of that file too (the Web SDK's implicit usings do not include it). Register the channel and the service in `Program.cs` (add `using System.Threading.Channels;` and `using Roastery.Api.Background;`):
 
 ```csharp
 builder.Services.AddSingleton(Channel.CreateBounded<OrderReadyMessage>(
@@ -139,7 +143,7 @@ if (target == OrderStatus.Ready)
 }
 ```
 
-Advance an order to `Ready` as staff (`Pending` → `Roasting` → `Ready`) and watch the `Order {id} is ready; notifying ...` log line appear about half a second after the response returned.
+Advance an order to `Ready` as staff (order 1 starts `Pending`, or place a new one first) (`Pending` → `Roasting` → `Ready`) and watch the `Order {id} is ready; notifying ...` log line appear about half a second after the response returned.
 
 ## Step 4: A resilient payment client
 
@@ -158,7 +162,7 @@ Back in `src/Roastery.Api`:
 dotnet add package Microsoft.Extensions.Http.Resilience --version 10.9.0
 ```
 
-Add the provider's address to `appsettings.json`:
+Add the provider's address to `appsettings.json`, as a new top-level section after `Jwt` (mind the comma):
 
 ```json
 "Payments": {
@@ -212,7 +216,7 @@ await payments.ChargeAsync(order.Total, ct);
 
 Place several orders as a customer. Every one succeeds, but some take a couple of seconds longer: in the Payments terminal you see `Simulated failure charging ...`, and in the API terminal a Polly warning `Resilience event occurred. EventName: 'OnRetry'` followed by a successful retry.
 
-Then stop the payments process (Ctrl+C) and place one more order. The handler retries three times with exponential backoff (about 14 seconds in total; you will see three `OnRetry` events), then the `HttpRequestException` reaches the global exception handler and you get a `500` ProblemDetails response. Nothing maps payment failures to a friendlier status yet; a `PaymentDeclinedException` handler returning `502` is a good exercise if you finish early.
+Then stop the payments process (Ctrl+C) and place one more order. The handler retries three times with exponential backoff (roughly 5 to 15 seconds in total, because the backoff is jittered; you will see three `OnRetry` events), then the `HttpRequestException` reaches the global exception handler and you get a `500` ProblemDetails response. Nothing maps payment failures to a friendlier status yet; a `PaymentDeclinedException` handler returning `502` is a good exercise if you finish early.
 
 !!! info Why the circuit breaker does not open here
 The standard handler's breaker only evaluates once it has seen at least 100 calls in a 30-second window, so a few manual requests never trip it. It is there for real traffic; you would need a load tool to watch it open.
@@ -228,11 +232,15 @@ From `src/Roastery.Api`:
 dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 10.0.11
 ```
 
-Replace the old hand-written `app.MapGet("/health", ...)` line:
+Register the checks with the other services, before `builder.Build()`:
 
 ```csharp
 builder.Services.AddHealthChecks().AddDbContextCheck<RoasteryDbContext>();
+```
 
+Then replace the old hand-written `app.MapGet("/health", ...)` line:
+
+```csharp
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/alive", new() { Predicate = _ => false });
 ```
@@ -295,7 +303,7 @@ Hit `/health` and `/alive`. With the API running, rename `roastery.db` in `src/R
 Create the test project from the repo root:
 
 ```bash
-dotnet new xunit -n Roastery.Tests -o src/Roastery.Tests
+dotnet new xunit -n Roastery.Tests -o src/Roastery.Tests -f net10.0   # -f matters if a .NET 11 preview SDK is installed
 rm src/Roastery.Tests/UnitTest1.cs                 # otherwise you run 5 tests, not 4
 dotnet add src/Roastery.Tests reference src/Roastery.Api
 dotnet add src/Roastery.Tests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.11
@@ -307,7 +315,7 @@ Add `public partial class Program { }` at the bottom of the API's `Program.cs`. 
 
 Create three files in `src/Roastery.Tests`:
 
-- **`TestAuthHandler.cs`**: the handler from the concepts page, plus `AsStaff()` / `AsCustomer(int id)` extensions on `HttpClient` that set the `X-Test-User` header.
+- **`TestAuthHandler.cs`**: the handler from the concepts page (keep its `using` lines: the test project is not a Web SDK project, so none of the ASP.NET Core namespaces are implicit), plus `AsStaff()` / `AsCustomer(int id)` extensions on `HttpClient` that set the `X-Test-User` header.
 - **`AlwaysApprovePaymentClient.cs`**: a `PaymentClient` subclass that overrides `ChargeAsync` to approve instantly, for the factory to register in place of the real one.
 - **`RoasteryFactory.cs`**: a `WebApplicationFactory<Program>` that swaps in in-memory SQLite, the payment client, and the test auth scheme.
 
@@ -411,16 +419,63 @@ A few things in that factory are deliberate:
 - **`AddAuthentication("Test")`** registers the test scheme and makes it the default, so the `X-Test-User` header decides who the caller is, and the real `Staff` and `OwnsOrder` policies run against that identity.
 - **`RemoveAll<PaymentClient>()`** drops the typed-client registration and puts `AlwaysApprovePaymentClient` in its place. Its `ChargeAsync` override returns a fake receipt without touching the network, which is why `PaymentClient.ChargeAsync` is `virtual`. Forget `virtual` and the subclass only *hides* the method; the handler still calls the real one, which tries to `POST` to `http://payments.test` and turns the order into a `500`.
 
-Write these four tests in `OrderApiTests.cs`, using `IClassFixture<RoasteryFactory>` and a client created with `new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }`:
+Add the four tests in `OrderApiTests.cs`. Each one names the rule it proves; read the assertions before you run them:
 
+| Test | Request | Expected |
+|---|---|---|
+| `Anonymous_can_read_menu` | `GET /api/products`, no identity | `200` |
+| `Customer_cannot_change_order_status` | `AsCustomer(1)`, `PUT /api/orders/1/status` | `403` |
+| `Staff_can_change_order_status` | `AsStaff()`, order 1 `Pending → Roasting` | `200` |
+| `Illegal_transition_returns_409_problem` | `AsStaff()`, order 2 `→ PickedUp` | `409` + `application/problem+json` |
+
+==- `OrderApiTests.cs`
 ```csharp
-[Fact] public async Task Anonymous_can_read_menu()                // GET /api/products, expect 200
-[Fact] public async Task Customer_cannot_change_order_status()    // AsCustomer(1), PUT /api/orders/1/status, expect 403
-[Fact] public async Task Staff_can_change_order_status()          // AsStaff(), Pending -> Roasting, expect 200
-[Fact] public async Task Illegal_transition_returns_409_problem() // order 2 -> PickedUp, expect 409 + application/problem+json
-```
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Xunit;
 
-`git show checkpoint-4:src/Roastery.Tests/OrderApiTests.cs` has the full versions if you get stuck.
+namespace Roastery.Tests;
+
+public class OrderApiTests(RoasteryFactory factory) : IClassFixture<RoasteryFactory>
+{
+    private HttpClient NewClient() =>
+        factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    [Fact]
+    public async Task Anonymous_can_read_menu()
+    {
+        var response = await NewClient().GetAsync("/api/products");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Customer_cannot_change_order_status()
+    {
+        var client = NewClient().AsCustomer(1);
+        var response = await client.PutAsJsonAsync("/api/orders/1/status", new { status = "Roasting" });
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Staff_can_change_order_status()
+    {
+        var client = NewClient().AsStaff();
+        var response = await client.PutAsJsonAsync("/api/orders/1/status", new { status = "Roasting" });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Illegal_transition_returns_409_problem()
+    {
+        var client = NewClient().AsStaff();
+        var response = await client.PutAsJsonAsync("/api/orders/2/status", new { status = "PickedUp" });
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+}
+```
+===
 
 Run them from the repo root:
 

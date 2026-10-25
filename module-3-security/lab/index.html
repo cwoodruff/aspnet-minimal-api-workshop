@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846207262780">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846208721606">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846207262780" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846208721606" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846208721606" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846207262780" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846208721606" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846208721606" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -264,8 +264,12 @@ public class RoasteryDbContext(DbContextOptions&lt;RoasteryDbContext&gt; options
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddIdentityCore&lt;RoasteryUser&gt;(o =&gt; o.User.RequireUniqueEmail = true)
     .AddRoles&lt;IdentityRole&gt;()
     .AddEntityFrameworkStores&lt;RoasteryDbContext&gt;()
-    .AddApiEndpoints();</code></pre>
+    .AddApiEndpoints();
+
+// Identity's /login signs in through its own bearer-token scheme. Step 3 makes JWT the default.
+builder.Services.AddAuthentication().AddBearerToken(IdentityConstants.BearerScheme);</code></pre>
 </doc-codeblock></div>
+<p>Do not skip the <code translate="no" v-pre>AddAuthentication</code> line. <code translate="no" v-pre>AddIdentityCore().AddApiEndpoints()</code> registers a sign-in manager that needs authentication services, and in Development the app validates every registration at startup: without the line, both the migration below and <code translate="no" v-pre>dotnet run</code> fail with <code translate="no" v-pre>Some services are not able to be constructed (... ISecurityStampValidator ...)</code>.</p>
 <p>Add the migration:</p>
 <div id="step-1-identity-with-the-ef-core-store-code-5" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet ef migrations add AddIdentity</code></pre>
@@ -328,24 +332,7 @@ await IdentitySeed.RunAsync(scope.ServiceProvider);</code></pre>
 auth.MapIdentityApi&lt;RoasteryUser&gt;();</code></pre>
 </doc-codeblock></div>
 <p>Run the app and open Scalar: you now have <code translate="no" v-pre>/api/auth/register</code>, <code translate="no" v-pre>/login</code>, <code translate="no" v-pre>/refresh</code>, <code translate="no" v-pre>/manage/info</code>, and more.</p>
-<div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
-    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
-        <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
-                <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
-                </g></g>
-            </svg>
-        </div>
-        <div class="pr-5 ml-3 w-full">
-            <h5>warning <code translate="no" v-pre>/login</code> returns <code translate="no" v-pre>500</code> until Step 3</h5>
-<p>The first request in the file, <code translate="no" v-pre>POST /api/auth/login</code>, fails for now with &quot;No sign-in authentication handlers are registered… Identity.Bearer&quot;. Identity&#x27;s <code translate="no" v-pre>/login</code> signs in through its own <code translate="no" v-pre>Identity.Bearer</code> scheme, and <code translate="no" v-pre>AddIdentityCore&lt;TUser&gt;().AddApiEndpoints()</code> does not register it. Step 3 adds it with <code translate="no" v-pre>.AddBearerToken(IdentityConstants.BearerScheme)</code>. After that, <code translate="no" v-pre>/login</code> returns <code translate="no" v-pre>200</code> with an opaque Identity token that our endpoints reject with <code translate="no" v-pre>401</code>, because they only accept the JWTs from <code translate="no" v-pre>POST /api/auth/token</code>, which you build next.</p>
-        </div>
-    </div>
-</div>
+<p>Send the first request in <code translate="no" v-pre>module-3.http</code>, <code translate="no" v-pre>POST /api/auth/login</code>. It returns <code translate="no" v-pre>200</code> with an opaque Identity token (<code translate="no" v-pre>CfDJ8…</code>, not a three-part JWT). Copy it: in Step 6 you will see the locked-down endpoints reject it with <code translate="no" v-pre>401</code>, because they only accept the JWTs from <code translate="no" v-pre>POST /api/auth/token</code>, which you build next.</p>
 <h2 id="step-2-issue-a-jwt-with-roles-and-customer-id">Step 2: Issue a JWT with roles and customer id</h2>
 <p>Create <code translate="no" v-pre>Options/JwtOptions.cs</code>:</p>
 <div id="step-2-issue-a-jwt-with-roles-and-customer-id-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -371,7 +358,7 @@ public class JwtOptions
 <p>Put the key in user secrets. Run these in <code translate="no" v-pre>src/Roastery.Api</code>; <code translate="no" v-pre>init</code> adds a <code translate="no" v-pre>UserSecretsId</code> to the <code translate="no" v-pre>.csproj</code>:</p>
 <div id="step-2-issue-a-jwt-with-roles-and-customer-id-code-3" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet user-secrets init
-dotnet user-secrets set &quot;Jwt:SigningKey&quot; &quot;roastery-dev-signing-key-change-me-32-bytes!!&quot;</code></pre>
+dotnet user-secrets set &quot;Jwt:SigningKey&quot; &quot;roastery-dev-signing-key-change-me-32-bytes&quot;</code></pre>
 </doc-codeblock></div>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
@@ -485,7 +472,7 @@ auth.MapTokenEndpoint();</code></pre>
     </div>
 </div>
 <h2 id="step-3-validate-tokens-and-declare-policies">Step 3: Validate tokens and declare policies</h2>
-<p>Add the <code translate="no" v-pre>AddAuthentication().AddJwtBearer(...).AddBearerToken(IdentityConstants.BearerScheme)</code> block from the concepts page (it uses the <code translate="no" v-pre>jwt</code> variable from Step 2). Send the <code translate="no" v-pre>/login</code> request again: it now returns <code translate="no" v-pre>200</code> with an opaque Identity token (<code translate="no" v-pre>CfDJ8…</code>, not a three-part JWT). Copy it; in Step 6 you will see the locked-down endpoints reject it. Then add the policies:</p>
+<p>Replace the Step 1 <code translate="no" v-pre>builder.Services.AddAuthentication().AddBearerToken(...)</code> line with the <code translate="no" v-pre>AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(...).AddBearerToken(IdentityConstants.BearerScheme)</code> block from the concepts page (it uses the <code translate="no" v-pre>jwt</code> variable from Step 2). JWT is now the default scheme, and <code translate="no" v-pre>/login</code> keeps working because its scheme is still registered. Then add the policies:</p>
 <div id="step-3-validate-tokens-and-declare-policies-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.Services.AddAuthorizationBuilder()
     .AddPolicy(&quot;Staff&quot;, p =&gt; p.RequireRole(&quot;Staff&quot;))
@@ -585,30 +572,146 @@ static async Task&lt;Results&lt;NoContent, NotFound&gt;&gt; DeleteProduct(
 }</code></pre>
 </doc-codeblock></div>
 </doc-panel>
-<p>In <code translate="no" v-pre>OrderEndpoints</code> (add <code translate="no" v-pre>using System.Security.Claims;</code> and <code translate="no" v-pre>using Microsoft.AspNetCore.Authorization;</code>):</p>
+<p>Replace <code translate="no" v-pre>Endpoints/OrderEndpoints.cs</code> with the version below. Read it rather than retyping it; the changes from Lab 2 are:</p>
 <ul>
 <li>The whole group gets <code translate="no" v-pre>.RequireAuthorization()</code> (any authenticated user).</li>
 <li><code translate="no" v-pre>PUT /{id}/status</code> additionally gets <code translate="no" v-pre>.RequireAuthorization(&quot;Staff&quot;)</code>.</li>
-<li><code translate="no" v-pre>CreateOrder</code> takes a <code translate="no" v-pre>ClaimsPrincipal user</code> parameter and reads <code translate="no" v-pre>customer_id</code> from it, as on the concepts page. Delete the hard-coded <code translate="no" v-pre>CustomerId = 1</code>.</li>
-<li><code translate="no" v-pre>GetOrder</code> uses <code translate="no" v-pre>IAuthorizationService</code> with the <code translate="no" v-pre>OwnsOrder</code> policy as shown on the concepts page.</li>
-<li><code translate="no" v-pre>GET /api/orders</code> (the list) filters to the caller&#x27;s own orders unless the caller is <code translate="no" v-pre>Staff</code>:</li>
+<li><code translate="no" v-pre>ListOrders</code> and <code translate="no" v-pre>CreateOrder</code> take a <code translate="no" v-pre>ClaimsPrincipal user</code> parameter. <code translate="no" v-pre>CreateOrder</code> reads <code translate="no" v-pre>customer_id</code> from it instead of the hard-coded <code translate="no" v-pre>CustomerId = 1</code>, and returns <code translate="no" v-pre>403</code> (<code translate="no" v-pre>ForbidHttpResult</code> joins its return type) when the claim is missing.</li>
+<li><code translate="no" v-pre>GetOrder</code> uses <code translate="no" v-pre>IAuthorizationService</code> with the <code translate="no" v-pre>OwnsOrder</code> policy, and answers <code translate="no" v-pre>404</code> rather than <code translate="no" v-pre>403</code> for someone else&#x27;s order.</li>
+<li><code translate="no" v-pre>ListOrders</code> filters to the caller&#x27;s own orders unless the caller is <code translate="no" v-pre>Staff</code>, and returns an empty page when there is no <code translate="no" v-pre>customer_id</code> at all.</li>
 </ul>
-<div id="step-4-lock-it-down-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var orders = db.Orders.AsNoTracking()
-    .Where(o =&gt; status == null || o.Status == status);
+<doc-panel id="endpointsorderendpointscs" collapsed>
+    <template #title><code translate="no" v-pre>Endpoints/OrderEndpoints.cs</code></template>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
+using Roastery.Api.Contracts;
+using Roastery.Api.Data;
+using Roastery.Api.Domain;
+using Roastery.Api.Models;
 
-// Customers see only their own orders; staff see everything.
-if (!user.IsInRole(&quot;Staff&quot;))
+namespace Roastery.Api.Endpoints;
+
+public static class OrderEndpoints
 {
-    // Fail closed: an account with no customer record (e.g. fresh from /register) sees nothing, not everything.
-    if (!int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var cid))
-        return TypedResults.Ok(new PagedResult&lt;OrderSummaryDto&gt;([], page, pageSize, 0));
-    orders = orders.Where(o =&gt; o.CustomerId == cid);
-}
+    public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder app)
+    {
+        // The whole group requires an authenticated caller.
+        var group = app.MapGroup(&quot;/api/orders&quot;).WithTags(&quot;Orders&quot;).RequireAuthorization();
 
-var ordered = orders.OrderByDescending(o =&gt; o.PlacedAt);
-// count and page over `ordered` as before</code></pre>
+        group.MapGet(&quot;/&quot;, ListOrders).WithName(&quot;ListOrders&quot;).WithSummary(&quot;List orders, paged.&quot;);
+        group.MapGet(&quot;/{id:int}&quot;, GetOrder).WithName(&quot;GetOrder&quot;);
+        group.MapPost(&quot;/&quot;, CreateOrder).WithName(&quot;CreateOrder&quot;).WithSummary(&quot;Place an order.&quot;);
+
+        // Advancing an order's status is staff-only.
+        group.MapPut(&quot;/{id:int}/status&quot;, ChangeStatus).WithName(&quot;ChangeOrderStatus&quot;)
+             .RequireAuthorization(&quot;Staff&quot;)
+             .WithSummary(&quot;Advance an order through its lifecycle (staff only).&quot;);
+
+        return app;
+    }
+
+    static async Task&lt;Ok&lt;PagedResult&lt;OrderSummaryDto&gt;&gt;&gt; ListOrders(
+        [AsParameters] OrderQuery query, ClaimsPrincipal user, RoasteryDbContext db, CancellationToken ct)
+    {
+        var page = Math.Max(1, query.Page);
+        var pageSize = Math.Clamp(query.PageSize, 1, 100);
+        OrderStatus? status = Enum.TryParse&lt;OrderStatus&gt;(query.Status, true, out var s) ? s : null;
+
+        var orders = db.Orders.AsNoTracking()
+            .Where(o =&gt; status == null || o.Status == status);
+
+        // Customers see only their own orders; staff see everything.
+        if (!user.IsInRole(&quot;Staff&quot;))
+        {
+            // Fail closed: an account with no customer record (e.g. fresh from /register) sees nothing, not everything.
+            if (!int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var cid))
+                return TypedResults.Ok(new PagedResult&lt;OrderSummaryDto&gt;([], page, pageSize, 0));
+            orders = orders.Where(o =&gt; o.CustomerId == cid);
+        }
+
+        var ordered = orders.OrderByDescending(o =&gt; o.PlacedAt);
+        var total = await ordered.CountAsync(ct);
+        var items = await ordered
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(o =&gt; new OrderSummaryDto(o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))
+            .ToListAsync(ct);
+
+        return TypedResults.Ok(new PagedResult&lt;OrderSummaryDto&gt;(items, page, pageSize, total));
+    }
+
+    static async Task&lt;Results&lt;Ok&lt;OrderDto&gt;, NotFound&gt;&gt; GetOrder(
+        int id, ClaimsPrincipal user, RoasteryDbContext db, IAuthorizationService auth, CancellationToken ct)
+    {
+        var order = await db.Orders.AsNoTracking().Include(o =&gt; o.Lines).FirstOrDefaultAsync(o =&gt; o.Id == id, ct);
+        if (order is null) return TypedResults.NotFound();
+
+        var result = await auth.AuthorizeAsync(user, order, &quot;OwnsOrder&quot;);
+        // A customer asking for someone else's order gets 404, not 403: a 403 would confirm it exists.
+        return result.Succeeded ? TypedResults.Ok(order.ToDto()) : TypedResults.NotFound();
+    }
+
+    static async Task&lt;Results&lt;CreatedAtRoute&lt;OrderDto&gt;, ValidationProblem, ForbidHttpResult&gt;&gt; CreateOrder(
+        CreateOrderRequest request, ClaimsPrincipal user, RoasteryDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        // Identity comes from the token, never the request body (OWASP API1). No customer record, no orders.
+        if (!int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var customerId))
+            return TypedResults.Forbid();
+
+        var ids = request.Lines.Select(l =&gt; l.ProductId).ToList();
+        var products = await db.Products.Where(p =&gt; ids.Contains(p.Id)).ToDictionaryAsync(p =&gt; p.Id, ct);
+
+        var errors = new Dictionary&lt;string, string[]&gt;();
+        foreach (var (line, i) in request.Lines.Select((l, i) =&gt; (l, i)))
+        {
+            if (!products.TryGetValue(line.ProductId, out var product))
+                errors[$&quot;Lines[{i}].ProductId&quot;] = [&quot;Unknown product.&quot;];
+            else if (product.StockQuantity &lt; line.Quantity)
+                errors[$&quot;Lines[{i}].Quantity&quot;] = [$&quot;Only {product.StockQuantity} in stock.&quot;];
+        }
+        if (errors.Count &gt; 0) return TypedResults.ValidationProblem(errors);
+
+        var order = new Order
+        {
+            CustomerId = customerId,
+            PlacedAt = clock.GetUtcNow(),
+            Lines = request.Lines.Select(l =&gt; new OrderLine
+            {
+                ProductId = l.ProductId, Quantity = l.Quantity, UnitPrice = products[l.ProductId].Price
+            }).ToList()
+        };
+        order.Total = order.Lines.Sum(l =&gt; l.Quantity * l.UnitPrice);
+        foreach (var line in order.Lines) products[line.ProductId].StockQuantity -= line.Quantity;
+
+        db.Orders.Add(order);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.CreatedAtRoute(order.ToDto(), &quot;GetOrder&quot;, new { id = order.Id });
+    }
+
+    static async Task&lt;Results&lt;Ok&lt;OrderDto&gt;, NotFound, ValidationProblem&gt;&gt; ChangeStatus(
+        int id, ChangeOrderStatusRequest request, RoasteryDbContext db, CancellationToken ct)
+    {
+        if (!Enum.TryParse&lt;OrderStatus&gt;(request.Status, true, out var target))
+            return TypedResults.ValidationProblem(new Dictionary&lt;string, string[]&gt;
+            {
+                [nameof(request.Status)] = [$&quot;Unknown status '{request.Status}'.&quot;]
+            });
+
+        var order = await db.Orders.Include(o =&gt; o.Lines).FirstOrDefaultAsync(o =&gt; o.Id == id, ct);
+        if (order is null) return TypedResults.NotFound();
+
+        if (!OrderLifecycle.CanTransition(order.Status, target))
+            throw new InvalidOrderTransitionException(order.Status, target);
+
+        order.Status = target;
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(order.ToDto());
+    }
+}</code></pre>
 </doc-codeblock></div>
+</doc-panel>
 <p>The inner <code translate="no" v-pre>if</code> is the important part. The tempting one-liner, <code translate="no" v-pre>if (!IsInRole(&quot;Staff&quot;) &amp;&amp; int.TryParse(...)) filter</code>, skips the filter when the claim is missing and shows that caller <strong>every</strong> order. Step 6 proves the difference.</p>
 <h2 id="step-5-rate-limiting-cors-and-headers">Step 5: Rate limiting, CORS, and headers</h2>
 <p>Add the <code translate="no" v-pre>AddRateLimiter</code> configuration from the concepts page (<code translate="no" v-pre>using System.Threading.RateLimiting;</code> and <code translate="no" v-pre>using Microsoft.AspNetCore.RateLimiting;</code>) and put the <code translate="no" v-pre>&quot;auth&quot;</code> limit on the auth group, so the group reads:</p>
@@ -763,7 +866,7 @@ app.MapScalarApiReference();</code></pre>
 </table>
 </div>
 </retype-table>
-<p>The <code translate="no" v-pre>&quot;auth&quot;</code> limiter is a single fixed window of 5 requests a minute shared by <strong>every</strong> <code translate="no" v-pre>/api/auth/*</code> call from every caller. Your two token captures already used two of those permits, so you may see <code translate="no" v-pre>429</code> after only three wrong-password attempts. If a token capture itself gets <code translate="no" v-pre>429</code>, wait a minute and resend it.</p>
+<p>The <code translate="no" v-pre>&quot;auth&quot;</code> limiter is a single fixed window of 5 requests a minute shared by <strong>every</strong> <code translate="no" v-pre>/api/auth/*</code> call from every caller. The first three requests in the file (Identity&#x27;s <code translate="no" v-pre>/login</code> and the two token captures) already used three of those permits, so you may see <code translate="no" v-pre>429</code> after only two wrong-password attempts. Wait a minute before the &quot;fail closed&quot; box below; its register and token requests share the same window. If a token capture itself gets <code translate="no" v-pre>429</code>, wait a minute and resend it.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
@@ -795,7 +898,7 @@ app.MapScalarApiReference();</code></pre>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>Discuss: fail closed</h5>
+            <h5>Optional: fail closed (about 5 minutes; skip it if you are behind)</h5>
 <p>Register a new account with <code translate="no" v-pre>POST /api/auth/register</code> (<code translate="no" v-pre>{ &quot;email&quot;: &quot;eve@example.com&quot;, &quot;password&quot;: &quot;Eve12345!&quot; }</code>), get a token for it from <code translate="no" v-pre>/api/auth/token</code>, and call the order endpoints. Eve has no role and no <code translate="no" v-pre>customer_id</code> claim:</p>
 <retype-table copy-text="| Request as Eve | Expected |
 |---|---|
@@ -827,7 +930,12 @@ app.MapScalarApiReference();</code></pre>
 </table>
 </div>
 </retype-table>
-<p>Comment out the inner <code translate="no" v-pre>if</code> in <code translate="no" v-pre>ListOrders</code> and send the list request again: Eve now sees <strong>every customer&#x27;s orders</strong>. That is OWASP API1, and it is why authorization code fails closed. Would you rather return an empty page or a <code translate="no" v-pre>403</code> for the list? An alternative is a <code translate="no" v-pre>Customer</code> policy (<code translate="no" v-pre>p.RequireClaim(&quot;customer_id&quot;)</code>) on the order endpoints that customers use.</p>
+<p>Now swap the customer filter in <code translate="no" v-pre>ListOrders</code> for the tempting one-liner and send the list request again:</p>
+<div class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">if (!user.IsInRole(&quot;Staff&quot;) &amp;&amp; int.TryParse(user.FindFirstValue(&quot;customer_id&quot;), out var cid))
+    orders = orders.Where(o =&gt; o.CustomerId == cid);</code></pre>
+</doc-codeblock></div>
+<p>Eve now sees <strong>every customer&#x27;s orders</strong>. That is OWASP API1, and it is why authorization code fails closed. Would you rather return an empty page or a <code translate="no" v-pre>403</code> for the list? An alternative is a <code translate="no" v-pre>Customer</code> policy (<code translate="no" v-pre>p.RequireClaim(&quot;customer_id&quot;)</code>) on the order endpoints that customers use.</p>
         </div>
     </div>
 </div>
@@ -841,7 +949,8 @@ app.MapScalarApiReference();</code></pre>
 <ul>
 <li><strong>Everything returns 401 even with a token.</strong> <code translate="no" v-pre>UseAuthorization</code> is before <code translate="no" v-pre>UseAuthentication</code>, or the <code translate="no" v-pre>Use</code> calls come after the <code translate="no" v-pre>Map</code> calls.</li>
 <li><strong><code translate="no" v-pre>IDX10653: The encryption algorithm … key size</code>.</strong> The signing key is shorter than 32 bytes.</li>
-<li><strong><code translate="no" v-pre>/api/auth/login</code> returns 500.</strong> The <code translate="no" v-pre>.AddBearerToken(IdentityConstants.BearerScheme)</code> call from Step 3 is missing. <code translate="no" v-pre>AddIdentityCore</code> does not register Identity&#x27;s bearer scheme for you.</li>
+<li><strong>The app or <code translate="no" v-pre>dotnet ef</code> fails with &quot;Some services are not able to be constructed&quot;.</strong> The Step 1 <code translate="no" v-pre>AddAuthentication()</code> line is missing.</li>
+<li><strong><code translate="no" v-pre>/api/auth/login</code> returns 500.</strong> The <code translate="no" v-pre>.AddBearerToken(IdentityConstants.BearerScheme)</code> call is missing (you dropped it when you replaced the Step 1 line in Step 3). <code translate="no" v-pre>AddIdentityCore</code> does not register Identity&#x27;s bearer scheme for you.</li>
 <li><strong>The <code translate="no" v-pre>/login</code> token gets <code translate="no" v-pre>401</code> everywhere.</strong> Expected: the endpoints accept only our JWTs. Use <code translate="no" v-pre>/api/auth/token</code>.</li>
 <li><strong><code translate="no" v-pre>user-secrets</code> says it cannot find a project.</strong> Run it in <code translate="no" v-pre>src/Roastery.Api</code>, not the repo root.</li>
 <li><strong><code translate="no" v-pre>CreatedAtRoute</code> throws &quot;No route matches the supplied values&quot;.</strong> <code translate="no" v-pre>GetProduct</code> lost its <code translate="no" v-pre>.WithName(&quot;GetProduct&quot;)</code> in the restructure.</li>

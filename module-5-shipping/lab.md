@@ -101,7 +101,7 @@ Run it with configuration supplied as environment variables. The container canno
 docker run --rm -p 8080:8080 \
   -e ASPNETCORE_ENVIRONMENT=Development \
   -e ConnectionStrings__Roastery="Data Source=/tmp/roastery.db" \
-  -e Jwt__SigningKey="roastery-dev-signing-key-change-me-32-bytes!!" \
+  -e Jwt__SigningKey="roastery-dev-signing-key-change-me-32-bytes" \
   -e Payments__BaseUrl="https://host.docker.internal:7281" \
   roastery-api
 ```

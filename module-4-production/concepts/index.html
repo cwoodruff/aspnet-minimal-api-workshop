@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846207262780">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846208721606">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846207262780" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.846208721606" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846208721606" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846207262780" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846207262780" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846208721606" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846208721606" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -326,7 +326,11 @@ builder.Services.AddSingleton(Channel.CreateBounded&lt;OrderReadyMessage&gt;(100
 builder.Services.AddHostedService&lt;OrderReadyNotifier&gt;();</code></pre>
 </doc-codeblock></div>
 <div id="move-slow-work-off-the-request-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public class OrderReadyNotifier(Channel&lt;OrderReadyMessage&gt; channel, ILogger&lt;OrderReadyNotifier&gt; log)
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using System.Threading.Channels;
+
+namespace Roastery.Api.Background;
+
+public class OrderReadyNotifier(Channel&lt;OrderReadyMessage&gt; channel, ILogger&lt;OrderReadyNotifier&gt; log)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -436,7 +440,15 @@ app.MapHealthChecks(&quot;/alive&quot;, new() { Predicate = _ =&gt; false });   
 </doc-codeblock></div>
 <p><strong>A test authentication handler.</strong> Rather than issuing real JWTs in tests, register a scheme that reads the desired identity from a header:</p>
 <div id="testing-the-real-thing-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">public class TestAuthHandler(IOptionsMonitor&lt;AuthenticationSchemeOptions&gt; o, ILoggerFactory l, UrlEncoder e)
+<pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using System.Security.Claims;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Roastery.Tests;
+
+public class TestAuthHandler(IOptionsMonitor&lt;AuthenticationSchemeOptions&gt; o, ILoggerFactory l, UrlEncoder e)
     : AuthenticationHandler&lt;AuthenticationSchemeOptions&gt;(o, l, e)
 {
     public const string SchemeName = &quot;Test&quot;;
