@@ -254,7 +254,7 @@ Location: https://localhost:7181/api/products/6
 
 `GET` that location and you get the same product back. The id is 6 because the seed holds five; it resets every time you restart the app.
 
-!!! warning
+!!!warning
 If you get an exception mentioning a route named `GetProduct`, the `.WithName("GetProduct")` call is missing or misspelled. `CreatedAtRoute` resolves the name at runtime.
 !!!
 
@@ -293,8 +293,8 @@ Send **List all products**. The console prints `middleware`, then `filter`, then
 Add the packages, pinned to the versions the checkpoint uses:
 
 ```bash
-dotnet add package Microsoft.AspNetCore.OpenApi --version 10.0.11
-dotnet add package Scalar.AspNetCore --version 2.17.1
+dotnet add package Microsoft.AspNetCore.OpenApi --version 11.0.1
+dotnet add package Scalar.AspNetCore --version 3.6.0
 ```
 
 Register OpenAPI before `builder.Build()`, and map the document and UI after it:
@@ -305,12 +305,17 @@ using Scalar.AspNetCore;
 builder.Services.AddOpenApi();         // before builder.Build()
 // …
 app.MapOpenApi();                      // after builder.Build()
-app.MapScalarApiReference();
+// Hide Scalar's toolbar, its sign-up popup and the link to its hosted API client.
+app.MapScalarApiReference(options => options
+    .HideDeveloperTools()
+    .HideClientButton());
 ```
 
-Restart and browse to `https://localhost:7181/scalar/v1`. Find `GetProduct` and confirm it shows both `200` (with the `ProductDto` schema) and `404`.
+`HideDeveloperTools` removes Scalar's developer toolbar and its sign-up popup. `HideClientButton` removes the button that links to its hosted API client.
 
-Now find the line in `Program.cs` marked `// BUG: wrong Produces`. The starter's `/health` endpoint declares `.Produces<int>(200)` even though it returns a string, and the OpenAPI document dutifully reports an integer. Replace the `Produces` call with `.ExcludeFromDescription()` (a health probe does not belong in the public API document) and restart. **Health check** still returns `200 Healthy`; the endpoint just no longer appears in Scalar or `/openapi/v1.json`. The lesson: metadata you write by hand can lie; metadata inferred from `TypedResults` cannot.
+Restart and browse to `https://localhost:7181/scalar/v1`. Under **Products**, find **Get a single product** (the summary you gave `GetProduct`) and confirm it shows both `200` (with the `ProductDto` schema) and `404`.
+
+Now find the line in `Program.cs` marked `// BUG: wrong Produces`. The starter's `/health` endpoint declares `.Produces<int>(200)` even though it returns a string, and the OpenAPI document dutifully reports an `application/json` integer next to the real `text/plain` string. Replace the `Produces` call with `.ExcludeFromDescription()` (a health probe does not belong in the public API document) and restart. **Health check** still returns `200 Healthy`; the endpoint just no longer appears in Scalar or `/openapi/v1.json`. The lesson: metadata you write by hand can lie; metadata inferred from `TypedResults` cannot.
 
 Your `Program.cs` should now match this:
 
@@ -333,7 +338,10 @@ app.MapGet("/health", () => "Healthy").ExcludeFromDescription();
 app.MapProductEndpoints();
 
 app.MapOpenApi();
-app.MapScalarApiReference();
+// Hide Scalar's toolbar, its sign-up popup and the link to its hosted API client.
+app.MapScalarApiReference(options => options
+    .HideDeveloperTools()
+    .HideClientButton());
 
 app.Run();
 ```

@@ -15,10 +15,12 @@ Every command in this lab runs in `src/Roastery.Api`. Pin the versions so they m
 
 ```bash
 cd src/Roastery.Api
-dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 10.0.11
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.0.11
-dotnet add package System.IdentityModel.Tokens.Jwt --version 8.22.0
+dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 11.0.1
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 11.0.1
+dotnet add package System.IdentityModel.Tokens.Jwt --version 8.26.0
 ```
+
+The second command prints a `NU1903` vulnerability warning for `Microsoft.Bcl.Cryptography`. The third brings in a fixed version, and the warning goes away.
 
 Create `Models/RoasteryUser.cs`:
 
@@ -172,7 +174,7 @@ dotnet user-secrets init
 dotnet user-secrets set "Jwt:SigningKey" "roastery-dev-signing-key-change-me-32-bytes"
 ```
 
-!!! note Why the checkpoint also has a key in `appsettings.Development.json`
+!!!info Why the checkpoint also has a key in `appsettings.Development.json`
 The committed `checkpoint-3` has a dev key under `Jwt:SigningKey` in `appsettings.Development.json`, marked DEV ONLY, so it runs straight after `git checkout` on a machine without your secrets. User secrets override it. Never put a real key in either file.
 !!!
 
@@ -259,7 +261,7 @@ Restart and send the two `token` requests in the `.http` file, one per seed user
 
 The file captures each token into a variable (`@customerToken`, `@staffToken`) that later requests use automatically. Paste one token into [jwt.io](https://jwt.io) and confirm the claims: Sam's token has `customer_id: "1"`; the barista's has the role claim (it appears under the long `http://schemas.microsoft.com/ws/2008/06/identity/claims/role` name) and no `customer_id`.
 
-!!! warning If the captured token is empty
+!!!warning If the captured token is empty
 Some editors do not resolve {%{`{{customerLogin.response.body.$.accessToken}}`}%} (or lose it after a restart). If later requests return `401` and the variable looks empty, copy the `accessToken` value from the response and paste it directly: `@customerToken = eyJhbGci…`. Do the same for `@staffToken`.
 !!!
 
@@ -568,7 +570,7 @@ To drop the `Server: Kestrel` header, turn it off on Kestrel itself, next to the
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 ```
 
-!!! warning Why not `Headers.Remove("Server")`?
+!!!warning Why not `Headers.Remove("Server")`?
 Removing the header in the middleware has no effect: Kestrel writes the `Server` header when the response starts, after middleware runs, so the response still carries `Server: Kestrel`. `AddServerHeader = false` is the switch that works, and it is what the checkpoint uses.
 !!!
 
@@ -594,7 +596,10 @@ auth.MapIdentityApi<RoasteryUser>();
 auth.MapTokenEndpoint();
 
 app.MapOpenApi();
-app.MapScalarApiReference();
+// Hide Scalar's toolbar, its sign-up popup and the link to its hosted API client.
+app.MapScalarApiReference(options => options
+    .HideDeveloperTools()
+    .HideClientButton());
 ```
 
 Because `UseRateLimiter` runs before `UseAuthentication`, there is no signed-in user yet when the global limiter runs, so it partitions by client IP address (the concepts page code reads `RemoteIpAddress` for exactly that reason). That is a reasonable choice: it rejects a flood of requests with bad tokens before any token is validated. To partition by user instead, move `UseRateLimiter()` after `UseAuthentication()` and key on `context.User.Identity?.Name`, falling back to the IP for anonymous callers.
@@ -652,8 +657,9 @@ Eve now sees **every customer's orders**. That is OWASP API1, and it is why auth
 ## Common pitfalls
 
 - **Everything returns 401 even with a token.** `UseAuthorization` is before `UseAuthentication`, or the `Use` calls come after the `Map` calls.
-- **`IDX10653: The encryption algorithm … key size`.** The signing key is shorter than 32 bytes.
+- **`/api/auth/token` returns 500 with `IDX10653` or `IDX10720` in the log.** The signing key is too short. HS256 needs at least 32 bytes, even though `IDX10653` says 128 bits. `IDX10703` means the key is missing: run the `user-secrets set` command from Step 2 again.
 - **The app or `dotnet ef` fails with "Some services are not able to be constructed".** The Step 1 `AddAuthentication()` line is missing.
+- **`table "Customers" already exists` (or `"AspNetRoles"`) after you switch to a checkpoint.** Your `roastery.db` was created by your own migration, not the checkpoint's. Stop the app, delete `roastery.db*`, and start it again ([details](../setup.md)).
 - **`/api/auth/login` returns 500.** The `.AddBearerToken(IdentityConstants.BearerScheme)` call is missing (you dropped it when you replaced the Step 1 line in Step 3). `AddIdentityCore` does not register Identity's bearer scheme for you.
 - **The `/login` token gets `401` everywhere.** Expected: the endpoints accept only our JWTs. Use `/api/auth/token`.
 - **`user-secrets` says it cannot find a project.** Run it in `src/Roastery.Api`, not the repo root.

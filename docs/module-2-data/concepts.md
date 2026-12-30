@@ -11,7 +11,7 @@ label: Concepts
 
 ## Learning objectives
 
-By the end of this module you can persist the domain with EF Core and SQLite, separate entities from contracts, validate input using the .NET 10 built-in validation support, return consistent `ProblemDetails` errors, and page a collection properly.
+By the end of this module you can persist the domain with EF Core and SQLite, separate entities from contracts, validate input using ASP.NET Core's built-in validation support, return consistent `ProblemDetails` errors, and page a collection properly.
 
 ## The DbContext
 
@@ -22,8 +22,11 @@ public class RoasteryDbContext(DbContextOptions<RoasteryDbContext> options) : Db
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Order> Orders => Set<Order>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(RoasteryDbContext).Assembly);
+    }
 }
 ```
 
@@ -52,7 +55,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
 
 ### SQLite's type limits
 
-SQLite has no native `decimal` or `DateTimeOffset` type, so EF Core stores both as `TEXT`. Reading, writing, and equality work; ordering and range comparisons do not translate to SQL. `HasPrecision(10, 2)` still documents intent (and matters on SQL Server), but SQLite ignores it. The `PlacedAt` conversion above stores UTC ticks as an `INTEGER` so `OrderByDescending(o => o.PlacedAt)` works. Without it the paged list throws at runtime.
+SQLite has no native `decimal` or `DateTimeOffset` type, so EF Core stores both as `TEXT`. Reading, writing, and equality work for both. EF Core also translates ordering and comparisons for `decimal`, but not for `DateTimeOffset`. `HasPrecision(10, 2)` still documents intent (and matters on SQL Server), but SQLite ignores it. The `PlacedAt` conversion above stores UTC ticks as an `INTEGER` so `OrderByDescending(o => o.PlacedAt)` works. Without it the paged list throws at runtime.
 
 ### Watching the SQL
 
@@ -64,6 +67,8 @@ Set `"Microsoft.EntityFrameworkCore.Database.Command": "Information"` under `Log
 dotnet ef migrations add InitialCreate
 dotnet ef database update
 ```
+
+Each migration gets a timestamped ID, such as `20261230130217_InitialCreate`. Since EF Core 11 the generated class is named after the full ID, `_20261230130217_InitialCreate`; earlier versions used only `InitialCreate`.
 
 Migrations are the record of how your schema got to where it is. `EnsureCreated()` is faster to type and impossible to evolve. For development convenience, apply pending migrations at startup, but only in development:
 
@@ -97,9 +102,9 @@ public record OrderLineRequest(
     [property: Range(1, 50)] int Quantity);
 ```
 
-## Validation in .NET 10
+## Built-in validation
 
-.NET 10 adds built-in validation for Minimal APIs. Turn it on once, and every handler parameter that carries `DataAnnotations` is validated before the handler runs:
+Minimal APIs have had built-in validation since .NET 10. Turn it on once, and every handler parameter that carries `DataAnnotations` is validated before the handler runs:
 
 ```csharp
 builder.Services.AddValidation();
@@ -121,7 +126,7 @@ public record CreateOrderRequest(
 
 Annotations and `IValidatableObject` combine: the property attributes run first, and `Validate` runs only if they all pass, so a request never gets a pile of overlapping errors. Keep a `null` guard in `Validate` anyway; it is cheap, and the record may be validated by other code that does not stop early.
 
-!!! tip
+!!!tip
 Validation runs on the handler's *parameters*. If you forget `AddValidation()`, the annotations are silently ignored and your handler receives whatever the client sent. The validation source generator only discovers types that appear as Minimal API parameters (and the types they contain); a type you validate some other way needs `[ValidatableType]`.
 !!!
 
@@ -208,7 +213,7 @@ public byte[] RowVersion { get; set; } = [];
 builder.Property(o => o.RowVersion).IsRowVersion();
 ```
 
-On SQLite, `IsRowVersion()` needs a small trigger that the EF Core docs describe; the stretch goal walks through it. When a conflict happens, EF Core throws `DbUpdateConcurrencyException`, and you translate it to a `409`.
+On SQLite, `IsRowVersion()` needs a small trigger that you write yourself; it is a stretch goal in the lab. When a conflict happens, EF Core throws `DbUpdateConcurrencyException`, and you translate it to a `409`.
 
 ## Head to the lab
 
