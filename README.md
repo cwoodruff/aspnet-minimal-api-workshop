@@ -128,6 +128,15 @@ dotnet run --project src/Roastery.Payments --launch-profile https   # https://lo
 The API applies migrations and seeds data automatically in Development. Browse the API
 document at `https://localhost:7181/scalar/v1`.
 
+When you are done exploring, stop both apps with `Ctrl+C` and delete the database the API
+created. If you leave it there, Lab 2's `dotnet ef database update` fails with
+`table "Customers" already exists`. From the repository root, in bash, zsh, or PowerShell:
+
+```bash
+rm src/Roastery.Api/roastery.db*
+git switch main      # back to the main line
+```
+
 ## Seed accounts
 
 From Module 3 onward the API uses these development-only accounts:

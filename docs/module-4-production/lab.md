@@ -19,7 +19,7 @@ dotnet run --launch-profile https      # https://localhost:7181
 The finished code for every step is in the `checkpoint-4` tag. Read any file without leaving your branch with `git show checkpoint-4:<path>`, for example `git show checkpoint-4:src/Roastery.Api/Program.cs`.
 
 !!!info `http/module-4.http`
-The requests in `http/module-4.http` on `main` target the versioned routes (`/api/v1/...`) that come later. Against your own Lab 4 branch, or `checkpoint-4`, drop the `/v1` segment: the routes are still `/api/products` and `/api/orders`.
+The requests in `http/module-4.http` work as they are against your own Lab 4 branch and `checkpoint-4`. The finished code on `main` and `checkpoint-5` has versioned routes, so there the product and order requests return `404` until you change `/api/products` and `/api/orders` to `/api/v1/products` and `/api/v1/orders`.
 !!!
 
 ## Step 1: Output caching on the menu

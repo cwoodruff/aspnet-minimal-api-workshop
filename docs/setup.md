@@ -85,13 +85,13 @@ When you want to return to the branch you were building on, switch to it by name
 !!!
 
 !!!warning `table "Customers" already exists`
-If the API stops at startup with this error, or the same one for `AspNetRoles`, after you jump to a checkpoint, your database was created by different migrations from the ones in the checkpoint. Stop the app and delete `roastery.db`, `roastery.db-shm`, and `roastery.db-wal` from `src/Roastery.Api`:
+You see this error, or the same one for `AspNetRoles`, when your database was created by different migrations from the ones in your code. The API stops at startup with it after you jump to a checkpoint, and `dotnet ef database update` fails with it in Lab 2 if you ran the finished API earlier and left its database behind. Stop the app and delete `roastery.db`, `roastery.db-shm`, and `roastery.db-wal` from `src/Roastery.Api`:
 
 ```bash
 rm src/Roastery.Api/roastery.db*
 ```
 
-Start the app again. It creates a new database and adds the seed data. Anything you added to the old database is gone.
+Start the app again, or in Lab 2 run `dotnet ef database update` again. Either one creates a new database, and the app adds the seed data when it starts. Anything you added to the old database is gone.
 !!!
 
 !!!info Staying on .NET 10?
@@ -131,7 +131,14 @@ dotnet run --project src/Roastery.Api --launch-profile https        # https://lo
 
 Run each in its own terminal. Without `--launch-profile https`, `dotnet run` picks the first profile (`http`) and listens only on the `http://localhost:51xx/52xx` ports, which the `.http` files do not use.
 
-Browse to `https://localhost:7181/scalar/v1` for the API document, and sign in with a seed account (listed in `src/README.md`, e.g. `barista@roastery.dev` / `Barista1!`). When you are done exploring, `git switch main` returns you to the main line.
+Browse to `https://localhost:7181/scalar/v1` for the API document, and sign in with a seed account (listed in `src/README.md`, e.g. `barista@roastery.dev` / `Barista1!`).
+
+When you are done exploring, stop both apps with `Ctrl+C` and delete the database the API created. If you leave it there, Lab 2's `dotnet ef database update` fails with `table "Customers" already exists`. From the repo root, in bash, zsh, or PowerShell:
+
+```bash
+rm src/Roastery.Api/roastery.db*
+git switch main      # back to the main line
+```
 
 ## Docker Desktop or Podman (recommended)
 

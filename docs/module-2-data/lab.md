@@ -595,7 +595,7 @@ The `.http` file has two "bad input" requests next to each other. `GET /api/orde
 - **Annotations ignored.** `AddValidation()` is missing.
 - **JSON cycle exception.** You returned an entity with navigation properties instead of a DTO.
 - **"no such table".** The migration ran against a different database file than the one the app is using; check the working directory and the connection string.
-- **`table "Customers" already exists` after you switch to a checkpoint.** Your `roastery.db` was created by your own migration, not the checkpoint's. Stop the app, delete `roastery.db*`, and start it again ([details](../setup.md)).
+- **`table "Customers" already exists`.** Your `roastery.db` was created by different migrations from the ones in your code. In Step 1, it is left over from running the finished API or a checkpoint; after you switch to a checkpoint, it came from your own migration. Stop the app, delete `roastery.db*`, and run `dotnet ef database update` or start the app again ([details](../setup.md)).
 - **"No project was found".** You ran `dotnet ef` outside `src/Roastery.Api`.
 - **`DateTimeOffset` ordering not supported.** SQLite cannot `ORDER BY` a `DateTimeOffset`; add the `PlacedAt` ticks conversion, then add a new migration (or delete `Migrations/` and `roastery.db*` and recreate `InitialCreate`).
 - **`500` on `POST /api/products`.** A product with that name already exists; the name is unique now.
