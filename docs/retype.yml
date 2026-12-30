@@ -4,7 +4,7 @@ url: https://minimalapiworkshop.com/
 cname: minimalapiworkshop.com
 branding:
   title: Minimal API Workshop
-  label: .NET 10
+  label: .NET 11
 edit:
   repo: github.com/cwoodruff/aspnet-minimal-api-workshop
   branch: main

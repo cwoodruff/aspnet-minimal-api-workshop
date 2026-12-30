@@ -3,7 +3,7 @@ order: 100
 icon: home
 label: Workshop Home
 ---
-# Building Secure and Scalable Minimal APIs with ASP.NET 10
+# Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11
 
 A full-day, hands-on workshop in which you build **Roastery**, a complete ordering API for a small coffee roaster, from an empty project to a finished service that you run under .NET Aspire and package as a container image.
 

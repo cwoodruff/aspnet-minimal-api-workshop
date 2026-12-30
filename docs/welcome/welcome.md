@@ -73,7 +73,7 @@ stateDiagram-v2
 | User | Seed account | Can |
 |---|---|---|
 | Customer | `sam@example.com` | Browse the menu, place orders, view their own orders |
-| Staff | `barista@roastery.dev` | Everything a customer can, plus manage products and advance any order |
+| Staff | `barista@roastery.dev` | Browse the menu, manage products, view and advance any order. Staff cannot place orders |
 
 The password for both seed accounts is in the `README` of the `src` folder. They exist only for the workshop.
 
