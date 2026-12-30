@@ -246,7 +246,10 @@ app.Run();</code></pre>
   <pre class="code" data-lang="csharp"><code>builder.Services.AddOpenApi();
 // ...
 app.MapOpenApi();               // /openapi/v1.json
-app.MapScalarApiReference();    // /scalar/v1  (browsable UI)</code></pre>
+// /scalar/v1  (browsable UI)
+app.MapScalarApiReference(options =&gt; options
+    .HideDeveloperTools()       // no toolbar or sign-up popup
+    .HideClientButton());       // no link to Scalar&#x27;s hosted API client</code></pre>
   <p class="caption">First-party Microsoft.AspNetCore.OpenApi package — no Swashbuckle. Metadata flows from TypedResults, .WithName, .WithSummary.</p>
 </section>
 <section class="slide slide--lab">
