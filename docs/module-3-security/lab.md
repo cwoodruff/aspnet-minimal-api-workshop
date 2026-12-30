@@ -15,10 +15,12 @@ Every command in this lab runs in `src/Roastery.Api`. Pin the versions so they m
 
 ```bash
 cd src/Roastery.Api
-dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 10.0.11
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.0.11
-dotnet add package System.IdentityModel.Tokens.Jwt --version 8.22.0
+dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 11.0.1
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 11.0.1
+dotnet add package System.IdentityModel.Tokens.Jwt --version 8.26.0
 ```
+
+The second command prints a `NU1903` vulnerability warning for `Microsoft.Bcl.Cryptography`. The third brings in a fixed version, and the warning goes away.
 
 Create `Models/RoasteryUser.cs`:
 
@@ -594,7 +596,10 @@ auth.MapIdentityApi<RoasteryUser>();
 auth.MapTokenEndpoint();
 
 app.MapOpenApi();
-app.MapScalarApiReference();
+// Hide Scalar's toolbar, its sign-up popup and the link to its hosted API client.
+app.MapScalarApiReference(options => options
+    .HideDeveloperTools()
+    .HideClientButton());
 ```
 
 Because `UseRateLimiter` runs before `UseAuthentication`, there is no signed-in user yet when the global limiter runs, so it partitions by client IP address (the concepts page code reads `RemoteIpAddress` for exactly that reason). That is a reasonable choice: it rejects a flood of requests with bad tokens before any token is validated. To partition by user instead, move `UseRateLimiter()` after `UseAuthentication()` and key on `context.User.Identity?.Name`, falling back to the IP for anonymous callers.
@@ -652,8 +657,9 @@ Eve now sees **every customer's orders**. That is OWASP API1, and it is why auth
 ## Common pitfalls
 
 - **Everything returns 401 even with a token.** `UseAuthorization` is before `UseAuthentication`, or the `Use` calls come after the `Map` calls.
-- **`IDX10653: The encryption algorithm … key size`.** The signing key is shorter than 32 bytes.
+- **`/api/auth/token` returns 500 with `IDX10653` or `IDX10720` in the log.** The signing key is too short. HS256 needs at least 32 bytes, even though `IDX10653` says 128 bits. `IDX10703` means the key is missing: run the `user-secrets set` command from Step 2 again.
 - **The app or `dotnet ef` fails with "Some services are not able to be constructed".** The Step 1 `AddAuthentication()` line is missing.
+- **`table "Customers" already exists` (or `"AspNetRoles"`) after you switch to a checkpoint.** Your `roastery.db` was created by your own migration, not the checkpoint's. Stop the app, delete `roastery.db*`, and start it again ([details](../setup.md)).
 - **`/api/auth/login` returns 500.** The `.AddBearerToken(IdentityConstants.BearerScheme)` call is missing (you dropped it when you replaced the Step 1 line in Step 3). `AddIdentityCore` does not register Identity's bearer scheme for you.
 - **The `/login` token gets `401` everywhere.** Expected: the endpoints accept only our JWTs. Use `/api/auth/token`.
 - **`user-secrets` says it cannot find a project.** Run it in `src/Roastery.Api`, not the repo root.
