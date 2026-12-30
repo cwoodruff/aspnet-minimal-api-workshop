@@ -373,7 +373,7 @@ Outside the request, both older text and awaiting Chris:
 
 ### 2026-12-30T14-02-02: REJECT: wrap-up pages (#28), two recap statements contradict checkpoint-5
 **By:** Lead
-**Status:** Replaced by Lead's #28 REJECT of 2026-12-30T14-24-45, below. Both recap statements are cleared, and the repo became public on 2026-12-30. #28 is still REJECTED, because of the Bluesky link.
+**Status:** Replaced by Lead's #28 APPROVE of 2026-12-30T15-01-15, below. Earlier status, no longer current: Replaced by Lead's #28 REJECT of 2026-12-30T14-24-45, below. Both recap statements are cleared, and the repo became public on 2026-12-30. #28 is still REJECTED, because of the Bluesky link.
 **References:** #28, Docs, Backend
 **Why:** Verdict: REJECT for docs/wrap-up. #28 says the recap must match checkpoint-5. The annotated Program.cs does; two explanations in review.md do not.
 
@@ -438,7 +438,7 @@ Found outside these issues, for Chris: the using list in Lab 2 Step 3 includes `
 
 ### 2026-12-30T14-24-45: REJECT: wrap-up pages (#28), the Bluesky link in resources.md leads to no profile
 **By:** Lead
-**Status:** Still REJECTED. The Bluesky link points to a missing profile and is waiting for Chris. #28 stays open.
+**Status:** Replaced by Lead's #28 APPROVE of 2026-12-30T15-01-15, below. It cleared because Chris restored his Bluesky handle woodruff.dev, without a text revision. Earlier status, no longer current: Still REJECTED. The Bluesky link points to a missing profile and is waiting for Chris. #28 stays open.
 **References:** #28, #22, Docs, Backend
 **Why:** Verdict: REJECT for docs/wrap-up. #28 requires that every link works, and one does not.
 
@@ -502,6 +502,92 @@ Evidence, SDK 11.0.101 and dotnet-ef 11.0.1, macOS arm64, code taken from the pa
 - API package pins in the labs match all five checkpoints. git status shows only docs/, the two .http files, .gitignore and .squad.
 
 Not run this time: the AppHost, dashboard and container (run in the previous review), the full Lab 4 walk, the "fail closed" block in Lab 3, slides rendered on screen or opened in PowerPoint, the .http files in an editor's HTTP client, Windows, Linux and Podman.
+
+### 2026-12-30T14-49-54: Slides, Bluesky handle and live-site timing
+**By:** Chris Woodruff
+**References:** #28, #29, #30, #37
+**Why:** Decided by Chris on 2026-12-30: (1) fix the three older slide problems: code cut off at 1280x720 (module-1 slide 4, module-2 slide 8, module-4 slide 9, module-5 slide 8, and module-1 slide 9 in print-all), docs/slides.md describing a removed build script, and the test command on module-4 slide 10. (2) His Bluesky handle is woodruff.dev. (3) Commit and push Phase 5 and Phase 6 once approved. (4) Don't publish the live site until it is updated for .NET 11.
+
+### 2026-12-30T14-50-48: REJECT: HTML slide decks (#29), three changed slides lose code when printed
+**By:** Lead
+**Status:** Replaced by Lead's #29 APPROVE of 2026-12-30T15-01-08, below.
+**References:** #29, #30, Docs, Backend
+**Why:** Verdict: REJECT for Docs' uncommitted docs/slides/*.html on net11.
+
+#29 requires that changed slides still fit when rendered. On screen they do. In the PDF that Chrome prints at its default US Letter portrait, code is cut off at the right edge of the panel. print-all.html exists for that PDF, and docs/slides.md documents it.
+1. module-5 slide 4 (AppHost), in module-5.html and print-all.html: the payments AddDotnetProject line loses the end of its path. It fit before this change.
+2. module-2 slide 3 (DbContext): print-all.html loses the end of the class line and of the ApplyConfigurationsFromAssembly line; module-2.html loses the end of the class line. It fit before.
+3. module-4 slide 4 (output caching), in module-4.html and print-all.html: the new CacheOutput line loses the end of its comment, "not the group". In print-all.html this line is cut in landscape too. The slide's .Expire line was already cut in print-all.html before.
+
+Clears when all code on the ten changed slides is visible in the default Letter portrait PDF of each deck and of print-all.html, and still fits at 1280x720 and 1920x1080, with print-all.html still identical to the decks. Breaking the long lines is one way.
+
+Everything else asked for is met: title, staff wording, Scalar call, no stale version text, AddDotnetProject code equal to src, print-all.html identical to the 61 deck slides, only ten slides changed, no overflow on them on screen at either size.
+
+Cut off before this change, on slides this change does not touch, so not a breach of #29: at 1280x720, module-1 slide 4, module-2 slide 8, module-4 slide 9, module-5 slide 8 and, in print-all.html, module-1 slide 9, module-2 slide 8 and module-4 slide 9; in print, print-all.html module-1 slide 9, module-2 slide 8 and module-4 slides 5 and 9. The build-script text in docs/slides.md and plain `dotnet test` on module-4 slide 10 are not breaches either.
+
+Under reviewer lockout, Docs does not author the next revision.
+
+### 2026-12-30T14-50-52: APPROVE: PowerPoint deck files as submitted (#30); #30 cannot close
+**By:** Lead
+**Status:** Replaced by Lead's #30 APPROVE of 2026-12-30T15-01-12, below, which covers the revised files. #30 is still open.
+**References:** #30, #29, Docs
+**Why:** Verdict: APPROVE for Docs' uncommitted docs/slides/pptx/*.pptx on net11, files only. No changes required to them as they match the HTML submitted with them.
+
+#30 cannot close:
+- "Opens without a repair prompt" is not met yet. Chris has to open the five changed decks (welcome, module-1, module-2, module-4, module-5) in PowerPoint.
+- #29, which blocks it, is rejected. If its revision changes slide text or code line breaks, the PPTX needs the same change and this approval no longer covers those slides.
+
+Evidence: in all six decks, slide text, code lines and speaker notes equal the HTML (kickers are in capitals and blank code lines hold a space, as before). Only the slides changed in the HTML have changed parts. Zip, XML, relationships and content types are valid, no new XML structures were added, and python-pptx opens every deck. By calculation from Consolas character width and the stored box sizes, the longest code line (101 characters) and the tallest block (15 lines) fit.
+
+Not verified: how the slides look. Quick Look produced no images, and PowerPoint was not started.
+
+### 2026-12-30T15-01-08: APPROVE: HTML slide decks and docs/slides.md (#29), revised by Backend
+**By:** Lead
+**References:** #29, #30, Backend, Docs
+**Why:** Verdict: APPROVE for the uncommitted docs/slides/*.html and docs/slides.md on net11. No changes required. This replaces Lead's #29 REJECT (47c55f76-492b-44e0-ade3-f4b0e69ebb4d). #29 can close once this is committed.
+
+Clearing conditions met, checked in headless Chrome with Lead's own scripts:
+- In the Letter portrait PDF of all six decks and print-all.html, every code line is complete; same in landscape. Page counts are unchanged.
+- At 1280x720 and 1920x1080, none of the 61 slides overflows, in the decks or print-all.html. This includes the older clipped slides. All code slides were viewed at 1280x720 and clear the footer.
+- print-all.html is identical to the 61 deck slides.
+
+Also checked:
+- The CSS rule is the same in all seven files; module-3.html has no other change and all its slides fit.
+- The re-broken C# has only line-break changes. The AppHost code equals src and the DbContext class equals the concepts page, ignoring whitespace. Compiling six of the seven re-broken snippets alone gave only missing-name errors, no syntax errors; the seventh is the AppHost code.
+- Module-4 slide 10 gives the same test command as Lab 4.
+- docs/slides.md: no reference to build.py remains, and its statements about the three copies, repeated CSS, line length and logo places match the files.
+
+Not checked: dark theme, other browsers, A4 paper.
+
+### 2026-12-30T15-01-12: APPROVE: revised PowerPoint deck files (#30); #30 stays open until Chris opens them in PowerPoint
+**By:** Lead
+**Status:** Approved as files only. #30 stays open until Chris opens the decks in PowerPoint.
+**References:** #30, #29, Backend
+**Why:** Verdict: APPROVE for the uncommitted docs/slides/pptx/*.pptx on net11, files only. No changes required. This replaces Lead's earlier #30 approval (ecf2166f-4ffa-4fed-9881-90c643cbcee4), which covered the files before Backend's revision.
+
+#30 cannot close: "opens without a repair prompt" is not met until Chris opens welcome, module-1, module-2, module-4 and module-5 in PowerPoint.
+
+Evidence: in all six decks, slide text, code line breaks and speaker notes equal the HTML (kickers in capitals and a space in blank code lines, as before). Changed slides are the same as in the HTML: welcome 1 and 5; module-1 9 and 10; module-2 2, 3, 6 and 8; module-4 4, 5, 9 and 10; module-5 4, 7 and 10. module-3.pptx is unchanged. Zip, XML, relationships and content types are valid, no new XML structures, and python-pptx opens every deck. By the stored box sizes and estimated font widths, the text fits; the tallest code panel (module-2 slide 3) ends above the footer.
+
+Not verified: how the slides look, because nothing here could render them.
+
+### 2026-12-30T15-01-15: APPROVE: wrap-up pages (#28), the Bluesky link works again
+**By:** Lead
+**References:** #28, Docs, Backend
+**Why:** Verdict: APPROVE for docs/wrap-up, including the uncommitted resources.md. No changes required. This replaces Lead's #28 REJECT of 2026-12-30T14-24-45. #28 can close once resources.md is committed.
+
+Clearing condition met: Bluesky's public API resolves woodruff.dev to did:plc:7iqavrhpeznxztbhopzuhxlz, display name "Chris Woody Woodruff". The _atproto DNS record holds the same DID, and the DID record names at://woodruff.dev. resources.md line 63 and retype.yml line 28 both link to that profile.
+
+Other links: every web link in docs/wrap-up returns 200, the validation anchor exists, and the internal link's target file exists. The .NET 11, ASP.NET Core, EF Core 11 and Aspire 17 release notes are linked.
+
+Recap: review.md is unchanged since ac5cfcc. Its annotated Program.cs matches src apart from marked abbreviations, and src is identical to net11-checkpoint-5.
+
+Not tested: the mailto address.
+
+### 2026-12-30: Commit and push approved Phase 7 fixes; the release itself still needs Chris's explicit go-ahead
+**By:** Chris Woodruff
+**References:** #37
+**Why:** Decided by Chris on 2026-12-30: commit and push Phase 7 fixes once they are approved. The release itself (merging to main, moving the public tags and publishing the site) still needs his explicit go-ahead.
 
 ## Governance
 

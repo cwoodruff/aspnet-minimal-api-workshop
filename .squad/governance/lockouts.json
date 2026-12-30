@@ -77,6 +77,21 @@
       "overrides": [],
       "updatedAt": "2026-12-30T15:01:36.246Z",
       "successor": "backend"
+    },
+    {
+      "subject": "phase6-readme-31",
+      "paths": [
+        "README.md"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "lead",
+      "reason": "README's 'run git fetch first' for net10-* tags fails on older clones; must be git fetch --tags --force; clears after re-review",
+      "overrides": [],
+      "updatedAt": "2026-12-30T15:18:41.844Z",
+      "successor": "backend"
     }
   ]
 }

@@ -49,3 +49,6 @@
 - 2026-12-30 (#29, #30): Revised the slides after Lead's rejection. Code was broken onto more lines on module-1 9, module-2 3 and 8, module-4 4, 5 and 9, and module-5 4 (HTML, print-all, PPTX); module-4 10 uses the lab's test command; docs/slides.md describes hand editing. No code is cut at 1280x720, 1920x1080 or in portrait and landscape Letter PDFs. Uncommitted at time of writing; PPTX not opened in PowerPoint.
 - 2026-12-30 (#29): Every deck and print-all share the `.slide--code` padding rule and a 72vh code-panel limit. In print-all's portrait PDF an 84-character line fits and an 89-character one is cut, so keep code lines under about 80.
 - 2026-12-30 (#29): print-all.html prints 67 pages for 61 slides: one blank page after each deck's first slide, already so at HEAD.
+
+- 2026-12-30: README.md now says `git fetch --tags --force` for missing net10-* names; docs/setup.md uses `git switch my-roastery` (during the day) and `git switch main` (after the environment check) instead of `git switch -`, which exits 128 after two tag checkouts in a row. Uncommitted at time of writing.
+- 2026-12-30: With git 2.98.0, plain `git fetch` does pick up net10-* tags in a clone that already has the old start/checkpoint-* tags, because the commits are the same ones. It never updates the moved tags; `--tags --force` does both.
