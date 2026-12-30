@@ -55,7 +55,7 @@ table{border-collapse:collapse;width:100%;font-size:clamp(14px,1.9vw,21px)}
 th,td{text-align:left;padding:.5em .7em;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--accent);font-weight:700;border-bottom:2px solid var(--line)}
 code{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;font-size:.92em}
-pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,28px);overflow:auto;max-height:64vh;position:relative;font-size:clamp(13px,1.7vw,20px);line-height:1.55}
+pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,28px);overflow:auto;max-height:72vh;position:relative;font-size:clamp(13px,1.7vw,20px);line-height:1.55}
 pre.code::before{content:attr(data-lang);position:absolute;top:.5em;right:.8em;font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:var(--code-com)}
 pre.code code{color:var(--code-ink);white-space:pre}
 .caption{color:var(--muted);font-size:clamp(13px,1.7vw,18px);margin-top:.7em;max-width:52ch}
@@ -69,6 +69,8 @@ pre.code code{color:var(--code-ink);white-space:pre}
 body{overflow:hidden}
 .deck{position:fixed;inset:0}
 .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:clamp(28px,6vw,90px);opacity:0;transition:opacity .25s ease}
+/* code slides: less space above and below, so tall code fits a 720px screen */
+.slide--code{padding-top:clamp(28px,3.2vw,40px);padding-bottom:clamp(28px,3.2vw,40px)}
 .slide.active{display:flex;opacity:1}
 .bar{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);width:0;transition:width .25s;z-index:5}
 .hud{position:fixed;bottom:10px;right:16px;font-size:13px;color:var(--muted);z-index:5;user-select:none}
@@ -125,18 +127,26 @@ body{overflow:hidden}
   <ul class="bullets">
     <li class="frag">Persist the domain with EF Core and SQLite</li>
     <li class="frag">Separate entities from contracts (DTOs)</li>
-    <li class="frag">Validate input with the .NET 10 built-in support</li>
+    <li class="frag">Validate input with ASP.NET Core&#x27;s built-in support</li>
     <li class="frag">Return one consistent <code>ProblemDetails</code> error shape</li>
     <li class="frag">Page a collection without the N+1 trap</li>
   </ul>
 </section>
-<section class="slide slide--code" data-notes="One IEntityTypeConfiguration&lt;T&gt; per entity keeps the model readable. SQLite gotcha: it cannot ORDER BY a DateTimeOffset, so OrderConfiguration stores PlacedAt as UTC ticks with HasConversion.">
+<section class="slide slide--code" data-notes="One IEntityTypeConfiguration&lt;T&gt; per entity keeps the model readable. Keep the base.OnModelCreating call: in Module 3 Identity configures its tables there. SQLite gotcha: it cannot ORDER BY a DateTimeOffset, so OrderConfiguration stores PlacedAt as UTC ticks with HasConversion.">
   <h2>The DbContext</h2>
-  <pre class="code" data-lang="csharp"><code>public class RoasteryDbContext(DbContextOptions&lt;RoasteryDbContext&gt; options)
+  <pre class="code" style="font-size:clamp(13px,1.35vw,20px)" data-lang="csharp"><code>public class RoasteryDbContext(DbContextOptions&lt;RoasteryDbContext&gt; options)
     : DbContext(options)
 {
     public DbSet&lt;Product&gt; Products =&gt; Set&lt;Product&gt;();
+    public DbSet&lt;Customer&gt; Customers =&gt; Set&lt;Customer&gt;();
     public DbSet&lt;Order&gt; Orders =&gt; Set&lt;Order&gt;();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(RoasteryDbContext).Assembly);
+    }
 }
 
 builder.Services.AddDbContext&lt;RoasteryDbContext&gt;(o =&gt;
@@ -162,8 +172,8 @@ public record CreateOrderRequest(
     [property: Required, MinLength(1)] List&lt;OrderLineRequest&gt; Lines);</code></pre>
   <p class="caption">DTOs decouple schema from contract, prevent JSON cycles, and close OWASP API3.</p>
 </section>
-<section class="slide slide--code" data-notes="Validation runs on the handler&#x27;s parameters, before your code.">
-  <h2>Validation in .NET 10</h2>
+<section class="slide slide--code" data-notes="Built in since .NET 10. Validation runs on the handler&#x27;s parameters, before your code.">
+  <h2>Built-in validation</h2>
   <pre class="code" data-lang="csharp"><code>builder.Services.AddValidation();   // turn it on once
 
 // annotations on the request record are now enforced;
@@ -192,7 +202,8 @@ app.UseStatusCodePages();</code></pre>
 
 var total = await query.CountAsync(ct);
 var items = await query.Skip((page-1)*size).Take(size)
-    .Select(o =&gt; new OrderSummaryDto(o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))
+    .Select(o =&gt; new OrderSummaryDto(
+        o.Id, o.CustomerId, o.Status.ToString(), o.Total, o.PlacedAt))
     .ToListAsync(ct);</code></pre>
   <p class="caption">Project before you materialize · AsNoTracking for reads · never an unbounded list.</p>
 </section>

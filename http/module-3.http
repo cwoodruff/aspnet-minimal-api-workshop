@@ -40,21 +40,21 @@ GET {{baseUrl}}/api/products
 POST {{baseUrl}}/api/products
 Content-Type: application/json
 
-{ "name": "Kenya AA", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
+{ "name": "Rwanda Nyungwe", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
 
 ### Create product as customer — expect 403
 POST {{baseUrl}}/api/products
 Authorization: Bearer {{customerToken}}
 Content-Type: application/json
 
-{ "name": "Kenya AA", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
+{ "name": "Rwanda Nyungwe", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
 
 ### Create product as staff — expect 201
 POST {{baseUrl}}/api/products
 Authorization: Bearer {{staffToken}}
 Content-Type: application/json
 
-{ "name": "Kenya AA", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
+{ "name": "Rwanda Nyungwe", "roast": "Light", "price": 19.50, "stockQuantity": 15 }
 
 ### Identity's /login token on our endpoints — expect 401 (we accept only our JWTs)
 GET {{baseUrl}}/api/orders

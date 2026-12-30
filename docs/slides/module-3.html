@@ -55,7 +55,7 @@ table{border-collapse:collapse;width:100%;font-size:clamp(14px,1.9vw,21px)}
 th,td{text-align:left;padding:.5em .7em;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--accent);font-weight:700;border-bottom:2px solid var(--line)}
 code{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;font-size:.92em}
-pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,28px);overflow:auto;max-height:64vh;position:relative;font-size:clamp(13px,1.7vw,20px);line-height:1.55}
+pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,28px);overflow:auto;max-height:72vh;position:relative;font-size:clamp(13px,1.7vw,20px);line-height:1.55}
 pre.code::before{content:attr(data-lang);position:absolute;top:.5em;right:.8em;font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:var(--code-com)}
 pre.code code{color:var(--code-ink);white-space:pre}
 .caption{color:var(--muted);font-size:clamp(13px,1.7vw,18px);margin-top:.7em;max-width:52ch}
@@ -69,6 +69,8 @@ pre.code code{color:var(--code-ink);white-space:pre}
 body{overflow:hidden}
 .deck{position:fixed;inset:0}
 .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:clamp(28px,6vw,90px);opacity:0;transition:opacity .25s ease}
+/* code slides: less space above and below, so tall code fits a 720px screen */
+.slide--code{padding-top:clamp(28px,3.2vw,40px);padding-bottom:clamp(28px,3.2vw,40px)}
 .slide.active{display:flex;opacity:1}
 .bar{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);width:0;transition:width .25s;z-index:5}
 .hud{position:fixed;bottom:10px;right:16px;font-size:13px;color:var(--muted);z-index:5;user-select:none}

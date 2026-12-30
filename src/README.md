@@ -19,11 +19,11 @@ git checkout checkpoint-5   # the finished API
 
 ## Seed accounts (Module 3 onward)
 
-| Email | Password | Role |
+| Email | Password | Access |
 |---|---|---|
-| `barista@roastery.dev` | `Barista1!` | Staff |
-| `sam@example.com` | `Customer1!` | Customer (customer id 1) |
-| `jordan@example.com` | `Customer1!` | Customer (customer id 2) |
+| `barista@roastery.dev` | `Barista1!` | `Staff` role |
+| `sam@example.com` | `Customer1!` | No role; `customer_id` claim is `1` |
+| `jordan@example.com` | `Customer1!` | No role; `customer_id` claim is `2` |
 
 These exist only for the workshop. Never reuse them.
 
