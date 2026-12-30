@@ -95,6 +95,208 @@ Everything else checked holds: real policy and handler, order 2 seeded for custo
 
 If the test is revised, the copies of it in the Module 4 lab and any slides need the same revision.
 
+### 2026-12-30T13-00-47: APPROVE: move all six projects to net11.0 and update packages (#14)
+**By:** Tester
+**References:** #14, #15, #16, #19, #23, Backend, Lead, Docs
+**Why:** Verdict: APPROVE for Backend's uncommitted diff to the six csproj files on net11. No changes required.
+
+Evidence, from a fresh scratch copy on SDK 11.0.101:
+- Versions: every version in #14 is applied; Asp.Versioning.Http 10.2.3 and xunit 2.9.3 are kept. No net10.0 or 10.0.x package pin remains in src. The 10.0.11 ProductVersion stamps in Migrations belong to #16. No .cs file changed. `--outdated` lists only Aspire.Hosting.AppHost (#15).
+- Build: Roastery.slnx 0 errors; 00-start 0 errors, 0 warnings. All warnings are NU1903 from Roastery.AppHost. Tests: 4 of 4 pass.
+- Runtime: /openapi/v1.json reports 3.2.0. Scalar 3.6.0 renders the operations at https://localhost:7181/scalar/v1, and GetProduct shows 200 and 404.
+- Vulnerabilities: exactly three entries, all in AppHost. Aspire.Hosting.AppHost and Aspire.Hosting 13.6.3 (GHSA-f7vh-h5g3-7jrh, fixed in 13.6.5, macOS only) and YamlDotNet 18.1.0 (GHSA-r5w3-c3gf-w53h, fixed in 18.1.2). Backend's explanations match the advisories.
+- A database created by the net10 build opens under net11 with no migrations applied. Sign-in, placing an order and owner-only access behave as before.
+
+Separate finding, not part of the verdict: Scalar 3.6.0 shows a hosting sign-up popup with an email field once per browser profile on localhost, including when the environment is Production. `app.MapScalarApiReference(options => options.HideDeveloperTools());` stops it and also removes the Developer Tools toolbar. Whether to adopt it is open for Chris/Lead; if adopted, it affects src, the snapshots from checkpoint-1 on, and the code shown in Labs 1 and 3, Module 1 concepts, the Module 1 slides and the wrap-up review.
+
+### 2026-12-30T13-28-15: APPROVE: AppHost rewritten for Aspire 17.0.2 (#15)
+**By:** Tester
+**References:** #15, #27, Backend, Docs
+**Why:** Verdict: APPROVE for the uncommitted diff to src/Roastery.AppHost/Roastery.AppHost.csproj and AppHost.cs (base 3080a61). No changes required. #15 can close once this is committed.
+
+All four tasks are done: Microsoft.NET.Sdk with Aspire.Hosting.AppHost and Aspire.Hosting.Dotnet 17.0.2, no project references, AddDotnetProject for both services, and WithReference, WaitFor, WithEnvironment and WithExternalHttpEndpoints kept.
+
+Evidence, from a scratch copy of the combined working tree on SDK 11.0.101:
+- Build: 0 errors, no ASPIRE012 or CS0618. The only warning is NU1903 for YamlDotNet 18.1.0. 17.0.2 is the newest Aspire version on NuGet, so no later patch fixes it yet; explaining it in Lab 5 is a task in #27.
+- `dotnet run` and `aspire run` both start it, and the dashboard login page returns 200 with each. With `dotnet run`, the resources and traces pages were also viewed in Chrome.
+- With Payments moved to 7295 and nothing listening on the appsettings port 7281, 11 of 11 orders returned 201.
+- One trace ID covers the api server span, the api client span to https://localhost:7295/charge and the payments server span.
+
+Not tested: Windows, and `dotnet run` without the Aspire CLI installed.
+
+### 2026-12-30T13-28-19: APPROVE: hide Scalar's popup, toolbar and Open API Client button
+**By:** Tester
+**References:** #19, #20, #21, #23, Backend, Docs
+**Why:** Verdict: APPROVE for the uncommitted diff to src/Roastery.Api/Program.cs (HideDeveloperTools and HideClientButton). No changes required.
+
+Evidence: /scalar/v1 on localhost in fresh private headless Chrome profiles with navigator.webdriver false.
+- New code, two profiles, checked every 4 s up to 20 s: no popup, email field, toolbar or client.scalar.com link. None appears in the Test Request window either.
+- Committed code, same setup, two profiles: the popup and toolbar appear by the 4 s check, and the Test Request window has a visible Open API Client link.
+- Both list the same operations, and GetProduct renders with 200 and 404. Nothing was submitted or sent.
+
+Outside the request: Scalar's "Ask AI" button is still in the sidebar, before and after this change. What it does was not tested.
+
+Still showing the old call: Labs 1 and 3, Module 1 concepts and slides, print-all.html and the wrap-up review. A comment on #23 asks for the labs, concepts, slides, wrap-up review and snapshots to be updated; it does not name print-all.html.
+
+### 2026-12-30T13-28-23: APPROVE: migrations regenerated with dotnet-ef 11.0.1 (#16)
+**By:** Tester
+**References:** #16, #20, #21, Backend, Docs
+**Why:** Verdict: APPROVE for the uncommitted changes in src/Roastery.Api/Migrations (20261230130217_InitialCreate, 20261230130235_AddIdentity and the model snapshot). No changes required. #16 can close once this is committed.
+
+Evidence, with dotnet-ef 11.0.1:
+- Tester regenerated InitialCreate from checkpoint-2 code and AddIdentity from checkpoint-3 code, both moved to net11.0. All five files match Backend's except for the migration IDs.
+- All three ProductVersion stamps are 11.0.1. No pending model changes in the net11 code or in checkpoint-3 code using these files.
+- Schema: all 25 objects have the same SQL as the old migrations, and columns, foreign keys and indexes match.
+- A fresh database seeds, and all three seeded accounts sign in with the right role, customer_id and order access. 4 of 4 tests pass.
+- checkpoint-2 code with the saved checkpoint-2 snapshot builds, has no pending changes and runs. Its database then upgrades under the net11 code to the same schema.
+
+For #20: checkpoint-2 needs its own RoasteryDbContextModelSnapshot.cs. The only copy found is in the session scratchpad, at issue-16/checkpoint-2-migrations, so move it somewhere durable before the scratchpad is cleared.
+
+For anyone with an existing roastery.db from the old migrations: the app stops at startup with `table "Customers" already exists`. Delete roastery.db and its -shm and -wal files first.
+
+### 2026-12-30T13-28-27: APPROVE: build-and-test workflow file (#17); #17 stays open until it passes on GitHub
+**By:** Tester
+**References:** #17, #37, Backend, Lead
+**Why:** Verdict: APPROVE for .github/workflows/build-and-test.yml. No changes required.
+
+#17 status: NOT closable. "The workflow passes on net11" is not met, because GitHub Actions is blocked by billing and the workflow has never run there. It clears with a passing run on net11 after billing is fixed.
+
+Evidence:
+- Triggers: every pull request, and pushes to main and net11. Permissions: contents: read only, with persist-credentials false.
+- The checkout SHA matches official tag v7.0.1 and the setup-dotnet SHA matches v6.1.0; both are the latest releases.
+- The SDK comes from global.json: 11.0.101 was installed.
+- Under act on the combined working tree, pull_request and push both pass, with 4 of 4 tests. A compile error in the API fails the solution build, and one in the starter fails the starter build.
+- act used Backend's image with libicu-dev added. GitHub's ubuntu-26.04 image list includes libicu-dev, so the workflow does not need that step.
+
+Limits of the act runs: arm64, not GitHub's x64 runner, and branch filters were checked by reading only.
+
+The optional manual run for every checkpoint is not included. Backend's history says it waits until the tags are rebuilt in #37.
+
+### 2026-12-30: Hide Scalar's popup, toolbar and "Open API Client" button everywhere MapScalarApiReference is taught
+**By:** Chris Woodruff
+**References:** #14, #19, #20, #21, #23
+**Why:** Decided by Chris on 2026-12-30: use HideDeveloperTools and HideClientButton everywhere MapScalarApiReference is taught. This settles the question left open in the #14 verdict (2026-12-30T13-00-47).
+
+### 2026-12-30: Windows and Visual Studio checks, and the build on a later 11.0 SDK, move to #33
+**By:** Chris Woodruff
+**References:** #12, #33
+**Why:** Decided by Chris on 2026-12-30: the Windows and Visual Studio checks, and the build on a later 11.0 SDK, are now tracked in #33. For the later-SDK build, this replaces the #12 status in the entries of 2026-12-30T12-34-44 and 2026-12-30T12-36-29. The checks themselves are still to be done.
+
+### 2026-12-30: Correct the staff wording in Phase 4 (#22) and in the slides (#29, #30)
+**By:** Chris Woodruff
+**References:** #22, #29, #30
+**Why:** Decided by Chris on 2026-12-30: the staff wording ("everything a customer can") gets corrected in Phase 4 (#22) and in the slides (#29, #30). The finding and the places are in Lead's entry of 2026-12-30T04-02-39.
+
+### 2026-12-30: docs/ may be edited for Phase 4 issues
+**By:** Chris Woodruff
+**Why:** Decided by Chris on 2026-12-30: docs/ may be edited for Phase 4 issues.
+
+### 2026-12-30T13-34-21: #18: APPROVED to push the net10 branch and six net10-* tags; do not close until the post-push checks pass
+**By:** Tester
+**Status:** Both remaining items were done afterwards: the no-patch decision was recorded on the issue, and a fresh GitHub clone built all six net10-* tags and the net10 branch on SDK 10.0.405 with 0 errors. #18 is closed.
+**References:** #18, #37, #10, #31, Lead, Docs
+**Why:** Verified 2026-12-30, before push. All six net10-* tags are lightweight and match the public tags on origin; net10 = origin/main = 818ecf1. In a fresh clone of the local repo, with an empty NuGet package folder and SDK 10.0.405 (selected by a temporary untracked global.json), all seven refs built src/Roastery.slnx and 00-start with 0 errors. Tests pass 4/4 at net10-checkpoint-4, net10-checkpoint-5 and net10.
+
+NuGet advisories: none at start, checkpoint-1 and checkpoint-2; moderate and high at checkpoint-3 to checkpoint-5 and net10. Freezing unpatched is accepted: patched tags could not equal today's commits, which #18 requires.
+
+Before closing #18: record the no-patch decision in the issue (its first task), push only net10 and net10-*, then repeat the ref comparison and builds from a fresh GitHub clone.
+
+Follow-up before #37: the README, setup page and labs on net10 tell readers to check out the unprefixed start and checkpoint-N tags. After #37 moves those, the instructions lead to .NET 11 code. The net10 branch can be corrected; the frozen tags cannot, so the .NET 11 README/setup should tell .NET 10 readers to use the net10-* names.
+
+### 2026-12-30T13-44-49: APPROVE: checkpoint-3 snapshot on .NET 11 (#20), security review
+**By:** Security
+**References:** #20, #16, Backend, Tester, Lead
+**Why:** Verdict: APPROVE for the uncommitted .NET 11 snapshot of checkpoint-3 (base ce84fc4). No changes required. Covers checkpoint-3 only; checkpoint-2 in #20 was not reviewed here.
+
+Diff: target frameworks, package versions, global.json (same as the root file), the decided Scalar call and the net11 migrations, byte for byte. Middleware order unchanged; no secrets added.
+
+Evidence, from a scratch copy on SDK 11.0.101, with the same probe run on the .NET 10 tag and the same results:
+- Build: 0 errors, 0 warnings. No vulnerable packages, direct or transitive.
+- Tokens: altered signature or payload, wrong key, expired, not yet valid, no expiry, wrong or missing issuer or audience, and alg=none all give 401. A correct token gives 200.
+- Order 3, created by customer 1: owner 200, customer 2 404, staff 200, anonymous 401. Customer on staff routes 403.
+- Sign-in works for all three seeded accounts; refresh works; the sixth auth call in a minute gives 429.
+- Database: all 25 objects have the same SQL as .NET 10. Duplicate user names and role names are refused.
+
+Not tested: HTTPS, and http/module-3.http in an HTTP client.
+
+### 2026-12-30T13-44-53: APPROVE: checkpoint-4 snapshot on .NET 11 (#21), security review
+**By:** Security
+**References:** #21, #16, Backend, Tester, Lead
+**Why:** Verdict: APPROVE for the uncommitted .NET 11 snapshot of checkpoint-4 (base 09d0025). No changes required.
+
+Diff: target frameworks, package versions, global.json (same as the root file), the decided Scalar call and the net11 migrations, byte for byte. Middleware order unchanged; no secrets added.
+
+Evidence, from a scratch copy on SDK 11.0.101, with the same probe run on the .NET 10 tag and the same results:
+- Build: 0 errors, 0 warnings; 4 of 4 tests pass. No vulnerable packages, direct or transitive.
+- Token rejection, claim mapping, order ownership (order 3, created by customer 1), 401/403/404 results, refresh and rate limits all behave as in the checkpoint-3 verdict. Orders were placed through the Payments service.
+- Database: all 25 objects have the same SQL as .NET 10. Duplicate user names and role names are refused.
+
+Not tested: HTTPS, and the .http files in an HTTP client.
+
+### 2026-12-30T13-44-56: APPROVE: checkpoint-5 snapshot on .NET 11 (#21), security review
+**By:** Security
+**References:** #21, #15, #27, Backend, Tester, Lead
+**Why:** Verdict: APPROVE for the uncommitted .NET 11 snapshot of checkpoint-5 (base bf2f502). No changes required.
+
+Diff: src is identical to src on branch net11, as #21 requires; global.json is the same as the root file. Middleware order unchanged; no secrets added.
+
+Evidence, from a scratch copy on SDK 11.0.101, with the same probe run on the .NET 10 tag and the same results:
+- Build: 0 errors; 4 of 4 tests pass.
+- Token rejection, claim mapping, order ownership (order 3, created by customer 1), 401/403/404 results, refresh and rate limits all behave as in the checkpoint-3 verdict, on the /api/v1 routes. Orders were placed through the Payments service.
+- Database: all 25 objects have the same SQL as .NET 10. Duplicate user names and role names are refused.
+- Vulnerabilities: one, YamlDotNet 18.1.0 (high, GHSA-r5w3-c3gf-w53h), transitive in Roastery.AppHost only. This is the entry already accepted in the #15 verdict and assigned to #27. Aspire 17.0.2 is still the newest on NuGet.
+
+Not tested: the API started through the Aspire AppHost, HTTPS, and the .http files in an HTTP client.
+
+### 2026-12-30T13-49-15: APPROVE: start and checkpoint-1 rebuilt on .NET 11 (#19)
+**By:** Tester
+**References:** #19, #12, #23, #37, Backend
+**Why:** Verdict: APPROVE for Backend's uncommitted snapshots on net11-start and net11-checkpoint-1. No changes required. #19 can close once they are committed.
+
+Evidence, from fresh copies on SDK 11.0.101:
+- Diff against the public tags: target frameworks, OpenApi 11.0.1 and Scalar 3.6.0, the Scalar call and global.json only. global.json is identical to the one on net11, and package versions match net11.
+- Both build with 0 errors and 0 warnings, including src/00-start.
+- start: Lab 1's opening command serves /health on https://localhost:7181.
+- checkpoint-1: all 8 requests in module-1.http give the results Lab 1 describes. Scalar shows no popup, toolbar or client link.
+- With only SDK 10.0.405 available, dotnet build exits 155 with the custom message.
+
+docs/, http/ and README in the snapshots still describe .NET 10. #19 does not ask for them; they must be synced before the public tags move.
+
+### 2026-12-30T13-49-19: APPROVE: checkpoint-2 and checkpoint-3 rebuilt on .NET 11 (#20)
+**By:** Tester
+**References:** #20, #16, #37, Backend, Security
+**Why:** Verdict: APPROVE for Backend's uncommitted snapshots on net11-checkpoint-2 and net11-checkpoint-3. No changes required from Tester. Security's review of checkpoint-3 auth is separate.
+
+Evidence, from fresh copies on SDK 11.0.101:
+- Diff against the public tags: target frameworks, package versions, global.json, the Scalar call and migrations only. Package versions match net11.
+- Both build with 0 errors and 0 warnings.
+- checkpoint-2's model snapshot matches the one in the #20 comment. Its InitialCreate pair and all of checkpoint-3's migration files are identical to net11, so the IDs match. dotnet-ef 11.0.1 reports no pending model changes in either.
+- Fresh databases are created and seeded. A checkpoint-2 database upgrades under checkpoint-3 and keeps its orders and products.
+- All 12 requests in module-2.http and all 20 in module-3.http give the results the labs describe, including 429 and the Eve block.
+- All three seeded accounts sign in at checkpoint-3 with the right role, customer_id and order access.
+- Scalar at both shows no popup, toolbar or client link; a control copy of checkpoint-3 with the old call shows all three.
+- With only SDK 10.0.405 available, both fail with the custom message.
+
+docs/, http/ and README in the snapshots still describe .NET 10. #20 does not ask for them; they must be synced before the public tags move.
+
+### 2026-12-30T13-49-24: APPROVE: checkpoint-4 and checkpoint-5 rebuilt on .NET 11 (#21)
+**By:** Tester
+**References:** #21, #15, #27, #37, Backend, Security
+**Why:** Verdict: APPROVE for Backend's uncommitted snapshots on net11-checkpoint-4 and net11-checkpoint-5. No changes required from Tester. Security's review of auth in these checkpoints is separate.
+
+Evidence, from fresh copies on SDK 11.0.101:
+- checkpoint-5/src is identical to src on net11 at bafa2f2, including src/README.md. checkpoint-4 differs from its public tag only in target frameworks, package versions, global.json, the Scalar call and migrations. Package versions match net11 in both.
+- Both build with 0 errors. The only warning is the known NU1903 for YamlDotNet 18.1.0 in the checkpoint-5 AppHost (#15, #27).
+- 4 of 4 tests pass at each, and the test code is unchanged from the tags.
+- Every request in module-4.http and module-5.http gives the results the labs describe. At checkpoint-4, caching and eviction, payment retries, the 500 with Payments stopped and the 503 from /health without the database also behave as Lab 4 says.
+- AppHost: with Payments moved to 7295 and nothing on the appsettings port 7281, 13 of 13 orders returned 201.
+- Scalar at both shows no popup, toolbar or client link.
+- With only SDK 10.0.405 available, both fail with the custom message.
+
+Not tested: Lab 5's container step, `aspire run` and Windows.
+
+docs/, http/ and README in the snapshots still describe .NET 10. #21 does not ask for them; they must be synced before the public tags move.
+
 ## Governance
 
 - All meaningful changes require team consensus
