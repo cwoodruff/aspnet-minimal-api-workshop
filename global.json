@@ -1,0 +1,8 @@
+{
+  "sdk": {
+    "version": "11.0.100",
+    "rollForward": "latestFeature",
+    "allowPrerelease": false,
+    "errorMessage": "This workshop needs a .NET 11.0 SDK (11.0.100 or later; .NET 10 and .NET 12 will not work). Install it from https://dotnet.microsoft.com/download/dotnet/11.0, open a new terminal, and check that 'dotnet --list-sdks' shows 11.0.x."
+  }
+}
