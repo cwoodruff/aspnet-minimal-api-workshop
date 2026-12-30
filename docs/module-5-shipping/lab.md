@@ -18,27 +18,33 @@ Do Steps 1 and 2 first; they are the point of the module. If the day is running 
 Install the Aspire project templates once, if you did not already do it during [setup](../setup.md):
 
 ```bash
-dotnet new install Aspire.ProjectTemplates
+dotnet new install Aspire.ProjectTemplates@17.0.2
 ```
 
 Then, from the `src` folder:
 
 ```bash
-dotnet new aspire-apphost -n Roastery.AppHost
-dotnet new aspire-servicedefaults -n Roastery.ServiceDefaults
+dotnet new aspire-apphost -n Roastery.AppHost -f net11.0      # the templates default to net10.0
+dotnet new aspire-servicedefaults -n Roastery.ServiceDefaults -f net11.0
 dotnet sln add Roastery.AppHost Roastery.ServiceDefaults
-cd Roastery.AppHost
-dotnet add reference ../Roastery.Api ../Roastery.Payments
-cd ../Roastery.Api
+cd Roastery.Api
 dotnet add reference ../Roastery.ServiceDefaults
 cd ../Roastery.Payments
 dotnet add reference ../Roastery.ServiceDefaults
 ```
 
+The AppHost gets no project references: it starts the other projects by path.
+
+!!! note Two things you will notice
+**An `NU1903` warning about `YamlDotNet`.** Aspire 17.0.2 depends on YamlDotNet 18.1.0, which has a known high-severity vulnerability, and no newer Aspire release fixes it yet. Only the AppHost uses the package, and the AppHost runs on your machine and is never deployed, so carry on; in your own projects, update Aspire when a fixed version ships.
+
+**Older package versions in `ServiceDefaults`.** The template pins earlier versions than you added in Lab 4. Leave them: the API keeps its own newer versions, and payments works with the older ones. The checkpoint raises them to match.
+!!!
+
 Replace the AppHost's `AppHost.cs` with the version on the concepts page. Keep the `.WaitFor(payments)` line: it stops the API starting before the payment service is up. Keep the `.WithEnvironment("Payments__BaseUrl", …)` line too; the next part explains it.
 
 !!! note
-Building and running the AppHost requires the Aspire CLI (the dashboard and orchestrator bundle). If `dotnet run` on the AppHost complains it cannot resolve the Aspire bundle, install the CLI from [get.aspire.dev](https://get.aspire.dev) and re-run. The API, tests, and container build in the other steps do not need it.
+Running the AppHost requires the Aspire CLI (the dashboard and orchestrator bundle). If it is missing, `dotnet run` downloads it for you, but install it beforehand from [get.aspire.dev](https://get.aspire.dev) so you are not waiting on the conference Wi-Fi. The API, tests, and container build in the other steps do not need it.
 !!!
 
 **Wire up `ServiceDefaults`.** In both the API and the payments project, add `builder.AddServiceDefaults();` immediately after `CreateBuilder`, and `app.MapDefaultEndpoints();` near the other `Map` calls. Then, in the API's `Program.cs`:
@@ -79,24 +85,28 @@ cd src/Roastery.AppHost && aspire run
 The dashboard opens in the browser. If it does not, or it asks you to log in, copy the login URL from the console output (it looks like `https://localhost:17xxx/login?t=...`). The `?t=` token is what signs you in.
 
 !!! note Files the Aspire CLI creates
-`aspire run` may create `aspire.config.json` in the AppHost folder, which records which project is the AppHost. Commit it. It may also create a `.aspire/` folder holding a local bundle, which you should not commit; add `.aspire/` to `.gitignore` (the checkpoint already does this).
+The AppHost template includes `aspire.config.json`, which records which project is the AppHost. Commit it. The CLI may also create a `.aspire/` folder holding a local bundle, which you should not commit; add `.aspire/` to `.gitignore` (the checkpoint already does this).
 !!!
 
 1. Confirm both `api` and `payments` show **Running**. Click each resource's endpoint and browse to `/health`; both should return `Healthy`.
 2. Open `module-5.http`. Set `@baseUrl` to the `api` address shown in the dashboard (usually still `https://localhost:7181`). **Until you finish Step 4, the routes are not versioned yet**, so change {%{`@api = {{baseUrl}}/api/v1`}%} to {%{`@api = {{baseUrl}}/api`}%} for now, and skip the `v2` request at the bottom. Get a staff token and a customer token, then place an order as the customer.
-3. Open **Traces** and find `POST /api/orders`. Expand it and find the outbound `HttpClient` call to `payments` and the `POST /charge` span from the payment service under it, which is the cross-service trace you came for. The fake provider fails about 30% of charges, so place a few more orders until you catch one where the `payments` call shows several attempts: that is the resilience handler retrying.
+3. Open **Traces** and find `POST /api/orders/`. Expand it and find the outbound `HttpClient` call to `payments` and the `POST /charge` span from the payment service under it, which is the cross-service trace you came for. The fake provider fails about 30% of charges, so place a few more orders until you catch one where the `payments` call shows several attempts: that is the resilience handler retrying. The dashboard marks a trace with a failed attempt as an error, even when a retry succeeded and the order returned `201`.
 4. Advance the order to `Roasting`, then `Ready`, as staff. Open **Structured logs**, filter to `api`, and find the `OrderReadyNotifier` entry, `Order {OrderId} is ready; notifying {Email}`.
 
 You will not see EF Core query spans in the trace. `ServiceDefaults` registers ASP.NET Core and `HttpClient` instrumentation only; EF Core instrumentation is a separate package (see the stretch goals).
 
 ## Step 3: Build and run the container
 
+Stop the AppHost first (Ctrl+C in its terminal). It is using the payments port, and the standalone payments service you start below would fail with `address already in use`.
+
 From the repo root:
 
 ```bash
-dotnet publish src/Roastery.Api -c Release --os linux /t:PublishContainer -p:ContainerRepository=roastery-api
+dotnet publish src/Roastery.Api -c Release --os linux /t:PublishContainer -p:ContainerRepository=roastery-api -p:LocalRegistry=Docker
 docker images roastery-api
 ```
+
+`LocalRegistry` says which container tool receives the image; without it, the .NET 11 SDK may pick your operating system's own tool over Docker. If you use Podman, pass `-p:LocalRegistry=Podman` and type `podman` wherever this step says `docker`.
 
 Leaving out `--arch` builds for your machine's architecture, so on Apple Silicon you get an `arm64` image that runs natively. Add `--arch x64` only when the image is headed for an x64 host; forcing x64 on an ARM Mac runs it under emulation.
 
@@ -132,7 +142,7 @@ Browse to `http://localhost:8080/api/v1/products`, or `http://localhost:8080/api
 ## Step 4: Version the API
 
 ```bash
-cd src/Roastery.Api && dotnet add package Asp.Versioning.Http
+cd src/Roastery.Api && dotnet add package Asp.Versioning.Http --version 10.2.3
 ```
 
 Add the `AddApiVersioning` registration and the version set from the concepts page (`using Asp.Versioning;` at the top of `Program.cs`). Then move the endpoints under the versioned group. That takes two changes, or every URL ends up as `/api/v1/api/products`:
@@ -188,14 +198,20 @@ app.MapGroup("/api/v{version:apiVersion}").WithApiVersionSet(versions).MapToApiV
 
 In `module-5.http`, set `@api` back to {%{`{{baseUrl}}/api/v1`}%}. Then check:
 
-- {%{`GET {{api}}/products`}%} returns `200` with an `api-supported-versions: 1, 2` response header.
+- {%{`GET {{api}}/products`}%} returns `200` with an `api-supported-versions: 1, 2` response header. Cached repeats (with an `Age` header) do not have it.
 - {%{`GET {{baseUrl}}/api/v2/products/1`}%} returns the product with an `origin` field (`"Ethiopia"` for product 1).
 - {%{`GET {{api}}/products/1`}%} returns the same product without `origin`.
 - The old `GET /api/products` now returns `404`.
 
+Under the AppHost, the order trace is now named `POST /api/v{version:apiVersion}/orders/`, because spans are named after the route template.
+
 Scalar still shows a single OpenAPI document; there is one `AddOpenApi()` call, so both versions' routes appear in it as `/api/v{version}/...`. Separate per-version documents are a stretch goal.
 
-**Fix the tests.** The integration tests still call the unversioned URLs. In `Roastery.Tests/OrderApiTests.cs`, change the four request paths to `/api/v1/products`, `/api/v1/orders/1/status` (twice), and `/api/v1/orders/2/status`, then run `dotnet test`.
+**Fix the tests.** The integration tests still call the unversioned URLs. In `Roastery.Tests/OrderApiTests.cs`, change the four request paths to `/api/v1/products`, `/api/v1/orders/1/status` (twice), and `/api/v1/orders/2/status`, then run the tests from `src/Roastery.Api`:
+
+```bash
+dotnet test ../Roastery.Tests
+```
 
 ## Stretch goals
 
@@ -208,7 +224,9 @@ Scalar still shows a single OpenAPI document; there is one `AddOpenApi()` call, 
 
 ## Common pitfalls
 
-- **`dotnet new aspire-apphost` says no templates match.** Run `dotnet new install Aspire.ProjectTemplates` first.
+- **`dotnet new aspire-apphost` says no templates match.** Run `dotnet new install Aspire.ProjectTemplates@17.0.2` first.
+- **The AppHost or `ServiceDefaults` targets `net10.0`.** You left out `-f net11.0`. Change `<TargetFramework>` in the new `.csproj` to `net11.0`.
+- **`address already in use` when you start payments.** The AppHost is still running. Stop it first.
 - **Health endpoints 404 under Aspire.** `MapDefaultEndpoints()` is missing. If `/health` returns but reports nothing about the database, you deleted the `AddDbContextCheck` registration along with the old `MapHealthChecks` lines.
 - **`payments` does not resolve.** `AddServiceDefaults()` is not called in the API (it registers service discovery), or `WithReference(payments)` is missing in the AppHost. If orders charge under Aspire only while `appsettings.json` has the right port, the `.WithEnvironment("Payments__BaseUrl", …)` line is missing and `appsettings.json` is winning (discovery resolves to the same `localhost:7281`, so the trace alone will not tell you).
 - **Far more retry spans than expected.** Both `ServiceDefaults` and your `PaymentClient` registration add a standard resilience handler. Remove the per-client one.
