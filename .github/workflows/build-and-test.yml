@@ -1,0 +1,40 @@
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - net11
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 #v6.1.0
+        with:
+          global-json-file: global.json
+
+      # NuGet advisories (NU1901-NU1904) show up here as warnings and do not fail the build.
+      - name: Build the solution
+        run: dotnet build src/Roastery.slnx
+
+      # The starter project is not in the solution.
+      - name: Build the starter
+        run: dotnet build src/00-start
+
+      - name: Test
+        run: dotnet test src/Roastery.Tests --no-build
