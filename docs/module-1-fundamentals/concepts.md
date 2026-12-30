@@ -161,9 +161,9 @@ flowchart LR
     H --> F --> M1 --> Rs[Response]
 ```
 
-## OpenAPI in .NET 10
+## Built-in OpenAPI
 
-Document generation comes from a first-party package, `Microsoft.AspNetCore.OpenApi`; no Swashbuckle required.
+Since .NET 9, document generation comes from a first-party package, `Microsoft.AspNetCore.OpenApi`; no Swashbuckle required. In .NET 11 the document is OpenAPI 3.2 by default; .NET 10 produced 3.1.
 
 ```csharp
 builder.Services.AddOpenApi();
@@ -171,11 +171,16 @@ builder.Services.AddOpenApi();
 app.MapOpenApi();                      // serves /openapi/v1.json
 ```
 
-For a browsable UI, add the Scalar package and one line:
+For a browsable UI, add the Scalar package and one call:
 
 ```csharp
-app.MapScalarApiReference();           // serves /scalar/v1
+// serves /scalar/v1
+app.MapScalarApiReference(options => options
+    .HideDeveloperTools()
+    .HideClientButton());
 ```
+
+The two options hide Scalar's developer toolbar, its sign-up popup, and the link to its hosted API client.
 
 Metadata flows into the document from the code you already wrote: the return-type union, `.WithName`, `.WithSummary`, `.WithDescription`, and `.Produces<T>()` where the type cannot be inferred. The lab has you fix a deliberately wrong `Produces` so you can see how a mismatch looks.
 
@@ -183,7 +188,7 @@ Metadata flows into the document from the code you already wrote: the return-typ
 
 Not every endpoint belongs in your public contract. Health probes, internal callbacks, and diagnostics still need to work, but clients should not see them. `.ExcludeFromDescription()` removes an endpoint from the OpenAPI document without changing its behavior: it still routes and responds, it just is not listed.
 
-!!! tip
+!!!tip
 `.WithName("GetProduct")` is not decoration. `TypedResults.CreatedAtRoute("GetProduct", ...)` looks the name up at runtime and throws if it is missing. Name every endpoint you will ever link to.
 !!!
 
