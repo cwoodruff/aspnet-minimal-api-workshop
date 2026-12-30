@@ -84,7 +84,7 @@ static async Task<Results<Ok<TokenResponse>, UnauthorizedHttpResult>> IssueToken
 
 The JSON property is `accessToken` (camelCase of `AccessToken`). The `.http` file captures it by that name, so do not rename it.
 
-!!! warning No lockout here
+!!!warning No lockout here
 `CheckPasswordAsync` only compares the password; it never counts failures or locks the account. The rate limiter below is our brute-force defense. In production prefer `SignInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true)`, which honors Identity's lockout settings. It needs `AddSignInManager()` on the Identity builder.
 !!!
 
@@ -123,7 +123,7 @@ User secrets override `appsettings.Development.json`. The checkpoint also carrie
 
 In production it comes from an environment variable or a key vault, which is exactly how Module 5 passes it into the container.
 
-!!! warning
+!!!warning
 HS256 requires a key of at least 256 bits (32 bytes). A shorter key throws at token creation with a message that is easy to misread as a configuration typo.
 !!!
 
@@ -239,7 +239,7 @@ Two things about this configuration are worth saying out loud:
 - **The `"auth"` limiter is one bucket.** `AddFixedWindowLimiter` is not partitioned, so every request to every `/api/auth/*` endpoint, from every caller, shares the same 5 permits a minute. That is fine for a workshop and too blunt for production, where you would partition by IP (and by the email being attempted) with `AddPolicy` and `RateLimitPartition.GetFixedWindowLimiter`.
 - **The global limiter partitions by IP, not by user.** `UseRateLimiter` runs before `UseAuthentication`, so `context.User` is still anonymous when the limiter runs; reading the user name there would always fall through to the IP anyway. To partition authenticated callers by user, move `UseRateLimiter()` after `UseAuthentication()` and key on `context.User.Identity?.Name`.
 
-!!! warning Removing the `Server` header
+!!!warning Removing the `Server` header
 `context.Response.Headers.Remove("Server")` in middleware does nothing useful: Kestrel adds `Server: Kestrel` when the response starts, after your middleware has run. The right switch is on Kestrel itself, and it is what the checkpoint uses: `builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);`.
 !!!
 

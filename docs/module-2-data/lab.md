@@ -15,8 +15,8 @@ As in Lab 1, every path below is relative to `src/Roastery.Api`, and the request
 
 ```bash
 cd src/Roastery.Api
-dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.11
-dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.11
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version 11.0.1
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 11.0.1
 ```
 
 These match the versions in the `checkpoint-2` project file. Stay in `src/Roastery.Api` for the rest of the lab: `dotnet ef` looks for a project in the current directory and fails with "No project was found" anywhere else.
@@ -162,11 +162,13 @@ dotnet ef migrations add InitialCreate
 dotnet ef database update
 ```
 
+In `Migrations/`, the new class is named after the full migration ID, timestamp included (`_20261230130217_InitialCreate`, with your own timestamp). The commands still use the short name.
+
 `roastery.db` is created in `src/Roastery.Api` (the path is relative to the working directory) and is already in `.gitignore`.
 
 Add the development-only `MigrateAsync()` and seed block from the concepts page to `Program.cs`, after `builder.Build()`. Then add `Seed.RunAsync` to the existing `Data/Seed.cs`. It loads the five Lab 1 products, the two customers, and **one `Pending` order per customer**: order 1 belongs to Sam (customer 1), order 2 to Jordan (customer 2).
 
-!!! warning Keep the seeded orders
+!!!warning Keep the seeded orders
 Module 3 uses Jordan's order 2 as "someone else's order" to prove a customer cannot read it. Seed exactly one order per customer, and do not move order 2 through the lifecycle in this lab.
 !!!
 
@@ -268,11 +270,11 @@ builder.Services.AddScoped<IProductCatalog, EfProductCatalog>();
 ```
 ===
 
-!!! success
+!!!success
 Nothing in the HTTP contract changed. The endpoints, the DTOs, and the `.http` file are identical; only the implementation behind the interface moved. That separation is the reason Module 1 insisted on DTOs.
 !!!
 
-!!! warning Product names are unique now
+!!!warning Product names are unique now
 The "Create a product" request in `module-1.http` (`"Kenya AA"`) works once. Send it again and the unique index on `Product.Name` rejects the insert, which surfaces as a `500`. Change the name before you re-send it. Products now survive restarts, unlike in Lab 1.
 !!!
 
@@ -339,7 +341,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Roastery.Api.Contracts;
 using Roastery.Api.Data;
-using Roastery.Api.Domain;
 using Roastery.Api.Models;
 ```
 
@@ -426,7 +427,7 @@ Then send the one with quantity `0` (fails annotation validation), the one with 
   "title": "One or more validation errors occurred.",
   "status": 400,
   "errors": { "Lines[0].Quantity": ["The field Quantity must be between 1 and 50."] },
-  "traceId": "00-5c8f9341f068de0255d56c032db9b45b-358cd249afcc79b3-00"
+  "traceId": "00-5c8f9341f068de0255d56c032db9b45b-358cd249afcc79b3-02"
 }
 ```
 
@@ -490,7 +491,7 @@ public class InvalidOrderTransitionException(OrderStatus from, OrderStatus to)
 }
 ```
 
-Implement `PUT /api/orders/{id:int}/status` that takes `{ "status": "Roasting" }`. It has three ways out besides success: an unknown status string returns a `ValidationProblem` (a value you can check up front), a missing order returns `NotFound`, and an illegal move throws `InvalidOrderTransitionException` (a domain rule, translated centrally).
+Implement `PUT /api/orders/{id:int}/status` that takes `{ "status": "Roasting" }`. Add `using Roastery.Api.Domain;` to `OrderEndpoints.cs`. It has three ways out besides success: an unknown status string returns a `ValidationProblem` (a value you can check up front), a missing order returns `NotFound`, and an illegal move throws `InvalidOrderTransitionException` (a domain rule, translated centrally).
 
 ==- Show ChangeStatus
 ```csharp
@@ -563,11 +564,11 @@ The last two requests in `module-2.http` both target the order you placed with t
   "detail": "An order cannot move from Roasting to PickedUp.",
   "from": "Roasting",
   "to": "PickedUp",
-  "traceId": "00-f0674604f2f884eddb035eb677f13e84-cb0203b1455e008c-00"
+  "traceId": "00-f0674604f2f884eddb035eb677f13e84-cb0203b1455e008c-02"
 }
 ```
 
-!!! note Repeating the pair
+!!!info Repeating the pair
 After one run that order is already `Roasting`, so the "legal" request returns `409` too. Send "Place a valid order" again to get a fresh `Pending` order, then repeat the two `PUT`s. If your client says `newOrder` is undefined, you have not sent that `POST` yet in this session.
 !!!
 
@@ -577,7 +578,7 @@ Also try `{ "status": "Bogus" }` (`400` with `errors.Status`) and `PUT /api/orde
 
 You now have four different failures: a binding error (`GET /api/orders?page=abc`), an annotation validation error, a hand-built `ValidationProblem`, and a domain exception. Send all four and confirm every body is `application/problem+json` with `type`, `title`, `status`, and (where relevant) `errors`.
 
-!!! note
+!!!info
 In Development, a binding failure throws `BadHttpRequestException` rather than quietly returning a bare `400`, so Step 5 registered a small `BadRequestExceptionHandler` that maps it to the same `ProblemDetails` shape. That is why even a malformed query string comes back as `application/problem+json`.
 !!!
 
@@ -585,7 +586,7 @@ The `.http` file has two "bad input" requests next to each other. `GET /api/orde
 
 ## Stretch goals
 
-- Add `RowVersion` to `Order`, the SQLite trigger from the [EF Core docs](https://learn.microsoft.com/ef/core/providers/sqlite/limitations#concurrency-tokens), and catch `DbUpdateConcurrencyException` in the status endpoint to return `409`. Prove it with two overlapping requests.
+- Add `RowVersion` to `Order`. SQLite has no [database-generated concurrency tokens](https://learn.microsoft.com/ef/core/saving/concurrency#native-database-generated-concurrency-tokens), so write your own trigger that sets a new value after every update, and catch `DbUpdateConcurrencyException` in the status endpoint to return `409`. Prove it with two overlapping requests.
 - Add `ETag` support to `GET /api/products/{id}`: hash the DTO, return it in `ETag`, and return `304` when `If-None-Match` matches.
 - Add `DELETE /api/orders/{id}` that only succeeds while the order is `Pending` and restores stock.
 
@@ -594,11 +595,12 @@ The `.http` file has two "bad input" requests next to each other. `GET /api/orde
 - **Annotations ignored.** `AddValidation()` is missing.
 - **JSON cycle exception.** You returned an entity with navigation properties instead of a DTO.
 - **"no such table".** The migration ran against a different database file than the one the app is using; check the working directory and the connection string.
+- **`table "Customers" already exists`.** Your `roastery.db` was created by different migrations from the ones in your code. In Step 1, it is left over from running the finished API or a checkpoint; after you switch to a checkpoint, it came from your own migration. Stop the app, delete `roastery.db*`, and run `dotnet ef database update` or start the app again ([details](../setup.md)).
 - **"No project was found".** You ran `dotnet ef` outside `src/Roastery.Api`.
 - **`DateTimeOffset` ordering not supported.** SQLite cannot `ORDER BY` a `DateTimeOffset`; add the `PlacedAt` ticks conversion, then add a new migration (or delete `Migrations/` and `roastery.db*` and recreate `InitialCreate`).
 - **`500` on `POST /api/products`.** A product with that name already exists; the name is unique now.
 - **`409` on a transition that should be legal.** The order already moved on an earlier run; see the note in Step 5.
-- **`AddSingleton` on a `DbContext`-backed service.** A `DbContext` is scoped; a singleton that captures it will fail on the second request.
+- **`AddSingleton` on a `DbContext`-backed service.** A `DbContext` is scoped; a singleton cannot hold one, so in Development the app stops at startup with `Cannot consume scoped service`.
 
 ## Checkpoint
 
