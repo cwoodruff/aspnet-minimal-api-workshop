@@ -69,6 +69,8 @@ You should see `start` and `checkpoint-1` through `checkpoint-5`. These tags are
 - `start` is the empty starter, identical to the `src/00-start` project. Begin here.
 - `checkpoint-N` is the code exactly as it stands at the end of Lab N.
 
+If you cloned the repo before the .NET 11 release, run `git fetch --tags --force` once. Git does not move tags you already have, so without it `start` and `checkpoint-N` still give you .NET 10 code.
+
 During the day, if you fall behind or something breaks that you cannot fix in a minute, jump to the nearest checkpoint and keep going with the group:
 
 ```bash
@@ -76,7 +78,7 @@ git stash            # optional: keep your work to look at later
 git checkout checkpoint-2
 ```
 
-When you want to return to the branch you were building on, `git switch -` takes you back.
+When you want to return to the branch you were building on, switch to it by name: `git switch my-roastery`, or whichever branch you created in the labs.
 
 !!! warning Detached HEAD is expected
 `git checkout checkpoint-2` leaves you on a tag, not a branch, so Git prints a "detached HEAD" notice. That is fine for following along. If you want to keep commits from a checkpoint, branch first with `git switch -c my-lab2 checkpoint-2`.
@@ -129,7 +131,7 @@ dotnet run --project src/Roastery.Api --launch-profile https        # https://lo
 
 Run each in its own terminal. Without `--launch-profile https`, `dotnet run` picks the first profile (`http`) and listens only on the `http://localhost:51xx/52xx` ports, which the `.http` files do not use.
 
-Browse to `https://localhost:7181/scalar/v1` for the API document, and sign in with a seed account (listed in `src/README.md`, e.g. `barista@roastery.dev` / `Barista1!`). When you are done exploring, `git switch -` returns you to your own branch.
+Browse to `https://localhost:7181/scalar/v1` for the API document, and sign in with a seed account (listed in `src/README.md`, e.g. `barista@roastery.dev` / `Barista1!`). When you are done exploring, `git switch main` returns you to the main line.
 
 ## Docker Desktop or Podman (recommended)
 
