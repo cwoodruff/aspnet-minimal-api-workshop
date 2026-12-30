@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "subject": "readme-refresh",
+      "paths": [
+        "README.md"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "lead",
+      "reason": "README still claims the container runs under Aspire, that tests exercise all authorization policies, and that Customer is a role. Clears when all three match the code.",
+      "overrides": [],
+      "updatedAt": "2026-12-30T04:02:52.039Z",
+      "successor": "backend"
+    },
+    {
+      "subject": "ownsorder-test",
+      "paths": [
+        "src/Roastery.Tests/OrderApiTests.cs"
+      ],
+      "state": "author-locked",
+      "lockedAuthors": [
+        "tester"
+      ],
+      "reviewer": "security",
+      "reason": "Test passes when OwnsOrderHandler compares customer_id with resource.Id. Clears when it uses an existing order whose id differs from both customers' ids, asserts 200 for the owner and 404 for the other customer, and fails under that mutation.",
+      "overrides": [],
+      "updatedAt": "2026-12-30T04:09:41.083Z"
+    }
+  ]
+}
