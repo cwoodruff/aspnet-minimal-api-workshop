@@ -52,3 +52,8 @@
 
 - 2026-12-30: README.md now says `git fetch --tags --force` for missing net10-* names; docs/setup.md uses `git switch my-roastery` (during the day) and `git switch main` (after the environment check) instead of `git switch -`, which exits 128 after two tag checkouts in a row. Uncommitted at time of writing.
 - 2026-12-30: With git 2.98.0, plain `git fetch` does pick up net10-* tags in a clone that already has the old start/checkpoint-* tags, because the commits are the same ones. It never updates the moved tags; `--tags --force` does both.
+
+- 2026-12-30 (#35): Fixed Tester's five docs findings: 34 callouts on 12 pages, the stretch-goal solutions claim, the SQLite concurrency link, the HybridCache cut order, and the Http.Resilience version. Site builds with 0 warnings; all 37 callouts have the intended type. Uncommitted at time of writing. docs/module-2-data/concepts.md:216 still says the EF Core docs describe a SQLite trigger; they do not.
+- 2026-12-30 (#35): Retype 4.6.0 callouts need the type directly after the marks (`!!!warning Title`). `note` is not a Retype type, even as `!!!note`; use `!!!info`. `!!! Title` is a plain primary callout.
+
+- 2026-12-30 (#35): docs/module-2-data/concepts.md:216 is now fixed too: the SQLite trigger is one attendees write themselves, as a Lab 2 stretch goal. This replaces the "still says" note above. Uncommitted at time of writing.

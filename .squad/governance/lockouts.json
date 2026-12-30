@@ -92,6 +92,21 @@
       "overrides": [],
       "updatedAt": "2026-12-30T15:18:41.844Z",
       "successor": "backend"
+    },
+    {
+      "subject": "phase7-docs-35",
+      "paths": [
+        "docs/**"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "tester",
+      "reason": "Five fixes: 34 callouts render wrongly, index.md:38 stretch solutions, module-2 lab:589 dead anchor, module-4 lab:48 cut order, module-4 concepts:130 unpinned package; clears after re-review",
+      "overrides": [],
+      "updatedAt": "2026-12-30T15:30:17.117Z",
+      "successor": "backend"
     }
   ]
 }
