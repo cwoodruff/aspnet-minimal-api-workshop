@@ -57,15 +57,15 @@ Every lab ships with a `.http` file that contains the requests you need, with va
 
 3. Open `https://localhost:7181/health` in a browser. You should see `Healthy`.
 
-!!! note Why `--launch-profile https`?
+!!!info Why `--launch-profile https`?
 The first profile in `launchSettings.json` is `http`, which listens only on `http://localhost:5181`. Every page and `.http` file in the workshop uses `https://localhost:7181`, so always start the API with `--launch-profile https` (your IDE's **https** run profile does the same thing).
 !!!
 
-!!! success
+!!!success
 If `/health` returns `Healthy`, your machine is ready. That one check exercises the SDK, the HTTPS development certificate, and the project restore, which covers nearly every environment problem we see on the day.
 !!!
 
-!!! warning Trouble with HTTPS?
+!!!warning Trouble with HTTPS?
 If the browser complains about the certificate, run `dotnet dev-certs https --trust` once and restart the app. On Linux, follow the [dev-certs guidance](https://learn.microsoft.com/aspnet/core/security/enforcing-ssl) for your distribution.
 !!!
 

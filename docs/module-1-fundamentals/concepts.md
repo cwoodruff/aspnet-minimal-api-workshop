@@ -188,7 +188,7 @@ Metadata flows into the document from the code you already wrote: the return-typ
 
 Not every endpoint belongs in your public contract. Health probes, internal callbacks, and diagnostics still need to work, but clients should not see them. `.ExcludeFromDescription()` removes an endpoint from the OpenAPI document without changing its behavior: it still routes and responds, it just is not listed.
 
-!!! tip
+!!!tip
 `.WithName("GetProduct")` is not decoration. `TypedResults.CreatedAtRoute("GetProduct", ...)` looks the name up at runtime and throws if it is missing. Name every endpoint you will ever link to.
 !!!
 

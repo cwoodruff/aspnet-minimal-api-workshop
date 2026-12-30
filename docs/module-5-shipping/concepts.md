@@ -66,7 +66,7 @@ app.MapDefaultEndpoints();      // /health and /alive
 
 This is where the OpenTelemetry block and the health checks from Lab 4 belong. You wrote them by hand so you would know what the template does; now you let the template do it. The template also gives every `HttpClient` a standard resilience handler and service discovery through `ConfigureHttpClientDefaults`, so a per-client `AddStandardResilienceHandler()` from Lab 4 now stacks a second retry pipeline on top of the first. Remove the per-client one.
 
-!!! warning Templates first
+!!!warning Templates first
 `dotnet new aspire-apphost` and `dotnet new aspire-servicedefaults` come from a template pack that is not installed with the SDK. Run `dotnet new install Aspire.ProjectTemplates@17.0.2` once before creating the projects, and pass `-f net11.0` to both, because they default to `net10.0`.
 !!!
 

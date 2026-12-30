@@ -80,11 +80,11 @@ git checkout checkpoint-2
 
 When you want to return to the branch you were building on, switch to it by name: `git switch my-roastery`, or whichever branch you created in the labs.
 
-!!! warning Detached HEAD is expected
+!!!warning Detached HEAD is expected
 `git checkout checkpoint-2` leaves you on a tag, not a branch, so Git prints a "detached HEAD" notice. That is fine for following along. If you want to keep commits from a checkpoint, branch first with `git switch -c my-lab2 checkpoint-2`.
 !!!
 
-!!! warning `table "Customers" already exists`
+!!!warning `table "Customers" already exists`
 If the API stops at startup with this error, or the same one for `AspNetRoles`, after you jump to a checkpoint, your database was created by different migrations from the ones in the checkpoint. Stop the app and delete `roastery.db`, `roastery.db-shm`, and `roastery.db-wal` from `src/Roastery.Api`:
 
 ```bash
@@ -94,7 +94,7 @@ rm src/Roastery.Api/roastery.db*
 Start the app again. It creates a new database and adds the seed data. Anything you added to the old database is gone.
 !!!
 
-!!! note Staying on .NET 10?
+!!!info Staying on .NET 10?
 `start` and `checkpoint-1` through `checkpoint-5` need .NET 11. The .NET 10 edition of the workshop is kept under `net10-start` and `net10-checkpoint-1` through `net10-checkpoint-5`, and its docs are on the `net10` branch. Use those tags wherever these pages say `start` or `checkpoint-N`.
 !!!
 

@@ -168,7 +168,7 @@ In `Migrations/`, the new class is named after the full migration ID, timestamp 
 
 Add the development-only `MigrateAsync()` and seed block from the concepts page to `Program.cs`, after `builder.Build()`. Then add `Seed.RunAsync` to the existing `Data/Seed.cs`. It loads the five Lab 1 products, the two customers, and **one `Pending` order per customer**: order 1 belongs to Sam (customer 1), order 2 to Jordan (customer 2).
 
-!!! warning Keep the seeded orders
+!!!warning Keep the seeded orders
 Module 3 uses Jordan's order 2 as "someone else's order" to prove a customer cannot read it. Seed exactly one order per customer, and do not move order 2 through the lifecycle in this lab.
 !!!
 
@@ -270,11 +270,11 @@ builder.Services.AddScoped<IProductCatalog, EfProductCatalog>();
 ```
 ===
 
-!!! success
+!!!success
 Nothing in the HTTP contract changed. The endpoints, the DTOs, and the `.http` file are identical; only the implementation behind the interface moved. That separation is the reason Module 1 insisted on DTOs.
 !!!
 
-!!! warning Product names are unique now
+!!!warning Product names are unique now
 The "Create a product" request in `module-1.http` (`"Kenya AA"`) works once. Send it again and the unique index on `Product.Name` rejects the insert, which surfaces as a `500`. Change the name before you re-send it. Products now survive restarts, unlike in Lab 1.
 !!!
 
@@ -568,7 +568,7 @@ The last two requests in `module-2.http` both target the order you placed with t
 }
 ```
 
-!!! note Repeating the pair
+!!!info Repeating the pair
 After one run that order is already `Roasting`, so the "legal" request returns `409` too. Send "Place a valid order" again to get a fresh `Pending` order, then repeat the two `PUT`s. If your client says `newOrder` is undefined, you have not sent that `POST` yet in this session.
 !!!
 
@@ -578,7 +578,7 @@ Also try `{ "status": "Bogus" }` (`400` with `errors.Status`) and `PUT /api/orde
 
 You now have four different failures: a binding error (`GET /api/orders?page=abc`), an annotation validation error, a hand-built `ValidationProblem`, and a domain exception. Send all four and confirm every body is `application/problem+json` with `type`, `title`, `status`, and (where relevant) `errors`.
 
-!!! note
+!!!info
 In Development, a binding failure throws `BadHttpRequestException` rather than quietly returning a bare `400`, so Step 5 registered a small `BadRequestExceptionHandler` that maps it to the same `ProblemDetails` shape. That is why even a malformed query string comes back as `application/problem+json`.
 !!!
 
@@ -586,7 +586,7 @@ The `.http` file has two "bad input" requests next to each other. `GET /api/orde
 
 ## Stretch goals
 
-- Add `RowVersion` to `Order`, the SQLite trigger from the [EF Core docs](https://learn.microsoft.com/ef/core/providers/sqlite/limitations#concurrency-tokens), and catch `DbUpdateConcurrencyException` in the status endpoint to return `409`. Prove it with two overlapping requests.
+- Add `RowVersion` to `Order`. SQLite has no [database-generated concurrency tokens](https://learn.microsoft.com/ef/core/saving/concurrency#native-database-generated-concurrency-tokens), so write your own trigger that sets a new value after every update, and catch `DbUpdateConcurrencyException` in the status endpoint to return `409`. Prove it with two overlapping requests.
 - Add `ETag` support to `GET /api/products/{id}`: hash the DTO, return it in `ETag`, and return `304` when `If-None-Match` matches.
 - Add `DELETE /api/orders/{id}` that only succeeds while the order is `Pending` and restores stock.
 

@@ -9,7 +9,7 @@ label: Lab 5
 
 Steps 1 and 2 need only the SDK, the Aspire templates, and the Aspire CLI. Step 3 needs Docker or Podman. Step 4 needs nothing extra.
 
-!!! warning Short on time?
+!!!warning Short on time?
 Do Steps 1 and 2 first; they are the point of the module. If the day is running long, cut in the same order as the [schedule](../schedule.md): skip **Step 4 (versioning)** first, then **Step 3 (container)**, which the instructor will demo. When you run out of time, `git checkout checkpoint-5` gets you the finished API with everything below already done.
 !!!
 
@@ -35,7 +35,7 @@ dotnet add reference ../Roastery.ServiceDefaults
 
 The AppHost gets no project references: it starts the other projects by path.
 
-!!! note Two things you will notice
+!!!info Two things you will notice
 **An `NU1903` warning about `YamlDotNet`.** Aspire 17.0.2 depends on YamlDotNet 18.1.0, which has a known high-severity vulnerability, and no newer Aspire release fixes it yet. Only the AppHost uses the package, and the AppHost runs on your machine and is never deployed, so carry on; in your own projects, update Aspire when a fixed version ships.
 
 **Older package versions in `ServiceDefaults`.** The template pins earlier versions than you added in Lab 4. Leave them: the API keeps its own newer versions, and payments works with the older ones. The checkpoint raises them to match.
@@ -43,7 +43,7 @@ The AppHost gets no project references: it starts the other projects by path.
 
 Replace the AppHost's `AppHost.cs` with the version on the concepts page. Keep the `.WaitFor(payments)` line: it stops the API starting before the payment service is up. Keep the `.WithEnvironment("Payments__BaseUrl", …)` line too; the next part explains it.
 
-!!! note
+!!!info
 Running the AppHost requires the Aspire CLI (the dashboard and orchestrator bundle). If it is missing, `dotnet run` downloads it for you, but install it beforehand from [get.aspire.dev](https://get.aspire.dev) so you are not waiting on the conference Wi-Fi. The API, tests, and container build in the other steps do not need it.
 !!!
 
@@ -64,7 +64,7 @@ This snippet already drops the `.AddStandardResilienceHandler()` call; the next 
 
 `payments` is the resource name from the AppHost. The `https+http://` scheme is service-discovery syntax for "use the HTTPS endpoint if the service has one, otherwise HTTP"; the resolver swaps in the real address that the AppHost injected as `services__payments__https__0`.
 
-!!! warning Why the AppHost sets `Payments__BaseUrl`
+!!!warning Why the AppHost sets `Payments__BaseUrl`
 The `??` only falls through when `Payments:BaseUrl` is not set, and `appsettings.json` still sets it to `https://localhost:7281` so the API keeps running on its own. Left alone, that value would win under Aspire too, and the API would call `localhost:7281` directly without ever using discovery. It would even appear to work, because Aspire happens to start payments on that port.
 
 The AppHost's `.WithEnvironment("Payments__BaseUrl", "https+http://payments")` fixes that. Environment variables override `appsettings.json`, so under the AppHost the configured address becomes the service name and discovery resolves it. Run standalone, the API still uses `appsettings.json`; in a container, Step 3 sets the variable to a real URL.
@@ -84,7 +84,7 @@ cd src/Roastery.AppHost && aspire run
 
 The dashboard opens in the browser. If it does not, or it asks you to log in, copy the login URL from the console output (it looks like `https://localhost:17xxx/login?t=...`). The `?t=` token is what signs you in.
 
-!!! note Files the Aspire CLI creates
+!!!info Files the Aspire CLI creates
 The AppHost template includes `aspire.config.json`, which records which project is the AppHost. Commit it. The CLI may also create a `.aspire/` folder holding a local bundle, which you should not commit; add `.aspire/` to `.gitignore` (the checkpoint already does this).
 !!!
 
@@ -127,7 +127,7 @@ Why each variable is there:
 - `ConnectionStrings__Roastery`: the image runs as the non-root `app` user, which cannot write to the app folder, so the default `Data Source=roastery.db` fails. `/tmp` is writable. The database disappears with the container, which is fine for this step.
 - `Payments__BaseUrl`: the same `Payments:BaseUrl` key the code reads, with `__` standing in for `:`.
 
-!!! warning Linux hosts
+!!!warning Linux hosts
 `host.docker.internal` resolves automatically on Docker Desktop (macOS, Windows). On Linux, add `--add-host=host.docker.internal:host-gateway` to the `docker run` command.
 !!!
 
@@ -135,7 +135,7 @@ Browse to `http://localhost:8080/api/v1/products`, or `http://localhost:8080/api
 
 **Only the menu is expected to work.** Placing an order calls payments over HTTPS on the host, and the development certificate is issued for `localhost`, not `host.docker.internal`, and is not trusted inside the container anyway. The charge fails with a TLS error. Making that work means a real certificate or running both services in containers, which is what Aspire and `azd` do for you.
 
-!!! tip
+!!!tip
 {%{`docker inspect roastery-api --format '{{.Config.User}} {{.Config.ExposedPorts}}'`}%} shows the user the SDK chose and the exposed port: `1654 map[8080/tcp:{}]`. `1654` is the UID of the non-root `app` user built into the .NET images. Neither required a line of Dockerfile.
 !!!
 

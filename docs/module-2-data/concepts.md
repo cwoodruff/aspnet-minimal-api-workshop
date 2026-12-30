@@ -126,7 +126,7 @@ public record CreateOrderRequest(
 
 Annotations and `IValidatableObject` combine: the property attributes run first, and `Validate` runs only if they all pass, so a request never gets a pile of overlapping errors. Keep a `null` guard in `Validate` anyway; it is cheap, and the record may be validated by other code that does not stop early.
 
-!!! tip
+!!!tip
 Validation runs on the handler's *parameters*. If you forget `AddValidation()`, the annotations are silently ignored and your handler receives whatever the client sent. The validation source generator only discovers types that appear as Minimal API parameters (and the types they contain); a type you validate some other way needs `[ValidatableType]`.
 !!!
 
@@ -213,7 +213,7 @@ public byte[] RowVersion { get; set; } = [];
 builder.Property(o => o.RowVersion).IsRowVersion();
 ```
 
-On SQLite, `IsRowVersion()` needs a small trigger that the EF Core docs describe; the stretch goal walks through it. When a conflict happens, EF Core throws `DbUpdateConcurrencyException`, and you translate it to a `409`.
+On SQLite, `IsRowVersion()` needs a small trigger that you write yourself; it is a stretch goal in the lab. When a conflict happens, EF Core throws `DbUpdateConcurrencyException`, and you translate it to a `409`.
 
 ## Head to the lab
 

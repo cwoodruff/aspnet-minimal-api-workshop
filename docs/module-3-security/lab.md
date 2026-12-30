@@ -174,7 +174,7 @@ dotnet user-secrets init
 dotnet user-secrets set "Jwt:SigningKey" "roastery-dev-signing-key-change-me-32-bytes"
 ```
 
-!!! note Why the checkpoint also has a key in `appsettings.Development.json`
+!!!info Why the checkpoint also has a key in `appsettings.Development.json`
 The committed `checkpoint-3` has a dev key under `Jwt:SigningKey` in `appsettings.Development.json`, marked DEV ONLY, so it runs straight after `git checkout` on a machine without your secrets. User secrets override it. Never put a real key in either file.
 !!!
 
@@ -261,7 +261,7 @@ Restart and send the two `token` requests in the `.http` file, one per seed user
 
 The file captures each token into a variable (`@customerToken`, `@staffToken`) that later requests use automatically. Paste one token into [jwt.io](https://jwt.io) and confirm the claims: Sam's token has `customer_id: "1"`; the barista's has the role claim (it appears under the long `http://schemas.microsoft.com/ws/2008/06/identity/claims/role` name) and no `customer_id`.
 
-!!! warning If the captured token is empty
+!!!warning If the captured token is empty
 Some editors do not resolve {%{`{{customerLogin.response.body.$.accessToken}}`}%} (or lose it after a restart). If later requests return `401` and the variable looks empty, copy the `accessToken` value from the response and paste it directly: `@customerToken = eyJhbGci…`. Do the same for `@staffToken`.
 !!!
 
@@ -570,7 +570,7 @@ To drop the `Server: Kestrel` header, turn it off on Kestrel itself, next to the
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 ```
 
-!!! warning Why not `Headers.Remove("Server")`?
+!!!warning Why not `Headers.Remove("Server")`?
 Removing the header in the middleware has no effect: Kestrel writes the `Server` header when the response starts, after middleware runs, so the response still carries `Server: Kestrel`. `AddServerHeader = false` is the switch that works, and it is what the checkpoint uses.
 !!!
 

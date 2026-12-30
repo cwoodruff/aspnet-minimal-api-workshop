@@ -18,7 +18,7 @@ dotnet run --launch-profile https      # https://localhost:7181
 
 The finished code for every step is in the `checkpoint-4` tag. Read any file without leaving your branch with `git show checkpoint-4:<path>`, for example `git show checkpoint-4:src/Roastery.Api/Program.cs`.
 
-!!! info `http/module-4.http`
+!!!info `http/module-4.http`
 The requests in `http/module-4.http` on `main` target the versioned routes (`/api/v1/...`) that come later. Against your own Lab 4 branch, or `checkpoint-4`, drop the `/v1` segment: the routes are still `/api/products` and `/api/orders`.
 !!!
 
@@ -44,8 +44,8 @@ Send `GET /api/products` three times, without an `Authorization` header. The fir
 
 ## Step 2: HybridCache for pricing
 
-!!! note First step to skip
-If you are behind, skip this step and go straight to Step 3; it is the first cut on the [schedule](../schedule.md). Nothing later depends on it, and `checkpoint-4` has it done.
+!!!info First step to skip
+If you are behind, skip this step and go straight to Step 3; it is the first cut in this lab on the [schedule](../schedule.md). Nothing later depends on it, and `checkpoint-4` has it done.
 !!!
 
 From `src/Roastery.Api`:
@@ -223,7 +223,7 @@ Place several orders as a customer. Nearly all succeed (about 1 in 120 fails all
 
 Then stop the payments process (Ctrl+C) and place one more order. The handler retries three times with exponential backoff (roughly 5 to 15 seconds in total, because the backoff is jittered; you will see three `OnRetry` events), then the `HttpRequestException` reaches the global exception handler and you get a `500` ProblemDetails response. Nothing maps payment failures to a friendlier status yet; a `PaymentDeclinedException` handler returning `502` is a good exercise if you finish early.
 
-!!! info Why the circuit breaker does not open here
+!!!info Why the circuit breaker does not open here
 The standard handler's breaker only evaluates once it has seen at least 100 calls in a 30-second window, so a few manual requests never trip it. It is there for real traffic; you would need a load tool to watch it open.
 !!!
 
@@ -488,7 +488,7 @@ Run them from the repo root:
 dotnet test src/Roastery.Tests
 ```
 
-!!! success
+!!!success
 If all four pass, you have proof that your authorization rules and your domain rules hold across the real pipeline. That proof is what lets you refactor tomorrow.
 !!!
 

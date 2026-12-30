@@ -254,7 +254,7 @@ Location: https://localhost:7181/api/products/6
 
 `GET` that location and you get the same product back. The id is 6 because the seed holds five; it resets every time you restart the app.
 
-!!! warning
+!!!warning
 If you get an exception mentioning a route named `GetProduct`, the `.WithName("GetProduct")` call is missing or misspelled. `CreatedAtRoute` resolves the name at runtime.
 !!!
 

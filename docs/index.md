@@ -35,6 +35,6 @@ Each module is a short instructor-led segment followed by a lab, and each lab en
 
 ## Source code
 
-The starter, the five checkpoints, and the stretch-goal solutions live in the [ASP.NET Minimal API Workshop](https://github.com/cwoodruff/aspnet-minimal-api-workshop) GitHub repo.
+The starter and the five checkpoints live in the [ASP.NET Minimal API Workshop](https://github.com/cwoodruff/aspnet-minimal-api-workshop) GitHub repo. The stretch goals are left for you to build.
 
 Interested in running this workshop for your team or conference? Email [cwoodruff@live.com](mailto:cwoodruff@live.com).
