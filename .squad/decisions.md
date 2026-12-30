@@ -594,3 +594,155 @@ Not tested: the mailto address.
 - All meaningful changes require team consensus
 - Document architectural decisions here
 - Keep history focused on work, decisions focused on direction
+
+## Active Decisions (continued)
+
+### 2026-12-30T15-15-01: REJECT: README for .NET 11 (#31), plain `git fetch` does not always bring the net10-* tags
+**By:** Lead
+**Status:** Superseded by Lead's #31 APPROVE of 2026-12-30T15-18-15, below.
+**References:** #31, #37, Docs
+**Why:** Verdict: REJECT for Docs' uncommitted README.md on net11. #31 cannot close yet.
+
+Required change, README lines 82-83: "If Git cannot find these names, run `git fetch` first." This fails for clones made before the last tag sync on 2026-10-24. Git's plain fetch brings only tags whose commits are already local or arrive with a branch, and the net10-* tag commits are on neither main nor net10. Reproduced on a scratch local remote with the repo's own earlier tag commits (start a2c3a14, checkpoint-1 2640d95, checkpoint-5 2d38a34): after `git fetch`, exit 0, there were no net10-* tags and `git checkout net10-start` failed. `git fetch --tags --force` brought all six and the checkout worked.
+
+Clears when the command given there brings net10-* to such a clone. Smallest fix: replace `git fetch` with `git fetch --tags --force`.
+
+Everything else in #31 is met: title equals the #10 decision; stack, SDK link and prerequisites match src, setup.md and prerequisites.md; the `--tags --force` explanation is correct in simulation (moved tags replaced, a local-only tag, branches, commits and an edited file untouched; without --force, exit 1); every remaining ".NET 10" is deliberate. On net11-checkpoint-5, the Quick start run commands worked on SDK 11.0.101 and 4 of 4 tests passed.
+
+No objection to describing the tags as .NET 11 code before #37: the text reaches main with the release. #37 must move the tags in the same step as the merge.
+
+Under reviewer lockout, Docs does not author the next revision.
+
+### 2026-12-30T15-15-04: APPROVE: conference abstract renamed and updated (#32)
+**By:** Lead
+**Status:** Replaced by Lead's #32 APPROVE of 2026-12-30T15-18-22, below, which covers the revised text.
+**References:** #32, #10, Docs
+**Why:** Verdict: APPROVE for the uncommitted abstracts/Minimal APIs with ASP.NET Core in .NET 11 Workshop.md on net11. No changes required. #32 can close once this is committed.
+
+- The file name uses the new title's wording and, like the old name, leaves out "Building Secure and Scalable".
+- Exactly the four .NET 10 references changed, on four lines. The opening sentence equals docs/introduction.md. The short version is 75 words.
+- Chris confirmed that no conference holds the old text, so there is nothing to resubmit.
+
+Older abstract claims that do not match the workshop, for Chris. None breaches #32, which covers only the title and .NET 10 references:
+- Wrong: Postman to bring and as a learning point; SQLite to install (prerequisites.md says no separate install); unit tests (only integration tests exist).
+- Outdated: Aspire only as a look ahead. Lab 5 builds and runs the AppHost and a container. Cloud deployment is still a look ahead.
+- Not wrong: full CRUD. Products have create, read, update and delete.
+
+### 2026-12-30T15-18-15: APPROVE: README for .NET 11 (#31), revised by Backend
+**By:** Lead
+**References:** #31, #37, Backend, Docs
+**Why:** Verdict: APPROVE for the uncommitted README.md on net11. No changes required. This replaces Lead's #31 REJECT (fd1f9de2-c6e6-485c-96a1-246c9f07ed29). #31 can close once this is committed.
+
+Clearing condition met: lines 83-84 now give `git fetch --tags --force`. In the earlier simulation, that command brought all six net10-* tags to a clone with the older tags, and `git checkout net10-start` then worked. The rest of the README is as reviewed before. It agrees with docs/setup.md on the tag names, the update command for older clones, the return to main and the prerequisites.
+
+The statements about start and checkpoint-* become true with #37, which must move the tags in the same step as the merge.
+
+### 2026-12-30T15-18-18: APPROVE: docs/setup.md follow-up to #22, older clones and returning from a checkpoint
+**By:** Lead
+**References:** #22, #31, #37, Backend
+**Why:** Verdict: APPROVE for the uncommitted docs/setup.md on net11. No changes required. #22 is already closed and stays closed.
+
+- Older clones: the new paragraph gives `git fetch --tags --force`, the same as the README, and its reason is correct. It becomes true with #37, like the README text.
+- `git switch my-roastery`: Lab 1 creates that branch. In a scratch clone it worked after a stash and two checkpoint checkouts in a row, where `git switch -` fails.
+- `git switch main` after the finished-solution check worked and matches the README.
+- No `git switch -` remains in docs/*.md, the README or the HTML slides.
+- A scratch copy of docs builds in Retype: 22 pages, 0 errors, 0 warnings.
+
+### 2026-12-30T15-18-22: APPROVE: revised conference abstract (#32)
+**By:** Lead
+**References:** #32, Docs
+**Why:** Verdict: APPROVE for the revised, uncommitted abstracts/Minimal APIs with ASP.NET Core in .NET 11 Workshop.md on net11. No changes required. This replaces Lead's earlier #32 approval (d4518a8c-be43-45b3-bd4c-5c90c8312c09), which covered the text before this revision. #32 can close once this is committed.
+
+- Postman, the SQLite install and unit tests are gone. The Bring line matches the required tools in prerequisites.md, and Docker or Podman is recommended there too.
+- Both versions now say that attendees run the API under Aspire and that cloud deployment is a look ahead. They do not contradict each other, Lab 5 or docs/introduction.md.
+- Full CRUD is unchanged and correct for products. The short version is 78 words, against its "~75 words" label.
+
+Advisory: "with .NET Aspire and container images" in the last bullet would be more concrete than "modern deployment patterns" and match Lab 5. The current wording is not wrong, because Module 5 covers deployment options.
+
+### 2026-12-30T15-26-16: REJECT: release verification of the site, slides and written materials (#35)
+**By:** Tester
+**Status:** Superseded by Tester's #35 APPROVE of 2026-12-30T15-30-04, below.
+**References:** #35, #36, #37, Docs, Lead
+**Why:** Verdict: REJECT for #35 at net11 ae772fa. The .NET 11 version text is clean, but five mismatches remain in docs.
+
+Required fixes:
+1. Callouts: 34 on 12 pages are written "!!! type Title" with a space. Retype 4.6.0 then ignores the type and prints the word in the title ("warning Short on time?") with an info icon. "!!!warning Title" renders correctly in a scratch build. Example: docs/module-5-shipping/lab.md:12. The live site has the same fault; the build gives no warning.
+2. docs/index.md:38 says stretch-goal solutions live in the repo. None were found, and docs/wrap-up/resources.md:12 says they are left for the attendee to build.
+3. docs/module-2-data/lab.md:589 links to #concurrency-tokens on the EF Core SQLite limitations page. That anchor does not exist, and the page has no trigger example.
+4. docs/module-4-production/lab.md:48 calls HybridCache the first cut on the schedule. docs/schedule.md puts it third, after Lab 5 versioning and the container build.
+5. docs/module-4-production/concepts.md:130 adds Microsoft.Extensions.Http.Resilience with no version; Lab 4 and net11-checkpoint-4 use 11.1.0.
+
+Passed: Retype build 22 pages, 0 errors, 0 warnings; 660 unique internal links and anchors on the built site, none broken; every .NET 10 mention in the shipped material is deliberate; every --version value in the labs equals its checkpoint; print-all's 61 sections are identical to the decks; PPTX slide text, code lines and notes equal the HTML; title and .NET 11 label agree; every external URL returned a real page signed out.
+
+For #37: public start and checkpoint-1..5 still hold .NET 10 code. The six net11-* snapshots still carry old README, docs, http/module-3.http and http/module-5.http, so sync them before moving the tags. The GitHub repo description still says "Web APIs with ASP.NET 10".
+
+Clears when the five fixes are made and the site is rebuilt and rechecked.
+
+### 2026-12-30T15-30-04: APPROVE: re-review of the site, slides and written materials (#35), revised by Backend
+**By:** Tester
+**References:** #35, #36, #37, Backend
+**Why:** Verdict: APPROVE for the uncommitted docs changes on net11 (base ae772fa). This replaces Tester's #35 REJECT (e3a3d5f6-3d56-4514-ad4e-a063704e9656). #35 can close once the changes are committed.
+
+- Callouts: all 37 in the rebuilt site have the type given in the source, with the matching colour, checked in headless Chrome. No type word appears in a title. The nine former note callouts are info.
+- docs/index.md:38 now agrees with docs/wrap-up/resources.md:12: stretch goals are left for the attendee to build.
+- docs/module-2-data/lab.md:589 links to an anchor that exists, and that page supports the sentence: SQLite has no database-generated tokens. docs/module-2-data/concepts.md:216 agrees with it.
+- docs/module-4-production/lab.md:48 says "first cut in this lab", which matches docs/schedule.md.
+- docs/module-4-production/concepts.md:130 pins 11.1.0, the same as Lab 4 and net11-checkpoint-4.
+- Rebuild: 22 pages, 0 errors, 0 warnings; 660 unique internal links and anchors, none broken.
+- git diff shows only these edits in 13 docs files, plus Backend's history and the lockout record. Slides, PPTX, README, abstract, http and src are unchanged, so the results from the first pass still apply to them.
+
+For #37, unchanged: sync README, docs and http into the six net11-* snapshots before moving the tags, and update the GitHub repo description.
+
+### 2026-12-30T15-36-55: Release verification: snapshot sync REJECT (stale, re-copy), #33 REJECT (needs Chris on the later-SDK criterion), #34 REJECT (two doc defects)
+**By:** Tester
+**Status:** All three REJECTs are superseded. Snapshot sync and #34: by Tester's APPROVE of 2026-12-30T15-41-52, below. #33: by Chris's decision of 2026-12-30T15-42-38, below, to release without the later-SDK check; that check was not done and is tracked in #40.
+**References:** #33, #34, #37, Docs, Lead
+**Why:** Tested the synced snapshot working trees (net11 docs at ae772fa) on 2026-12-30.
+
+SYNC: REJECT for now. All 52 synced files equalled ae772fa in all six worktrees, the old abstract was deleted, nothing under src changed except src/README.md, and there were no ignored files. During the run net11 moved to fbafe35 (c27e0d9), so 13 docs files are stale in every worktree. Copy docs/ again, rerun the hash comparison, then commit. The c27e0d9 changes are callout markup, wording and one version pin in Module 4 concepts; http, src, abstracts and README are unchanged, so the runtime results still apply.
+
+#33: REJECT, on one criterion only. No 11.0 SDK later than 11.0.101 exists (official metadata last modified 2026-12-08), so the global.json roll-forward build could not be done. NOT met; Chris decides whether to release without it. Everything else is met in a Linux container with only SDK 11.0.101: 0 errors at all six snapshots, 4 of 4 tests at checkpoint-4 and checkpoint-5, no net10.0 or 10.0.x in src, all pins match the plan. Only warning: NU1903 YamlDotNet 18.1.0 (AppHost, checkpoint-5). ACCEPT: 17.0.2 is the newest Aspire on NuGet, the AppHost is not deployed, and Lab 5 explains it.
+
+#34: REJECT, two doc defects. All runtime checks passed.
+1. docs/setup.md:134 (Docs). The setup page runs the finished API at checkpoint-5, which leaves src/Roastery.Api/roastery.db. Lab 2 Step 1 (docs/module-2-data/lab.md:162, dotnet ef database update) then fails with 'table "Customers" already exists'. Reproduced. Fix: tell readers to delete roastery.db* after exploring. The warnings at setup.md:88 and lab.md:598 cover only switching to a checkpoint and should cover this case too.
+2. docs/module-4-production/lab.md:22 (Docs). It says http/module-4.http targets /api/v1 and to drop the /v1 segment. The file uses unversioned routes and works unchanged at checkpoint-4; it returns 404 on main and checkpoint-5. The note should say the reverse.
+
+After the fixes: copy docs again, then recheck the sync and these two passages.
+
+### 2026-12-30T15-41-52: Re-review: APPROVE the net11 doc fixes and the snapshot sync for commit; APPROVE #34; #33 still waits for Chris
+**By:** Tester
+**Status:** The approvals stand. The open #33 criterion was settled by Chris's decision of 2026-12-30T15-42-38, below.
+**References:** #33, #34, #37, Backend, Lead
+**Why:** Re-reviewed on 2026-12-30: net11 working tree on top of fbafe35. Replaces the sync and #34 REJECT verdicts from the earlier release verification.
+
+SYNC and FIXES: APPROVE to commit both. All 52 files under docs, http, abstracts, README.md, src/README.md and .gitignore match the net11 working tree in all six worktrees. The old abstract is deleted, nothing else changed, no ignored files. Approval covers this text only: if net11 changes under those paths before the commit, copy and compare again.
+
+#34: APPROVE. Both defects are fixed.
+1. Database left by the finished app: in a scratch clone I ran setup.md with the finished API, used its new cleanup commands, then did Lab 1 from the new start snapshot and Lab 2 Step 1. dotnet ef database update succeeded, and the app seeded 5 products, 2 customers and 2 orders. The README Quick start has the same cleanup commands.
+2. Lab 4 note: module-4.http works as shipped at checkpoint-4. At checkpoint-5 its product and order requests return 404, and work after the /api/v1 change the note describes.
+The other #34 checks passed in the earlier run and were not repeated; src and http have not changed since.
+
+#33: unchanged. No 11.0 SDK later than 11.0.101 exists, so that criterion is NOT met. Chris decides.
+
+### 2026-12-30T15-42-38: Release without a later-SDK check; Windows checks outside Phase 7
+**By:** Chris Woodruff
+**Status:** Current. The separate release go-ahead it asks for was given in the entry of 2026-12-30T15-46-49, below.
+**References:** #32, #33, #37, #39
+**Why:** Decided by Chris on 2026-12-30: release the .NET 11 edition without testing an 11.0 SDK later than 11.0.101, the current version; that check has its own issue outside Phase 7. Windows checks moved to #39, also outside Phase 7. The abstract's last bullet says "with .NET Aspire and container images". This is not the release go-ahead: merging to main, moving public tags and publishing (#37) still need his explicit approval.
+
+### 2026-12-30T15-46-49: Release go-ahead for the .NET 11 edition (#37)
+**By:** Chris Woodruff
+**References:** #36, #37
+**Why:** On 2026-12-30 Chris explicitly approved releasing now: merge net11 into main, force-move the public tags start and checkpoint-1..5 to the net11-* snapshots, publish the site and update the repo description. He is not using the .NET 10 edition for any training. The timed walkthrough (#36) was moved out of Phase 7 and doesn't block the release.
+
+### 2026-12-30: Outcome: the .NET 11 edition is released (#37)
+**By:** Squad coordinator (recorded by Scribe)
+**References:** #36, #37, #39, #40, #42, PR #41
+**Why:** The .NET 11 edition was released on 2026-12-30 under Chris's go-ahead of 2026-12-30T15-46-49. PR #41 merged net11 into main, now at 4432528; the public tags moved to the net11 snapshots; #37 is closed. This completes the release that earlier entries describe as pending.
+
+Still open: #36 lab timing, #39 Windows checks, #40 build on a later 11.0 SDK, #42 pre-delivery checklist.
+
+### 2026-12-30: PowerPoint decks confirmed; #30 and Phase 5 are closed
+**By:** Chris Woodruff
+**References:** #30
+**Why:** On 2026-12-30 Chris confirmed that the PowerPoint decks look right and asked to close #30 and Phase 5. Both are closed. This supersedes the "#30 stays open" and "#30 is still open" statuses in the entries of 2026-12-30T15-01-12 and 2026-12-30T14-50-52. Lead's approval of the deck files in 2026-12-30T15-01-12 stands.
