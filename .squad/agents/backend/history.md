@@ -57,3 +57,6 @@
 - 2026-12-30 (#35): Retype 4.6.0 callouts need the type directly after the marks (`!!!warning Title`). `note` is not a Retype type, even as `!!!note`; use `!!!info`. `!!! Title` is a plain primary callout.
 
 - 2026-12-30 (#35): docs/module-2-data/concepts.md:216 is now fixed too: the SQLite trigger is one attendees write themselves, as a Lab 2 stretch goal. This replaces the "still says" note above. Uncommitted at time of writing.
+
+- 2026-12-30 (#34): Fixed Tester's two docs defects. docs/setup.md and README.md now tell attendees to delete src/Roastery.Api/roastery.db* after running the finished API; setup.md and Lab 2 pitfalls cover the `dotnet ef database update` case. The Lab 4 note now says module-4.http works as is at checkpoint-4 and gives 404 for products and orders on the versioned code. Uncommitted at time of writing.
+- 2026-12-30 (#34): In a scratch clone with tags pointed at net11-*, only running Roastery.Api from checkpoint-2 code onward leaves a database; Payments, 00-start code, Lab 1 and the tests leave none. It is gitignored, so git switch keeps it.

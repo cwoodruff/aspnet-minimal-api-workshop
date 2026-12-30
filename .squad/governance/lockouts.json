@@ -107,6 +107,23 @@
       "overrides": [],
       "updatedAt": "2026-12-30T15:30:17.117Z",
       "successor": "backend"
+    },
+    {
+      "subject": "phase7-behavior-34",
+      "paths": [
+        "docs/setup.md",
+        "docs/module-2-data/lab.md",
+        "docs/module-4-production/lab.md"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "tester",
+      "reason": "setup.md:134 leaves a roastery.db that breaks Lab 2's database update; module-4 lab:22 note about http/module-4.http is backwards; clears after re-review",
+      "overrides": [],
+      "updatedAt": "2026-12-30T15:42:10.599Z",
+      "successor": "backend"
     }
   ]
 }
