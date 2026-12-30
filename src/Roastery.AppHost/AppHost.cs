@@ -1,8 +1,8 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var payments = builder.AddProject<Projects.Roastery_Payments>("payments");
+var payments = builder.AddDotnetProject("payments", "../Roastery.Payments/Roastery.Payments.csproj");
 
-builder.AddProject<Projects.Roastery_Api>("api")
+builder.AddDotnetProject("api", "../Roastery.Api/Roastery.Api.csproj")
        .WithReference(payments)
        .WaitFor(payments)
        // Environment variables beat appsettings.json, so this replaces the
