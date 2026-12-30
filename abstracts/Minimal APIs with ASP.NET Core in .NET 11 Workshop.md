@@ -15,7 +15,7 @@ Whether you are new to Minimal APIs or you have been building them since .NET 6 
 - Secure endpoints with JWT authentication and role-, claim-, and policy-based authorization
 - Apply API security best practices: HTTPS enforcement, secure headers, rate limiting, and OWASP mitigations
 - Test, document, and optimize APIs with integration tests, OpenAPI, and output caching
-- Prepare an API for the cloud with .NET Aspire and modern deployment patterns
+- Prepare an API for the cloud with .NET Aspire and container images
 
 ------
 
