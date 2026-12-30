@@ -152,7 +152,10 @@ auth.MapIdentityApi<RoasteryUser>();
 auth.MapTokenEndpoint();
 
 app.MapOpenApi();
-app.MapScalarApiReference();
+// Hide Scalar's toolbar, its sign-up popup and the link to its hosted API client.
+app.MapScalarApiReference(options => options
+    .HideDeveloperTools()
+    .HideClientButton());
 
 app.Run();
 
