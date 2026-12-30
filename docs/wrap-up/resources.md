@@ -19,7 +19,7 @@ All five checkpoints are tags in the [ASP.NET Minimal API Workshop](https://gith
 | Route groups, binding, `TypedResults` | [Minimal API route handlers](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/route-handlers) |
 | Endpoint filters | [Filters in Minimal API apps](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/min-api-filters) |
 | OpenAPI in ASP.NET Core | [Generate OpenAPI documents](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/aspnetcore-openapi) |
-| Validation in Minimal APIs | [Parameter validation](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/parameter-binding#validation) |
+| Validation in Minimal APIs | [Parameter validation](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis#validation-support-in-minimal-apis) |
 | `ProblemDetails` | [Handle errors in ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/error-handling) |
 | EF Core with SQLite | [SQLite provider](https://learn.microsoft.com/ef/core/providers/sqlite/) |
 | Identity API endpoints | [Identity in Minimal APIs](https://learn.microsoft.com/aspnet/core/security/authentication/identity-api-authorization) |
@@ -35,6 +35,15 @@ All five checkpoints are tags in the [ASP.NET Minimal API Workshop](https://gith
 | Container images from the SDK | [Containerize a .NET app with `dotnet publish`](https://learn.microsoft.com/dotnet/core/docker/publish-as-container) |
 | API versioning | [Asp.Versioning on GitHub](https://github.com/dotnet/aspnet-api-versioning) |
 | OWASP API Security Top 10 | [owasp.org/API-Security](https://owasp.org/API-Security/) |
+
+## Release notes
+
+| Release | Link |
+|---|---|
+| .NET 11 | [What's new in .NET 11](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/overview) |
+| ASP.NET Core in .NET 11 | [What's new in ASP.NET Core in .NET 11](https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-11) |
+| EF Core 11 | [What's new in EF Core 11](https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/whatsnew) |
+| Aspire 17 | [What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/) |
 
 ## Where to go from here
 
