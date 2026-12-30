@@ -12,7 +12,7 @@ This is a workshop, not a lecture. Every module pairs core concepts with a guide
 
 ## How the day is designed
 
-**One product, built end to end.** You build a single API all day: *Roastery*, an ordering service for a small coffee roaster. That shape was chosen deliberately. It gives a natural reason for every topic of the day: a public, read-heavy menu to cache; an authenticated write path for orders; two roles that need different permissions; and a slow payment call that needs resilience and background work. Nobody spends the afternoon on a to-do app.
+**One product, built end to end.** You build a single API all day: *Roastery*, an ordering service for a small coffee roaster. That shape was chosen deliberately. It gives a natural reason for every topic of the day: a public, read-heavy menu to cache; an authenticated write path for orders; two kinds of users that need different permissions; and a slow payment call that needs resilience and background work. Nobody spends the afternoon on a to-do app.
 
 **Concept, then lab, then checkpoint.** Each module is roughly twenty-five minutes of instructor-led demonstration followed by forty-five minutes of lab. Every lab ends at a git tag, `checkpoint-1` through `checkpoint-5`, so anyone who falls behind can check out the checkpoint and continue with the group. Nobody is stuck at 2 PM because of a typo at 10 AM.
 

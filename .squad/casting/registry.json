@@ -1,0 +1,54 @@
+{
+  "schema": "squad-agent-provenance/v1",
+  "schema_version": 1,
+  "revision": 6,
+  "generated_at": "2026-12-30T03:52:17.080Z",
+  "agents": {
+    "lead": {
+      "display_name": "Lead",
+      "persistent_name": "Lead",
+      "role": "Workshop Lead & Curriculum Architect",
+      "universe": "cli-cast",
+      "status": "active",
+      "created_at": "2026-12-30T03:52:16.370Z",
+      "updated_at": "2026-12-30T03:52:16.370Z"
+    },
+    "backend": {
+      "display_name": "Backend",
+      "persistent_name": "Backend",
+      "role": "ASP.NET Core API Engineer",
+      "universe": "cli-cast",
+      "status": "active",
+      "created_at": "2026-12-30T03:52:16.546Z",
+      "updated_at": "2026-12-30T03:52:16.546Z"
+    },
+    "security": {
+      "display_name": "Security",
+      "persistent_name": "Security",
+      "role": "Identity & API Security Engineer",
+      "universe": "cli-cast",
+      "status": "active",
+      "created_at": "2026-12-30T03:52:16.724Z",
+      "updated_at": "2026-12-30T03:52:16.724Z"
+    },
+    "docs": {
+      "display_name": "Docs",
+      "persistent_name": "Docs",
+      "role": "Workshop Content Developer",
+      "universe": "cli-cast",
+      "status": "active",
+      "created_at": "2026-12-30T03:52:16.902Z",
+      "updated_at": "2026-12-30T03:52:16.902Z"
+    },
+    "tester": {
+      "display_name": "Tester",
+      "persistent_name": "Tester",
+      "role": "Test Engineer & Lab Verifier",
+      "universe": "cli-cast",
+      "status": "active",
+      "created_at": "2026-12-30T03:52:17.080Z",
+      "updated_at": "2026-12-30T03:52:17.080Z"
+    }
+  },
+  "transaction_id": "3c316606-7ba8-40e4-931e-3331256ea97a"
+}

@@ -5,7 +5,7 @@ label: Workshop Home
 ---
 # Building Secure and Scalable Minimal APIs with ASP.NET 10
 
-A full-day, hands-on workshop in which you build **Roastery**, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.
+A full-day, hands-on workshop in which you build **Roastery**, a complete ordering API for a small coffee roaster, from an empty project to a finished service that you run under .NET Aspire and package as a container image.
 
 !!! Start here
 New to the workshop? Read the [Introduction](introduction.md), check the [Schedule](schedule.md), and complete the [Prerequisites](prerequisites.md) before the day begins. The pre-work takes about fifteen minutes and catches almost every environment problem in advance.

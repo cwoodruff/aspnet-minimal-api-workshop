@@ -70,7 +70,7 @@ stateDiagram-v2
 
 ## Two kinds of users
 
-| Role | Seed account | Can |
+| User | Seed account | Can |
 |---|---|---|
 | Customer | `sam@example.com` | Browse the menu, place orders, view their own orders |
 | Staff | `barista@roastery.dev` | Everything a customer can, plus manage products and advance any order |

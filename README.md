@@ -1,11 +1,11 @@
 # Building Secure and Scalable Minimal APIs with ASP.NET 10
 
 A full-day, hands-on workshop. Over five modules you build **Roastery**, a complete
-ordering API for a small coffee roaster, from an empty project to a container running
-under .NET Aspire. Security, testing, caching, and observability are woven into the
-build rather than bolted on at the end.
+ordering API for a small coffee roaster, from an empty project to an API orchestrated
+by .NET Aspire and published as a container image. Security, testing, caching, and
+observability are woven into the build rather than bolted on at the end.
 
-- **Workshop site:** https://cwoodruff.github.io/aspnet-minimal-api-workshop/
+- **Workshop site:** https://minimalapiworkshop.com/
 - **Format:** 9:00 AM – 5:00 PM, five modules, each a short talk followed by a lab
 - **Stack:** .NET 10, ASP.NET Core Minimal APIs, EF Core + SQLite, .NET Aspire
 
@@ -63,9 +63,10 @@ To return to the main line after exploring a tag: `git switch -`.
 | Git | To clone and move between checkpoints |
 | [Docker](https://www.docker.com/products/docker-desktop/) or Podman *(recommended)* | Module 5 builds and runs a container |
 | EF Core tools | `dotnet tool install --global dotnet-ef` (Module 2) |
+| Aspire CLI | Needed only to build and run the AppHost in Module 5; install steps are on the [setup page](https://minimalapiworkshop.com/setup/) |
 
 SQLite needs no separate install; the EF Core provider bundles it. Full setup steps are
-on the [Setting Up Your Machine](https://cwoodruff.github.io/aspnet-minimal-api-workshop/setup/) page.
+on the [Setting Up Your Machine](https://minimalapiworkshop.com/setup/) page.
 
 ## Quick start
 
@@ -81,12 +82,18 @@ dotnet run --launch-profile https
 
 To follow along from the beginning, create your own branch from the starter with
 `git switch -c my-roastery start`, then work through the labs on the workshop site in
-`src/Roastery.Api`. To run the finished API:
+`src/Roastery.Api`. To run the finished API, start from the repository root:
 
 ```bash
 git checkout checkpoint-5
 dotnet run --project src/Roastery.Api --launch-profile https        # https://localhost:7181
-dotnet run --project src/Roastery.Payments --launch-profile https   # https://localhost:7281 (for the order flow)
+```
+
+That command keeps running, so start the payment provider, which the order flow needs, in
+a second terminal, also from the repository root:
+
+```bash
+dotnet run --project src/Roastery.Payments --launch-profile https   # https://localhost:7281
 ```
 
 The API applies migrations and seeds data automatically in Development. Browse the API
@@ -96,11 +103,11 @@ document at `https://localhost:7181/scalar/v1`.
 
 From Module 3 onward the API uses these development-only accounts:
 
-| Email | Password | Role |
+| Email | Password | Authorized by |
 |---|---|---|
-| `barista@roastery.dev` | `Barista1!` | Staff |
-| `sam@example.com` | `Customer1!` | Customer |
-| `jordan@example.com` | `Customer1!` | Customer |
+| `barista@roastery.dev` | `Barista1!` | `Staff` role |
+| `sam@example.com` | `Customer1!` | `customer_id` claim (no role) |
+| `jordan@example.com` | `Customer1!` | `customer_id` claim (no role) |
 
 ## Configuration
 
@@ -108,7 +115,7 @@ From Module 3 onward the API uses these development-only accounts:
 |---|---|---|
 | `ConnectionStrings:Roastery` | `appsettings.Development.json` | SQLite file; created on first run |
 | `Jwt:SigningKey` | user secrets (dev), env var (prod) | HS256 key, at least 32 bytes; a dev value ships in `appsettings.Development.json` so the checkpoints run out of the box |
-| `Payments:BaseUrl` | `appsettings.json` / env | Address of the payment provider. When set it wins; remove it to let Aspire service discovery resolve `https+http://payments` |
+| `Payments:BaseUrl` | `appsettings.json` / env | Address of the payment provider. Under Aspire the AppHost overrides it with `https+http://payments`, so service discovery resolves the address |
 
 ## Tests
 
@@ -117,8 +124,9 @@ dotnet test src/Roastery.Tests
 ```
 
 The tests boot the real API in memory with `WebApplicationFactory`, an in-memory SQLite
-database, and a test authentication scheme, so routing, validation, and the authorization
-policies are all exercised.
+database, and a test authentication scheme. They include checks that anonymous callers can
+read the menu, that the `Staff` policy lets staff but not customers change an order's
+status, and that an illegal status transition returns a 409 problem response.
 
 ## Running the workshop
 
@@ -131,30 +139,16 @@ The site is built with [Retype](https://retype.com/):
 
 ```bash
 cd docs
-retype build --key "$RETYPE_KEY" --password "$RETYPE_PASSWORD" # output in docs/.retype
-retype watch --key "$RETYPE_KEY" --password "$RETYPE_PASSWORD" # live preview
+retype build   # output in docs/.retype
+retype start   # live preview
 ```
 
-GitHub Actions publishes it to GitHub Pages on every push to `main`
-(`.github/workflows/retype-action.yml`).
+No license key or password is needed; every page is public.
 
-The workshop pages use `visibility: protected`. The workflow uses Retype's public
-[GitHub Pages community key](https://retype.com/community/), which unlocks Pro
-features for `*.github.io` sites and requires the Powered by Retype branding.
-A license key registered for a different host will fail to build this site.
-
-Before publishing, configure `RETYPE_PASSWORD` in repository **Settings → Secrets
-and variables → Actions** with the password attendees use to unlock protected pages.
-The workflow checks that this secret is set and passes it to the build action.
-No `RETYPE_KEY` secret is needed.
-
-For local builds and previews, set `RETYPE_KEY` to the public community key and
-`RETYPE_PASSWORD` to the workshop password. Pass them without saving the password
-in `docs/retype.yml` or committing it to the repository:
-
-```bash
-retype build --key "$RETYPE_KEY" --password "$RETYPE_PASSWORD"   # run from docs
-```
+On every push to `main`, or when run manually, GitHub Actions
+(`.github/workflows/retype-action.yml`) builds the site and pushes the output to the
+`retype` branch, which GitHub Pages serves at https://minimalapiworkshop.com/. The
+custom domain comes from `url` and `cname` in `docs/retype.yml`.
 
 ## License
 
