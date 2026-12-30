@@ -51,7 +51,7 @@ If you are behind, skip this step and go straight to Step 3; it is the first cut
 From `src/Roastery.Api`:
 
 ```bash
-dotnet add package Microsoft.Extensions.Caching.Hybrid --version 10.9.0
+dotnet add package Microsoft.Extensions.Caching.Hybrid --version 11.1.0
 ```
 
 Create `Services/IProductPricing.cs`, a small service that looks up one product through `HybridCache.GetOrCreateAsync` with the `products` tag:
@@ -164,7 +164,7 @@ It listens on `https://localhost:7281` and returns `503` for roughly 30% of requ
 Back in `src/Roastery.Api`:
 
 ```bash
-dotnet add package Microsoft.Extensions.Http.Resilience --version 10.9.0
+dotnet add package Microsoft.Extensions.Http.Resilience --version 11.1.0
 ```
 
 Add the provider's address to `appsettings.json`, as a new top-level section after `Jwt` (mind the comma):
@@ -219,7 +219,7 @@ In `CreateOrder` (add `using Roastery.Api.Payments;` to `OrderEndpoints.cs` too)
 await payments.ChargeAsync(order.Total, ct);
 ```
 
-Place several orders as a customer. Every one succeeds, but some take a little longer (up to a couple of seconds, depending on the jittered backoff): in the Payments terminal you see `Simulated failure charging ...`, and in the API terminal a Polly warning `Resilience event occurred. EventName: 'OnRetry'` followed by a successful retry.
+Place several orders as a customer. Nearly all succeed (about 1 in 120 fails all four attempts and returns `500`; send it again), but some take a little longer, depending on the jittered backoff: in the Payments terminal you see `Simulated failure charging ...`, and in the API terminal a Polly warning `Resilience event occurred. EventName: 'OnRetry'` followed by a successful retry.
 
 Then stop the payments process (Ctrl+C) and place one more order. The handler retries three times with exponential backoff (roughly 5 to 15 seconds in total, because the backoff is jittered; you will see three `OnRetry` events), then the `HttpRequestException` reaches the global exception handler and you get a `500` ProblemDetails response. Nothing maps payment failures to a friendlier status yet; a `PaymentDeclinedException` handler returning `502` is a good exercise if you finish early.
 
@@ -234,7 +234,7 @@ Restart the payments service before moving on.
 From `src/Roastery.Api`:
 
 ```bash
-dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 10.0.11
+dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 11.0.1
 ```
 
 Register the checks with the other services, before `builder.Build()`:
@@ -253,11 +253,11 @@ app.MapHealthChecks("/alive", new() { Predicate = _ => false });
 Next, add OpenTelemetry. The starter does not have it; you create `Observability/Telemetry.cs` with an `AddRoasteryTelemetry()` extension and call `builder.AddRoasteryTelemetry();` in `Program.cs` (`using Roastery.Api.Observability;`). It wires tracing and metrics for ASP.NET Core and `HttpClient`, plus runtime metrics and OpenTelemetry logging. `snippets/otel.cs` has the same block annotated. It exports over OTLP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, which the Aspire dashboard does for you in Module 5.
 
 ```bash
-dotnet add package OpenTelemetry.Extensions.Hosting --version 1.18.0
-dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol --version 1.18.0
-dotnet add package OpenTelemetry.Instrumentation.AspNetCore --version 1.18.0
-dotnet add package OpenTelemetry.Instrumentation.Http --version 1.18.0
-dotnet add package OpenTelemetry.Instrumentation.Runtime --version 1.18.0
+dotnet add package OpenTelemetry.Extensions.Hosting --version 1.22.0
+dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol --version 1.22.0
+dotnet add package OpenTelemetry.Instrumentation.AspNetCore --version 1.22.0
+dotnet add package OpenTelemetry.Instrumentation.Http --version 1.22.0
+dotnet add package OpenTelemetry.Instrumentation.Runtime --version 1.22.0
 ```
 
 ==- `Observability/Telemetry.cs`
@@ -299,7 +299,7 @@ public static class Telemetry
 ```
 ===
 
-There is no EF Core instrumentation in this setup; database calls show up in traces only through the ASP.NET Core request span around them.
+ASP.NET Core 11 writes the standard HTTP tags (`http.request.method`, `http.route`, `http.response.status_code`) on each request span itself. There is no EF Core instrumentation in this setup; database calls show up in traces only through the ASP.NET Core request span around them.
 
 Hit `/health` and `/alive`. With the API running, rename `roastery.db` in `src/Roastery.Api` and hit `/health` again; it should report `Unhealthy` (status `503`) while `/alive` still says `Healthy`. Rename it back afterward.
 
@@ -308,11 +308,11 @@ Hit `/health` and `/alive`. With the API running, rename `roastery.db` in `src/R
 Create the test project from the repo root:
 
 ```bash
-dotnet new xunit -n Roastery.Tests -o src/Roastery.Tests -f net10.0   # -f matters if a .NET 11 preview SDK is installed
+dotnet new xunit -n Roastery.Tests -o src/Roastery.Tests
 rm src/Roastery.Tests/UnitTest1.cs                 # otherwise you run 5 tests, not 4
 dotnet add src/Roastery.Tests reference src/Roastery.Api
-dotnet add src/Roastery.Tests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.11
-dotnet add src/Roastery.Tests package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.11
+dotnet add src/Roastery.Tests package Microsoft.AspNetCore.Mvc.Testing --version 11.0.1
+dotnet add src/Roastery.Tests package Microsoft.EntityFrameworkCore.Sqlite --version 11.0.1
 dotnet sln src/Roastery.slnx add src/Roastery.Tests   # optional: lets your IDE see the project
 ```
 
