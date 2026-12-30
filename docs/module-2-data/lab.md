@@ -15,8 +15,8 @@ As in Lab 1, every path below is relative to `src/Roastery.Api`, and the request
 
 ```bash
 cd src/Roastery.Api
-dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.11
-dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.11
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version 11.0.1
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 11.0.1
 ```
 
 These match the versions in the `checkpoint-2` project file. Stay in `src/Roastery.Api` for the rest of the lab: `dotnet ef` looks for a project in the current directory and fails with "No project was found" anywhere else.
@@ -161,6 +161,8 @@ builder.Services.AddDbContext<RoasteryDbContext>(o =>
 dotnet ef migrations add InitialCreate
 dotnet ef database update
 ```
+
+In `Migrations/`, the new class is named after the full migration ID, timestamp included (`_20261230130217_InitialCreate`, with your own timestamp). The commands still use the short name.
 
 `roastery.db` is created in `src/Roastery.Api` (the path is relative to the working directory) and is already in `.gitignore`.
 
@@ -339,7 +341,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Roastery.Api.Contracts;
 using Roastery.Api.Data;
-using Roastery.Api.Domain;
 using Roastery.Api.Models;
 ```
 
@@ -426,7 +427,7 @@ Then send the one with quantity `0` (fails annotation validation), the one with 
   "title": "One or more validation errors occurred.",
   "status": 400,
   "errors": { "Lines[0].Quantity": ["The field Quantity must be between 1 and 50."] },
-  "traceId": "00-5c8f9341f068de0255d56c032db9b45b-358cd249afcc79b3-00"
+  "traceId": "00-5c8f9341f068de0255d56c032db9b45b-358cd249afcc79b3-02"
 }
 ```
 
@@ -490,7 +491,7 @@ public class InvalidOrderTransitionException(OrderStatus from, OrderStatus to)
 }
 ```
 
-Implement `PUT /api/orders/{id:int}/status` that takes `{ "status": "Roasting" }`. It has three ways out besides success: an unknown status string returns a `ValidationProblem` (a value you can check up front), a missing order returns `NotFound`, and an illegal move throws `InvalidOrderTransitionException` (a domain rule, translated centrally).
+Implement `PUT /api/orders/{id:int}/status` that takes `{ "status": "Roasting" }`. Add `using Roastery.Api.Domain;` to `OrderEndpoints.cs`. It has three ways out besides success: an unknown status string returns a `ValidationProblem` (a value you can check up front), a missing order returns `NotFound`, and an illegal move throws `InvalidOrderTransitionException` (a domain rule, translated centrally).
 
 ==- Show ChangeStatus
 ```csharp
@@ -563,7 +564,7 @@ The last two requests in `module-2.http` both target the order you placed with t
   "detail": "An order cannot move from Roasting to PickedUp.",
   "from": "Roasting",
   "to": "PickedUp",
-  "traceId": "00-f0674604f2f884eddb035eb677f13e84-cb0203b1455e008c-00"
+  "traceId": "00-f0674604f2f884eddb035eb677f13e84-cb0203b1455e008c-02"
 }
 ```
 
@@ -594,11 +595,12 @@ The `.http` file has two "bad input" requests next to each other. `GET /api/orde
 - **Annotations ignored.** `AddValidation()` is missing.
 - **JSON cycle exception.** You returned an entity with navigation properties instead of a DTO.
 - **"no such table".** The migration ran against a different database file than the one the app is using; check the working directory and the connection string.
+- **`table "Customers" already exists` after you switch to a checkpoint.** Your `roastery.db` was created by your own migration, not the checkpoint's. Stop the app, delete `roastery.db*`, and start it again ([details](../setup.md)).
 - **"No project was found".** You ran `dotnet ef` outside `src/Roastery.Api`.
 - **`DateTimeOffset` ordering not supported.** SQLite cannot `ORDER BY` a `DateTimeOffset`; add the `PlacedAt` ticks conversion, then add a new migration (or delete `Migrations/` and `roastery.db*` and recreate `InitialCreate`).
 - **`500` on `POST /api/products`.** A product with that name already exists; the name is unique now.
 - **`409` on a transition that should be legal.** The order already moved on an earlier run; see the note in Step 5.
-- **`AddSingleton` on a `DbContext`-backed service.** A `DbContext` is scoped; a singleton that captures it will fail on the second request.
+- **`AddSingleton` on a `DbContext`-backed service.** A `DbContext` is scoped; a singleton cannot hold one, so in Development the app stops at startup with `Cannot consume scoped service`.
 
 ## Checkpoint
 
