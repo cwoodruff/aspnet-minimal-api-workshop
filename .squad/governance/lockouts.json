@@ -29,6 +29,101 @@
       "reason": "Test passes when OwnsOrderHandler compares customer_id with resource.Id. Clears when it uses an existing order whose id differs from both customers' ids, asserts 200 for the owner and 404 for the other customer, and fails under that mutation.",
       "overrides": [],
       "updatedAt": "2026-12-30T04:09:41.083Z"
+    },
+    {
+      "subject": "phase4-module1-23",
+      "paths": [
+        "docs/slides/module-1.html",
+        "docs/slides/print-all.html",
+        "docs/slides/pptx/module-1.pptx"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "lead",
+      "reason": "Scalar call must be updated in Module 1 slides (module-1.html, print-all.html, module-1.pptx slide 10) and explained in Lab 3; clears when both are fixed and re-reviewed",
+      "overrides": [],
+      "updatedAt": "2026-12-30T14:25:11.612Z",
+      "successor": "backend"
+    },
+    {
+      "subject": "phase4-wrapup-28",
+      "paths": [
+        "docs/wrap-up/resources.md",
+        "docs/retype.yml"
+      ],
+      "state": "author-locked",
+      "lockedAuthors": [
+        "docs",
+        "backend"
+      ],
+      "reviewer": "lead",
+      "reason": "Bluesky link in resources.md:63 (and docs/retype.yml:28) points to a missing profile; clears when Chris supplies a working handle or has it removed, and it is re-reviewed",
+      "overrides": [],
+      "updatedAt": "2026-12-30T14:25:11.720Z"
+    },
+    {
+      "subject": "phase5-slides-29",
+      "paths": [
+        "docs/slides/**"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "lead",
+      "reason": "All code on the ten changed slides must show in Chrome's default portrait PDF for each deck and print-all, still fit at 1280x720 and 1920x1080, and print-all must match the decks",
+      "overrides": [],
+      "updatedAt": "2026-12-30T15:01:36.246Z",
+      "successor": "backend"
+    },
+    {
+      "subject": "phase6-readme-31",
+      "paths": [
+        "README.md"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "lead",
+      "reason": "README's 'run git fetch first' for net10-* tags fails on older clones; must be git fetch --tags --force; clears after re-review",
+      "overrides": [],
+      "updatedAt": "2026-12-30T15:18:41.844Z",
+      "successor": "backend"
+    },
+    {
+      "subject": "phase7-docs-35",
+      "paths": [
+        "docs/**"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "tester",
+      "reason": "Five fixes: 34 callouts render wrongly, index.md:38 stretch solutions, module-2 lab:589 dead anchor, module-4 lab:48 cut order, module-4 concepts:130 unpinned package; clears after re-review",
+      "overrides": [],
+      "updatedAt": "2026-12-30T15:30:17.117Z",
+      "successor": "backend"
+    },
+    {
+      "subject": "phase7-behavior-34",
+      "paths": [
+        "docs/setup.md",
+        "docs/module-2-data/lab.md",
+        "docs/module-4-production/lab.md"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "tester",
+      "reason": "setup.md:134 leaves a roastery.db that breaks Lab 2's database update; module-4 lab:22 note about http/module-4.http is backwards; clears after re-review",
+      "overrides": [],
+      "updatedAt": "2026-12-30T15:42:10.599Z",
+      "successor": "backend"
     }
   ]
 }

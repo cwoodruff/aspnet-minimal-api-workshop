@@ -1,4 +1,4 @@
-# Building Secure and Scalable Minimal APIs with ASP.NET 10
+# Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11
 
 A full-day, hands-on workshop. Over five modules you build **Roastery**, a complete
 ordering API for a small coffee roaster, from an empty project to an API orchestrated
@@ -7,7 +7,8 @@ observability are woven into the build rather than bolted on at the end.
 
 - **Workshop site:** https://minimalapiworkshop.com/
 - **Format:** 9:00 AM – 5:00 PM, five modules, each a short talk followed by a lab
-- **Stack:** .NET 10, ASP.NET Core Minimal APIs, EF Core + SQLite, .NET Aspire
+- **Stack:** .NET 11, ASP.NET Core Minimal APIs, EF Core + SQLite, .NET Aspire 17
+- **Still on .NET 10?** Use the [.NET 10 edition](#net-10-edition)
 
 ---
 
@@ -52,18 +53,46 @@ git checkout checkpoint-2   # …and so on
 git checkout checkpoint-5   # the finished API
 ```
 
-To return to the main line after exploring a tag: `git switch -`.
+To return to the main line after exploring tags: `git switch main`.
+
+### If you cloned the repo before the .NET 11 release
+
+`start` and `checkpoint-1` to `checkpoint-5` used to hold .NET 10 code. Git does not move
+tags you already have, so update them once:
+
+```bash
+git fetch --tags --force
+```
+
+This replaces any local tag that has the same name as a tag on GitHub. It does not change
+your branches, your commits, or the files you have checked out. A new clone does not need it.
+To update `main` too, run `git switch main` and then `git pull`.
+
+## .NET 10 edition
+
+`start` and `checkpoint-*` need the .NET 11 SDK. The .NET 10 edition needs the .NET 10 SDK
+and is kept under its own names:
+
+```bash
+git switch net10                   # the .NET 10 docs and finished code
+git checkout net10-start           # the empty starter
+git checkout net10-checkpoint-1    # end of Lab 1, and so on to net10-checkpoint-5
+```
+
+The .NET 10 docs and labs still say `start` and `checkpoint-N`. Use `net10-start` and
+`net10-checkpoint-N` instead. If Git cannot find these names, run
+`git fetch --tags --force` first.
 
 ## Prerequisites
 
 | Tool | Notes |
 |---|---|
-| [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | `dotnet --list-sdks` should show `10.0.x` |
+| [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) | `dotnet --list-sdks` should show `11.0.x` |
 | An editor | Visual Studio 2026, VS Code + C# Dev Kit, or JetBrains Rider |
 | Git | To clone and move between checkpoints |
 | [Docker](https://www.docker.com/products/docker-desktop/) or Podman *(recommended)* | Module 5 builds and runs a container |
-| EF Core tools | `dotnet tool install --global dotnet-ef` (Module 2) |
-| Aspire CLI | Needed only to build and run the AppHost in Module 5; install steps are on the [setup page](https://minimalapiworkshop.com/setup/) |
+| EF Core tools | `dotnet tool install --global dotnet-ef --version "11.0.*"` (Module 2) |
+| Aspire CLI *(recommended)* | Runs the AppHost in Module 5. `dotnet run` downloads it if it is missing, but install it before the day; steps are on the [setup page](https://minimalapiworkshop.com/setup/) |
 
 SQLite needs no separate install; the EF Core provider bundles it. Full setup steps are
 on the [Setting Up Your Machine](https://minimalapiworkshop.com/setup/) page.
@@ -98,6 +127,15 @@ dotnet run --project src/Roastery.Payments --launch-profile https   # https://lo
 
 The API applies migrations and seeds data automatically in Development. Browse the API
 document at `https://localhost:7181/scalar/v1`.
+
+When you are done exploring, stop both apps with `Ctrl+C` and delete the database the API
+created. If you leave it there, Lab 2's `dotnet ef database update` fails with
+`table "Customers" already exists`. From the repository root, in bash, zsh, or PowerShell:
+
+```bash
+rm src/Roastery.Api/roastery.db*
+git switch main      # back to the main line
+```
 
 ## Seed accounts
 

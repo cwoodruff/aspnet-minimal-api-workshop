@@ -22,7 +22,7 @@ Content-Type: application/json
 ###
 @customerToken = {{customerLogin.response.body.$.accessToken}}
 
-### v1 menu — expect 200 and an Api-Supported-Versions header
+### v1 menu — expect 200 and an Api-Supported-Versions header (not on cached repeats)
 GET {{api}}/products
 
 ### Place an order and find its trace in the Aspire dashboard

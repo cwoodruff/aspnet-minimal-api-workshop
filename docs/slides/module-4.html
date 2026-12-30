@@ -55,7 +55,7 @@ table{border-collapse:collapse;width:100%;font-size:clamp(14px,1.9vw,21px)}
 th,td{text-align:left;padding:.5em .7em;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--accent);font-weight:700;border-bottom:2px solid var(--line)}
 code{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;font-size:.92em}
-pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,28px);overflow:auto;max-height:64vh;position:relative;font-size:clamp(13px,1.7vw,20px);line-height:1.55}
+pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,28px);overflow:auto;max-height:72vh;position:relative;font-size:clamp(13px,1.7vw,20px);line-height:1.55}
 pre.code::before{content:attr(data-lang);position:absolute;top:.5em;right:.8em;font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:var(--code-com)}
 pre.code code{color:var(--code-ink);white-space:pre}
 .caption{color:var(--muted);font-size:clamp(13px,1.7vw,18px);margin-top:.7em;max-width:52ch}
@@ -69,6 +69,8 @@ pre.code code{color:var(--code-ink);white-space:pre}
 body{overflow:hidden}
 .deck{position:fixed;inset:0}
 .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:clamp(28px,6vw,90px);opacity:0;transition:opacity .25s ease}
+/* code slides: less space above and below, so tall code fits a 720px screen */
+.slide--code{padding-top:clamp(28px,3.2vw,40px);padding-bottom:clamp(28px,3.2vw,40px)}
 .slide.active{display:flex;opacity:1}
 .bar{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);width:0;transition:width .25s;z-index:5}
 .hud{position:fixed;bottom:10px;right:16px;font-size:13px;color:var(--muted);z-index:5;user-select:none}
@@ -135,12 +137,15 @@ body{overflow:hidden}
   <div class="tablewrap"><table><thead><tr><th>Version</th><th>Elapsed</th></tr></thead><tbody><tr><td>Tracking query, entities, mapped in memory</td><td>~9 ms</td></tr><tr><td>AsNoTracking + projection (Module 2)</td><td>~3 ms</td></tr><tr><td>Output cached</td><td>&lt; 1 ms</td></tr></tbody></table></div>
   <p class="caption">Measure first. Caching is what you reach for after the query is already good.</p>
 </section>
-<section class="slide slide--code" data-notes="Caching a customer&#x27;s order list and serving it to another customer ends careers.">
+<section class="slide slide--code" data-notes="Put CacheOutput on each public GET: the staff sub-group would inherit anything on the products group. Caching a customer&#x27;s order list and serving it to another customer ends careers.">
   <h2>Output caching — cache the response</h2>
   <pre class="code" data-lang="csharp"><code>builder.Services.AddOutputCache(o =&gt; o.AddPolicy(&quot;Products&quot;, p =&gt; p
-    .Expire(TimeSpan.FromMinutes(5)).SetVaryByQuery(&quot;roast&quot;,&quot;inStock&quot;).Tag(&quot;products&quot;)));
+    .Expire(TimeSpan.FromMinutes(5))
+    .SetVaryByQuery(&quot;roast&quot;,&quot;inStock&quot;)
+    .Tag(&quot;products&quot;)));
 // ...
-products.CacheOutput(&quot;Products&quot;);
+products.MapGet(&quot;/&quot;, GetProducts)
+    .CacheOutput(&quot;Products&quot;);   // public GETs, not the group
 await cache.EvictByTagAsync(&quot;products&quot;, ct);   // when a product changes</code></pre>
   <p class="caption">Authenticated responses are never cached — that's the right default.</p>
 </section>
@@ -149,7 +154,8 @@ await cache.EvictByTagAsync(&quot;products&quot;, ct);   // when a product chang
   <pre class="code" data-lang="csharp"><code>builder.Services.AddHybridCache();
 
 var product = await cache.GetOrCreateAsync($&quot;product:{id}&quot;,
-    async ct =&gt; await db.Products.AsNoTracking().FirstOrDefaultAsync(p =&gt; p.Id == id, ct),
+    async ct =&gt; await db.Products.AsNoTracking()
+        .FirstOrDefaultAsync(p =&gt; p.Id == id, ct),
     tags: [&quot;products&quot;], cancellationToken: ct);</code></pre>
   <p class="caption">In-process L1 (+ optional L2), with stampede protection. A separate store: evict it with RemoveByTagAsync too.</p>
 </section>
@@ -189,7 +195,8 @@ return AuthenticateResult.Success(
     new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
 
 services.AddAuthentication(TestAuthHandler.SchemeName)
-    .AddScheme&lt;AuthenticationSchemeOptions, TestAuthHandler&gt;(TestAuthHandler.SchemeName, _ =&gt; { });</code></pre>
+    .AddScheme&lt;AuthenticationSchemeOptions, TestAuthHandler&gt;(
+        TestAuthHandler.SchemeName, _ =&gt; { });</code></pre>
   <p class="caption">Real JWTs aren't needed in tests — the header describes the identity; the policies do the rest.</p>
 </section>
 <section class="slide slide--lab">
@@ -197,7 +204,7 @@ services.AddAuthentication(TestAuthHandler.SchemeName)
   <h2>Lab 4 · Fast, Resilient &amp; Proven</h2>
   <ul class="bullets"><li class="frag">Output + hybrid caching with tag eviction</li>
 <li class="frag">Background notifier · resilient payment client · health checks · OpenTelemetry</li>
-<li class="frag">Four integration tests — <code>dotnet test</code> stays green</li></ul>
+<li class="frag">Four integration tests stay green: <code>dotnet test src/Roastery.Tests</code> from the repo root</li></ul>
   <p class="checkpoint">Ends at <code>checkpoint-4</code></p>
 </section>
 </main>
