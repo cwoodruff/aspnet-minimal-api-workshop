@@ -62,6 +62,21 @@
       "reason": "Bluesky link in resources.md:63 (and docs/retype.yml:28) points to a missing profile; clears when Chris supplies a working handle or has it removed, and it is re-reviewed",
       "overrides": [],
       "updatedAt": "2026-12-30T14:25:11.720Z"
+    },
+    {
+      "subject": "phase5-slides-29",
+      "paths": [
+        "docs/slides/**"
+      ],
+      "state": "cleared",
+      "lockedAuthors": [
+        "docs"
+      ],
+      "reviewer": "lead",
+      "reason": "All code on the ten changed slides must show in Chrome's default portrait PDF for each deck and print-all, still fit at 1280x720 and 1920x1080, and print-all must match the decks",
+      "overrides": [],
+      "updatedAt": "2026-12-30T15:01:36.246Z",
+      "successor": "backend"
     }
   ]
 }

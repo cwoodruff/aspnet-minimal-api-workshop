@@ -156,6 +156,7 @@ For anyone with an existing roastery.db from the old migrations: the app stops a
 
 ### 2026-12-30T13-28-27: APPROVE: build-and-test workflow file (#17); #17 stays open until it passes on GitHub
 **By:** Tester
+**Status:** The open condition was met afterwards: the workflow passes on GitHub (run 52759963313). #17 is closed. The repo became public on 2026-12-30.
 **References:** #17, #37, Backend, Lead
 **Why:** Verdict: APPROVE for .github/workflows/build-and-test.yml. No changes required.
 
@@ -190,6 +191,10 @@ The optional manual run for every checkpoint is not included. Backend's history 
 ### 2026-12-30: docs/ may be edited for Phase 4 issues
 **By:** Chris Woodruff
 **Why:** Decided by Chris on 2026-12-30: docs/ may be edited for Phase 4 issues.
+
+### 2026-12-30: Fix the extra mistakes found during Phase 4
+**By:** Chris Woodruff
+**Why:** Decided by Chris on 2026-12-30: fix the extra mistakes found during Phase 4.
 
 ### 2026-12-30T13-34-21: #18: APPROVED to push the net10 branch and six net10-* tags; do not close until the post-push checks pass
 **By:** Tester
@@ -296,6 +301,207 @@ Evidence, from fresh copies on SDK 11.0.101:
 Not tested: Lab 5's container step, `aspire run` and Windows.
 
 docs/, http/ and README in the snapshots still describe .NET 10. #21 does not ask for them; they must be synced before the public tags move.
+
+### 2026-12-30T13-58-40: Lab 5 leaves the ServiceDefaults template's package pins as generated
+**By:** Docs
+**References:** #27, Backend, Tester, Lead
+**Why:** Lab 5 tells attendees to leave the ServiceDefaults template's pins (Http.Resilience and ServiceDiscovery 10.10.0, five OpenTelemetry packages at 1.18.0) and says the checkpoint raises them. A scratch run with those pins built with no NU1605, the 4 tests passed, and orders produced cross-service traces. Raising them would add seven version edits to a lab that is already tight on time. Difference from checkpoint-5: ServiceDefaults.csproj versions only; Payments runs on the older packages. Not checked: whether OpenTelemetry 1.18.0 writes duplicate HTTP tags on Payments spans under ASP.NET Core 11.
+
+### 2026-12-30T14-01-46: APPROVE: shared pages and site config for .NET 11 (#22)
+**By:** Lead
+**References:** #22, #37, Docs
+**Why:** Verdict: APPROVE for Docs' uncommitted diff to index, about, introduction, prerequisites, setup, retype.yml and welcome/welcome.md. No changes required. #22 can close once this is committed.
+
+Evidence:
+- All six tasks and both comments (staff wording, net10-* note) are done. The title matches the #10 decision. The staff row matches the Staff and OwnsOrder policies and CreateOrder's 403.
+- A scratch copy built with Retype 4.6.0: 22 pages, 0 errors, 0 warnings.
+- Every .NET 10 left on these pages is deliberate: prerequisites line 15, setup lines 27 and 95-96.
+- The Aspire CLI commands match the current install page. The quoted SDK message matches global.json.
+
+Not tested: running the install scripts, and Windows.
+
+### 2026-12-30T14-01-49: REJECT: Module 1 for .NET 11 (#23), Scalar change missing from the slides and unexplained in Lab 3
+**By:** Lead
+**Status:** Superseded by Lead's #23 APPROVE of 2026-12-30T14-24-50, below. #23 is approved and closed.
+**References:** #23, #29, #30, Docs, Tester, Security
+**Why:** Verdict: REJECT for #23 as submitted. The Module 1 concepts page itself needs no change.
+
+Chris's comments on #23 ask for the new Scalar call, with a short explanation, in Labs 1 and 3, the Module 1 concepts page and slides, the wrap-up review and the snapshots. Two places are missing:
+1. Module 1 slides still show `app.MapScalarApiReference();`: docs/slides/module-1.html line 201, docs/slides/print-all.html line 249, and slide 10 of docs/slides/pptx/module-1.pptx. #29 and #30 do not mention this call.
+2. docs/module-3-security/lab.md lines 599-601 have the new call but no explanation.
+
+Clears when the slides show the decided call with a short explanation and Lab 3 has one too. For the slides, it also clears if Chris moves that item to #29 and #30 and it is written there.
+
+Checked and correct: OpenAPI generation since .NET 9, and 3.2 by default in .NET 11 against 3.1 in .NET 10 (Microsoft Learn); Lab 1 pins equal checkpoint-1.
+
+Under reviewer lockout, Docs does not author the next revision.
+
+### 2026-12-30T14-01-52: APPROVE: Module 2 concepts page for .NET 11 (#24)
+**By:** Lead
+**References:** #24, Docs, Tester
+**Why:** Verdict: APPROVE for the diff to docs/module-2-data/concepts.md. No changes required. Tester's lab verdict is separate.
+
+Evidence: the migration class naming matches Microsoft's EF Core 11 breaking-changes page. Built-in validation is dated to .NET 10, which matches the release notes. The DbContext now equals checkpoint-2. Lab 2's EF Core pins equal checkpoint-2.
+
+Closing: the "Lab 2 produces a working database" criterion rests on Tester's walk.
+
+Outside the request: line 57 says decimal ordering and comparisons do not translate on SQLite. Microsoft's current provider page says EF Core does translate them; DateTimeOffset is still not translated. This text predates the change.
+
+### 2026-12-30T14-01-55: APPROVE: Module 4 concepts page, unchanged, for .NET 11 (#26)
+**By:** Lead
+**References:** #26, Docs, Tester
+**Why:** Verdict: APPROVE. docs/module-4-production/concepts.md has no diff and needs none: it names no .NET version or package pin, and its code agrees with checkpoint-4 apart from shortened excerpts. Tester's lab verdict is separate.
+
+The issue's HTTP span tag sentence is in Lab 4 line 302 and matches Microsoft's ASP.NET Core 11 breaking-changes page. Lab 4 pins equal checkpoint-4, and the lab and the checkpoint both have four tests.
+
+Closing: both done criteria are met by comparison. Close after Tester's lab verdict and the commit.
+
+### 2026-12-30T14-01-59: APPROVE: Module 5 concepts page for Aspire 17 (#27); Lab 5 still fits its slot by judgment
+**By:** Lead
+**References:** #27, Docs, Tester, Backend
+**Why:** Verdict: APPROVE for the diff to docs/module-5-shipping/concepts.md. No changes required. Tester's lab verdict is separate.
+
+Evidence: every C# line on the page is in checkpoint-5, including the AppHost. The template commands match setup.md and Lab 5. The LocalRegistry text matches Microsoft Learn. NuGet lists 17.0.2 as the newest Aspire.Cli version.
+
+Pacing: fits by judgment, not by a timed run. The slot is 55 minutes: 20 concepts plus the 30-minute lab. The lab removes the AppHost reference step and adds two flags, one publish option and stopping the AppHost. Doing every step (about 40 minutes) overruns by about 5, as before, and the existing cut order covers it. docs/schedule.md needs no change.
+
+Closing: "Lab 5 gives a running dashboard and container" rests on Tester's walk.
+
+Outside the request, both older text and awaiting Chris:
+- Line 154 says every response has api-supported-versions. Tester's history records that output-cache hits do not.
+- Line 164 says the README has the azd commands. It has none.
+
+### 2026-12-30T14-02-02: REJECT: wrap-up pages (#28), two recap statements contradict checkpoint-5
+**By:** Lead
+**Status:** Replaced by Lead's #28 REJECT of 2026-12-30T14-24-45, below. Both recap statements are cleared, and the repo became public on 2026-12-30. #28 is still REJECTED, because of the Bluesky link.
+**References:** #28, Docs, Backend
+**Why:** Verdict: REJECT for docs/wrap-up. #28 says the recap must match checkpoint-5. The annotated Program.cs does; two explanations in review.md do not.
+
+1. Line 99, "They share a tag so one eviction clears both": ProductEndpoints.cs calls both IOutputCacheStore.EvictByTagAsync and HybridCache.RemoveByTagAsync on every product write. Module 4 concepts line 71 also says they are separate stores. Clears when the page says each cache is evicted by its own call.
+2. Line 101, "Why the notifier is out of process": OrderReadyNotifier is a BackgroundService inside the API process. Clears when the page says it runs outside the request, not outside the process.
+
+Both sentences are older than this change, but the done criterion covers them.
+
+Links: the three release-notes links and the other public links in resources.md work. The repo and issues links (lines 12 and 65) return 404 when signed out because the repo is private. The URLs are right, so the page needs no change for them, but "every link works" is not met until Chris makes the repo public or changes the criterion.
+
+#28 cannot close. Under reviewer lockout, Docs does not author the next revision.
+
+### 2026-12-30T14-03-00: APPROVE: Module 3 docs for .NET 11 (#25), with the staff wording and wrap-up auth text
+**By:** Security
+**References:** #25, #20, #22, Docs, Tester, Lead
+**Why:** Verdict: APPROVE for Docs' uncommitted diff to docs/module-3-security/lab.md, the staff row in docs/welcome/welcome.md and the auth parts of docs/wrap-up/review.md. No changes required.
+
+Evidence, from following Lab 3 from checkpoint-2 with the code taken from the pages (SDK 11.0.101, dotnet-ef 11.0.1):
+- Pins and all other packages equal net11-checkpoint-3. The finished code matches the checkpoint in all 12 files compared, ignoring comments and using order; the only difference is a parameter name in OwnsOrderHandler.
+- NU1903: appears after the JwtBearer command, for Microsoft.Bcl.Cryptography 10.0.2 (transitive, GHSA-jhxf-6qff-p2jg, high). The System.IdentityModel.Tokens.Jwt 8.26.0 command moves it to 10.0.16 and no vulnerable packages remain. The note does not tell attendees to ignore the warning.
+- AddIdentity generates the same migration as the checkpoint apart from its ID. Leaving out the AddAuthentication line gives the error the lab quotes.
+- All three seeded users sign in after the lab, with the claims the page describes. The Step 6 results match, including 429 after two wrong passwords.
+- Staff wording matches the code: staff read and advance any order and get 403 when placing one.
+
+Advisories, none asked for by #25 or a team decision:
+1. New text: the `table "Customers" already exists` pitfall fits attendees who generated InitialCreate themselves. Someone who started Lab 3 from checkpoint-2 and then switches to checkpoint-3 sees `table "AspNetRoles" already exists`. The cause and fix are the same.
+2. Existing text, same on .NET 10: the IDX10653 pitfall covers only keys of 1 to 15 bytes. Keys of 16 to 31 bytes give IDX10720, and an empty key gives IDX10703 and a 500 on every request tried. 32 bytes works.
+3. New text: the wrap-up comment "only for Identity's /login" leaves out /refresh, which the concepts page includes.
+4. Existing text: the wrap-up says the notifier is "out of process". It is a BackgroundService inside the API process.
+
+Not tested: HTTPS, the .http file in an HTTP client, Windows, the rendered site.
+
+### 2026-12-30T14-08-06: REJECT: Module 1 .NET 11 docs (#23); Module 1 slides keep the old Scalar call and Lab 3 has no explanation of the new one
+**By:** Tester
+**Status:** Superseded by Tester's final Phase 4 APPROVE of 2026-12-30T14-36-01, below. #23 is approved and closed.
+**References:** #23, #29, #30, Docs, Lead, Security
+**Why:** Verdict: REJECT for #23. Docs authored the change, so Docs does not author the revision.
+
+The issue's comment asks for the new `MapScalarApiReference` call "with a short explanation" in the code in Labs 1 and 3, the Module 1 concepts page and slides, and the wrap-up review. Chris's decision of 2026-12-30 says it goes everywhere the call is taught. Two places do not meet that:
+1. Module 1 slides still show `app.MapScalarApiReference();`: docs/slides/module-1.html line 201, docs/slides/print-all.html line 249, docs/slides/pptx/module-1.pptx.
+2. Lab 3 (docs/module-3-security/lab.md, Step 5 pipeline) has the new call but no explanation, and leaves out the comment that the checkpoint's Program.cs has above it.
+
+Clears when: Lab 3 explains the two options in a line or comment, and the slides show the final call with a short explanation. For the slides, Chris can instead move that part to #29 and #30; neither mentions Scalar today.
+
+Everything else in #23 holds. Lab 1 was followed from net11-start: pins match checkpoint-1, the document is OpenAPI 3.2.0, all module-1.http requests give the listed results, and the rendered Scalar page shows Get a single product with 200 and 404 and no toolbar, popup or client link.
+
+### 2026-12-30T14-08-12: APPROVE: setup and prerequisites (#22, those two pages only) and the lab changes for #24, #25, #26 and #27
+**By:** Tester
+**References:** #22, #24, #25, #26, #27, Docs, Lead, Security
+**Why:** Verdict: APPROVE, no changes required, for docs/setup.md and docs/prerequisites.md (#22), the Lab 2 to Lab 5 pages (#24 to #27) and the .gitignore line. Lead's review of the concepts, shared and wrap-up pages and Security's review of Module 3 are separate, so this alone does not close any issue.
+
+Evidence: one continuous walkthrough of Labs 1 to 5 from net11-start in a scratch clone, on SDK 11.0.101, macOS arm64, using only code and commands from the pages.
+- #22: setup and prerequisites commands work, the no-.NET-11 message matches, the Aspire install commands match aspire.dev, and an existing dotnet-ef 10 is updated to 11.0.1 by the documented command. The site builds with 0 errors and 0 warnings.
+- #24: pins match checkpoint-2, and the migrations create a working, seeded database.
+- #25: pins match checkpoint-3, and all three seeded users sign in.
+- #26: pins match checkpoint-4, and 4 of 4 tests pass.
+- #27: `dotnet run` and `aspire run` both start the AppHost; api and payments are Running and Healthy; traces cross both services and are named as the lab says; the container serves the menu on aspnet:11.0. The API's packages match checkpoint-5.
+
+#27's "still fits its slot" was judged by reading: the lab has fewer commands than before. It was not timed with a person. The install scripts were not run. Windows, Linux and Podman were not tested.
+
+Found outside these issues, for Chris: the using list in Lab 2 Step 3 includes `Roastery.Api.Domain`, which does not exist until Step 5, so the project fails to build with CS0234 in Steps 3 and 4. The line predates this change.
+
+### 2026-12-30T14-24-45: REJECT: wrap-up pages (#28), the Bluesky link in resources.md leads to no profile
+**By:** Lead
+**Status:** Still REJECTED. The Bluesky link points to a missing profile and is waiting for Chris. #28 stays open.
+**References:** #28, #22, Docs, Backend
+**Why:** Verdict: REJECT for docs/wrap-up. #28 requires that every link works, and one does not.
+
+docs/wrap-up/resources.md line 63 links to https://bsky.app/profile/woodruff.dev. The page answers 200, but Bluesky's public API says "Unable to resolve handle" and "Profile not found", and woodruff.dev has no _atproto DNS record or /.well-known/atproto-did file. The same API calls find bsky.app and cwoodruff.bsky.social. Whether the second account is Chris's was not confirmed. docs/retype.yml line 28 has the same link.
+
+Correction: Lead's 2026-12-30T14-02-02 entry said the other public links work. That missed this one. The link is older than this change.
+
+Clears when line 63 points to a Bluesky profile that resolves, or is removed. retype.yml line 28 needs the same change. Chris has to supply the handle or restore woodruff.dev as one.
+
+Both earlier rejection reasons are cleared: review.md now names the two eviction calls, matching ProductEndpoints.cs, and says the notifier is a BackgroundService inside the API that runs outside the request. The annotated Program.cs still matches src, which is identical to net11-checkpoint-5.
+
+Links: the repo and issues pages return 200 signed out, and the repo is public. Every other web link in resources.md returns 200, and the #validation-support-in-minimal-apis anchor exists. The mailto address was not tested.
+
+#28 cannot close.
+
+### 2026-12-30T14-24-50: APPROVE: Module 1 for .NET 11 (#23), revised slides and Lab 3 comment
+**By:** Lead
+**References:** #23, #29, #30, Backend, Docs, Tester
+**Why:** Verdict: APPROVE for Lead's part of #23: Module 1 slide 10 in all three files, the Module 1 concepts page and the Scalar comment in Lab 3. No changes required. This replaces Lead's rejection of 2026-12-30T14-01-49. Tester's verdict on the lab steps is separate.
+
+- Slides: module-1.html and print-all.html have the same slide, and the PPTX has the same code lines. Each option has a short explanation beside it.
+- Lab 3: the comment above the call says what is hidden (toolbar, sign-up popup, link to the hosted client). It meets "with a short explanation, in the code in Labs 1 and 3", and it is the same comment as in checkpoint-3. No separate sentence is needed.
+- Rendered in Chrome at 1280 wide: the slide fits in module-1.html, and in a scratch copy of print-all.html holding only that slide.
+
+PPTX, judged from the file only: the zip and slide XML are valid, only slide10.xml changed, and by the stored positions the code box, caption and footer do not overlap. Not judged: how it looks, real font widths, or whether PowerPoint opens it without a repair prompt. #30 requires opening every changed deck in PowerPoint.
+
+The slide title still says "OpenAPI in .NET 10". #23 covers the lab and concepts pages; the version text in the decks is in #29 and #30.
+
+Closing: #23 can close once this is committed and Tester approves the lab.
+
+### 2026-12-30T14-24-54: APPROVE: later page edits for #22, #24 and #27; earlier approvals of #22, #24, #26 and #27 still hold
+**By:** Lead
+**References:** #22, #24, #26, #27, Docs, Tester
+**Why:** Verdict: APPROVE, no changes required, for the later edits outside the labs. Lead's approvals of #22, #24, #26 and #27 still hold. Tester reviews the lab edits and .http files separately.
+
+- #22, prerequisites.md: letos.org works and says Letos was formerly SQLiteStudio.
+- #22, setup.md: the AspNetRoles addition agrees with the case Security reported in the #25 verdict. The error was not reproduced here.
+- #24, module-2-data/concepts.md: Microsoft's SQLite limitations page says decimal comparison and ordering are translated and DateTimeOffset is not.
+- #26: module-4-production/concepts.md still has no diff.
+- #27, module-5-shipping/concepts.md: in a scratch run of the API, the first GET of /api/v1/products and /api/v1/products/1 had api-supported-versions: 1, 2, and the cached repeats had an Age header without it. The Asp.Versioning.Http 10.2.3 pin equals the csproj. The sentence saying the README has the azd commands is gone.
+- A scratch copy of the site builds with Retype: 22 pages, 0 errors, 0 warnings.
+
+Closing: each can close once committed, if Tester approves the lab edits for #24, #26 and #27.
+
+The dead Bluesky link in retype.yml line 28 is not part of #22's tasks or done criteria. It is tracked in the #28 rejection.
+
+### 2026-12-30T14-36-01: APPROVE: final Phase 4 lab review for #22, #23, #24, #25, #26 and #27
+**By:** Tester
+**References:** #22, #23, #24, #25, #26, #27, #29, #30, Docs, Backend, Lead, Security
+**Why:** Verdict: APPROVE for #22, #23, #24, #25, #26 and #27 on the uncommitted net11 working tree. No changes required. This replaces Tester's #23 rejection of 2026-12-30T14-08-06. The issues can close once the changes are committed.
+
+Scope: only the changes made since Tester's last review were run again. The rest relies on the earlier verdicts.
+
+Evidence, SDK 11.0.101 and dotnet-ef 11.0.1, macOS arm64, code taken from the pages:
+- #23: the Lab 3 comment and Scalar call are the same as in Program.cs. module-1.html, print-all.html and slide 10 of module-1.pptx show the same call with a short explanation. The "OpenAPI in .NET 10" slide title remains; #29 and #30 cover it.
+- #24: from net11-checkpoint-1, Lab 2 builds with 0 errors and 0 warnings after each code change in Steps 1 to 5 (Step 6 has no code). All module-1.http and module-2.http requests give the listed results. Registering EfProductCatalog as a singleton stops the app with "Cannot consume scoped service".
+- #25: Lab 3 on the same database, which already held Kenya AA: the staff create of Rwanda Nyungwe returns 201. Keys of 1 and 15 bytes give IDX10653, 16 and 31 give IDX10720, empty or missing gives IDX10703, 32 works. A Lab 2 database fails at checkpoint-2 and checkpoint-3 on Customers; a checkpoint-2 database with the attendee's own AddIdentity fails at checkpoint-3 on AspNetRoles.
+- #26: with every charge failing, one order makes 4 attempts and returns 500. At the default 30% rate, 299 of 300 orders sent one at a time returned 201 and 1 returned 500. The calculated rate is 0.3^4, 1 in 123.
+- #27: Lab 5 Steps 1 and 4 from net11-checkpoint-4: Asp.Versioning.Http 10.2.3 installs, `dotnet test ../Roastery.Tests` from src/Roastery.Api passes 4 of 4, and api-supported-versions is on first responses and missing on cached ones.
+- #22: the site builds with 22 pages, 0 errors, 0 warnings.
+- API package pins in the labs match all five checkpoints. git status shows only docs/, the two .http files, .gitignore and .squad.
+
+Not run this time: the AppHost, dashboard and container (run in the previous review), the full Lab 4 walk, the "fail closed" block in Lab 3, slides rendered on screen or opened in PowerPoint, the .http files in an editor's HTTP client, Windows, Linux and Podman.
 
 ## Governance
 
