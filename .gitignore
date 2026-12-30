@@ -60,12 +60,22 @@ nunit-*.xml
 
 .idea*
 /docs/.retype
-
-# Workshop SQLite database (created at runtime)
-src/**/roastery.db
-src/**/roastery.db-*
+/docs/retype.manifest
 
 # SQLite database created on first run
 *.db
 *.db-shm
 *.db-wal
+.aspire/
+# Squad: ignore runtime state (logs, inbox, sessions)
+# Note: .squad/casting/* is identity and MUST be committed to main, not ignored
+.squad/orchestration-log/
+.squad/log/
+.squad/decisions/inbox/
+.squad/sessions/
+.squad/.scratch/
+.squad/.cache/
+# Squad: SubSquad activation file (local to this machine)
+.squad-workstream
+# squad:claude
+.claude/worktrees/
