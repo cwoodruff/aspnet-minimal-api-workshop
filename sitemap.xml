@@ -7,13 +7,13 @@
     <loc>https://minimalapiworkshop.com/schedule/</loc>
   </url>
   <url>
+    <loc>https://minimalapiworkshop.com/setup/</loc>
+  </url>
+  <url>
     <loc>https://minimalapiworkshop.com/introduction/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/prerequisites/</loc>
-  </url>
-  <url>
-    <loc>https://minimalapiworkshop.com/setup/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/</loc>
@@ -37,22 +37,22 @@
     <loc>https://minimalapiworkshop.com/module-3-security/concepts/</loc>
   </url>
   <url>
+    <loc>https://minimalapiworkshop.com/module-2-data/lab/</loc>
+  </url>
+  <url>
     <loc>https://minimalapiworkshop.com/module-1-fundamentals/lab/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/module-4-production/concepts/</loc>
   </url>
   <url>
-    <loc>https://minimalapiworkshop.com/module-2-data/lab/</loc>
+    <loc>https://minimalapiworkshop.com/module-3-security/lab/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/module-5-shipping/concepts/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/module-5-shipping/lab/</loc>
-  </url>
-  <url>
-    <loc>https://minimalapiworkshop.com/module-3-security/lab/</loc>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/module-4-production/lab/</loc>
@@ -68,30 +68,30 @@
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-1.html</loc>
-    <lastmod>2026-10-25T03:36:17Z</lastmod>
+    <lastmod>2026-12-30T15:47:11Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-2.html</loc>
-    <lastmod>2026-10-25T03:36:17Z</lastmod>
+    <lastmod>2026-12-30T15:47:11Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-3.html</loc>
-    <lastmod>2026-10-25T03:36:17Z</lastmod>
+    <lastmod>2026-12-30T15:47:11Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-4.html</loc>
-    <lastmod>2026-10-25T03:36:17Z</lastmod>
+    <lastmod>2026-12-30T15:47:11Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/module-5.html</loc>
-    <lastmod>2026-10-25T03:36:17Z</lastmod>
+    <lastmod>2026-12-30T15:47:11Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/print-all.html</loc>
-    <lastmod>2026-10-25T03:36:17Z</lastmod>
+    <lastmod>2026-12-30T15:47:11Z</lastmod>
   </url>
   <url>
     <loc>https://minimalapiworkshop.com/slides/welcome.html</loc>
-    <lastmod>2026-10-25T03:36:17Z</lastmod>
+    <lastmod>2026-12-30T15:47:11Z</lastmod>
   </url>
 </urlset>

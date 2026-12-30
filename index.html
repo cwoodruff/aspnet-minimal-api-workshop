@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846214588404">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851960841704">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
 
     <!-- Primary Meta Tags -->
-    <title>Building Secure and Scalable Minimal APIs with ASP.NET 10</title>
-    <meta name="title" content="Building Secure and Scalable Minimal APIs with ASP.NET 10">
-    <meta name="description" content="A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.">
+    <title>Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11</title>
+    <meta name="title" content="Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11">
+    <meta name="description" content="A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a finished service that you run under .NET Aspire and package as a container image.">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://minimalapiworkshop.com/">
@@ -21,27 +21,27 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://minimalapiworkshop.com/">
-    <meta property="og:title" content="Building Secure and Scalable Minimal APIs with ASP.NET 10">
-    <meta property="og:description" content="A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.">
+    <meta property="og:title" content="Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11">
+    <meta property="og:description" content="A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a finished service that you run under .NET Aspire and package as a container image.">
     <meta property="og:site_name" content="Minimal API Workshop">
     <meta property="og:locale" content="en_US">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://minimalapiworkshop.com/">
-    <meta name="twitter:title" content="Building Secure and Scalable Minimal APIs with ASP.NET 10">
-    <meta name="twitter:description" content="A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.">
+    <meta name="twitter:title" content="Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11">
+    <meta name="twitter:description" content="A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a finished service that you run under .NET Aspire and package as a container image.">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://minimalapiworkshop.com/index.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="resources/css/retype.css?v=4.6.0.846214588404" rel="stylesheet">
+    <link href="resources/css/retype.css?v=4.6.0.851960841704" rel="stylesheet">
 
-    <script data-cfasync="false" src="resources/js/config.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="resources/js/config.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="resources/js/lunr.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="resources/js/lunr.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -58,7 +58,7 @@
                 <div class="flex items-center px-2 md:px-6">
                     <a id="retype-branding-logo" href="https://minimalapiworkshop.com/" class="flex items-center leading-snug text-xl">
                         <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Minimal API Workshop</span>
-                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 10</span>
+                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 11</span>
                 </div>
     
                 <span class="hidden h-8 border-r md:inline-block border-base-border"></span>
@@ -237,8 +237,8 @@
                 <doc-page-actions></doc-page-actions>
 
                 <!-- Page content  -->
-<h1 id="building-secure-and-scalable-minimal-apis-with-aspnet-10">Building Secure and Scalable Minimal APIs with ASP.NET 10</h1>
-<p>A full-day, hands-on workshop in which you build <strong>Roastery</strong>, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.</p>
+<h1 id="building-secure-and-scalable-minimal-apis-with-aspnet-core-in-net-11">Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11</h1>
+<p>A full-day, hands-on workshop in which you build <strong>Roastery</strong>, a complete ordering API for a small coffee roaster, from an empty project to a finished service that you run under .NET Aspire and package as a container image.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
@@ -304,7 +304,7 @@
 </ol>
 <p>Each module is a short instructor-led segment followed by a lab, and each lab ends at a git checkpoint tag so you can always catch up.</p>
 <h2 id="source-code">Source code</h2>
-<p>The starter, the five checkpoints, and the stretch-goal solutions live in the <a href="https://github.com/cwoodruff/aspnet-minimal-api-workshop">ASP.NET Minimal API Workshop</a> GitHub repo.</p>
+<p>The starter and the five checkpoints live in the <a href="https://github.com/cwoodruff/aspnet-minimal-api-workshop">ASP.NET Minimal API Workshop</a> GitHub repo. The stretch goals are left for you to build.</p>
 <p>Interested in running this workshop for your team or conference? Email <a href="mailto:cwoodruff@live.com">cwoodruff@live.com</a>.</p>
 
                 

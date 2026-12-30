@@ -1,6 +1,6 @@
-# Building Secure and Scalable Minimal APIs with ASP.NET 10
+# Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11
 
-A full-day, hands-on workshop in which you build **Roastery**, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.
+A full-day, hands-on workshop in which you build **Roastery**, a complete ordering API for a small coffee roaster, from an empty project to a finished service that you run under .NET Aspire and package as a container image.
 
 !!! Start here
 New to the workshop? Read the [Introduction](introduction.md), check the [Schedule](schedule.md), and complete the [Prerequisites](prerequisites.md) before the day begins. The pre-work takes about fifteen minutes and catches almost every environment problem in advance.
@@ -30,6 +30,6 @@ Each module is a short instructor-led segment followed by a lab, and each lab en
 
 ## Source code
 
-The starter, the five checkpoints, and the stretch-goal solutions live in the [ASP.NET Minimal API Workshop](https://github.com/cwoodruff/aspnet-minimal-api-workshop) GitHub repo.
+The starter and the five checkpoints live in the [ASP.NET Minimal API Workshop](https://github.com/cwoodruff/aspnet-minimal-api-workshop) GitHub repo. The stretch goals are left for you to build.
 
 Interested in running this workshop for your team or conference? Email [cwoodruff@live.com](mailto:cwoodruff@live.com).

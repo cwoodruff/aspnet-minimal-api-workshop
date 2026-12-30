@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846214588404">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851960841704">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846214588404" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.851960841704" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846214588404" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.851960841704" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -60,7 +60,7 @@
                 <div class="flex items-center px-2 md:px-6">
                     <a id="retype-branding-logo" href="https://minimalapiworkshop.com/" class="flex items-center leading-snug text-xl">
                         <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Minimal API Workshop</span>
-                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 10</span>
+                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 11</span>
                 </div>
     
                 <span class="hidden h-8 border-r md:inline-block border-base-border"></span>
@@ -262,17 +262,19 @@
 <div id="the-two-projects-aspire-adds-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">var builder = DistributedApplication.CreateBuilder(args);
 
-var payments = builder.AddProject&lt;Projects.Roastery_Payments&gt;(&quot;payments&quot;);
+var payments = builder.AddDotnetProject(&quot;payments&quot;, &quot;../Roastery.Payments/Roastery.Payments.csproj&quot;);
 
-builder.AddProject&lt;Projects.Roastery_Api&gt;(&quot;api&quot;)
+builder.AddDotnetProject(&quot;api&quot;, &quot;../Roastery.Api/Roastery.Api.csproj&quot;)
        .WithReference(payments)
        .WaitFor(payments)
+       // Environment variables beat appsettings.json, so this replaces the
+       // standalone localhost URL with the service-discovery name.
        .WithEnvironment(&quot;Payments__BaseUrl&quot;, &quot;https+http://payments&quot;)
        .WithExternalHttpEndpoints();
 
 builder.Build().Run();</code></pre>
 </doc-codeblock></div>
-<p><code translate="no" v-pre>WithReference(payments)</code> injects the payment service&#x27;s address into the API&#x27;s configuration as <code translate="no" v-pre>services__payments__https__0</code>, and <code translate="no" v-pre>WaitFor(payments)</code> holds the API back until payments is running. On the API side, <code translate="no" v-pre>AddServiceDiscovery()</code> teaches <code translate="no" v-pre>HttpClient</code> to resolve a base address of <code translate="no" v-pre>https+http://payments</code> to that injected address. The <code translate="no" v-pre>https+http://</code> scheme means &quot;prefer the HTTPS endpoint, fall back to HTTP&quot;, and <code translate="no" v-pre>payments</code> is the resource name from the AppHost.</p>
+<p><code translate="no" v-pre>AddDotnetProject</code> takes a resource name and the path to a project file, relative to the AppHost folder, so the AppHost needs no project references. <code translate="no" v-pre>WithReference(payments)</code> injects the payment service&#x27;s address into the API&#x27;s configuration as <code translate="no" v-pre>services__payments__https__0</code>, and <code translate="no" v-pre>WaitFor(payments)</code> holds the API back until payments is running. On the API side, <code translate="no" v-pre>AddServiceDiscovery()</code> teaches <code translate="no" v-pre>HttpClient</code> to resolve a base address of <code translate="no" v-pre>https+http://payments</code> to that injected address. The <code translate="no" v-pre>https+http://</code> scheme means &quot;prefer the HTTPS endpoint, fall back to HTTP&quot;, and <code translate="no" v-pre>payments</code> is the resource name from the AppHost.</p>
 <p>The API still reads its payment address from <code translate="no" v-pre>Payments:BaseUrl</code>, and <code translate="no" v-pre>appsettings.json</code> still sets it to <code translate="no" v-pre>https://localhost:7281</code> so the API runs on its own. <code translate="no" v-pre>WithEnvironment(&quot;Payments__BaseUrl&quot;, &quot;https+http://payments&quot;)</code> replaces that value when the AppHost starts the API, because environment variables override <code translate="no" v-pre>appsettings.json</code>. Under Aspire the client then asks for <code translate="no" v-pre>payments</code> by name and discovery supplies the address. Without that line the <code translate="no" v-pre>appsettings.json</code> URL would win and discovery would never run.</p>
 <p><strong><code translate="no" v-pre>Roastery.ServiceDefaults</code></strong> is a class library with one extension method that every service calls:</p>
 <div id="the-two-projects-aspire-adds-code-2" class="codeblock-wrapper"><doc-codeblock>
@@ -282,25 +284,24 @@ app.MapDefaultEndpoints();      // /health and /alive</code></pre>
 </doc-codeblock></div>
 <p>This is where the OpenTelemetry block and the health checks from Lab 4 belong. You wrote them by hand so you would know what the template does; now you let the template do it. The template also gives every <code translate="no" v-pre>HttpClient</code> a standard resilience handler and service discovery through <code translate="no" v-pre>ConfigureHttpClientDefaults</code>, so a per-client <code translate="no" v-pre>AddStandardResilienceHandler()</code> from Lab 4 now stacks a second retry pipeline on top of the first. Remove the per-client one.</p>
 <div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-warning"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
         <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-warning" width="22" height="22" viewBox="0 0 24 24" role="presentation">
                 <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
+                    <path d="M22.48 15.59L14.01 1.45A2.968 2.968 0 0012.16.09c-.78-.19-1.58-.07-2.27.35-.41.25-.76.6-1.01 1.01v.01L.4 15.6c-.83 1.43-.33 3.27 1.1 4.1.45.26.95.4 1.48.4h16.95c.8-.01 1.55-.33 2.11-.9.56-.57.87-1.33.86-2.13a3.04 3.04 0 00-.42-1.48zm-1.87 2.21c-.19.19-.44.3-.69.3H2.99c-.17 0-.34-.05-.49-.13a.992.992 0 01-.37-1.35L10.6 2.48c.08-.14.2-.25.34-.33a.992.992 0 011.37.33l8.46 14.13c.09.15.13.32.13.49 0 .26-.1.51-.29.7z"></path>
+                    <path d="M11.45 12.1c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .56.45 1 1 1zM11.46 14.1c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
                 </g></g>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>warning Templates first</h5>
-<p><code translate="no" v-pre>dotnet new aspire-apphost</code> and <code translate="no" v-pre>dotnet new aspire-servicedefaults</code> come from a template pack that is not installed with the SDK. Run <code translate="no" v-pre>dotnet new install Aspire.ProjectTemplates</code> once before creating the projects.</p>
+            <h5>Templates first</h5>
+<p><code translate="no" v-pre>dotnet new aspire-apphost</code> and <code translate="no" v-pre>dotnet new aspire-servicedefaults</code> come from a template pack that is not installed with the SDK. Run <code translate="no" v-pre>dotnet new install Aspire.ProjectTemplates@17.0.2</code> once before creating the projects, and pass <code translate="no" v-pre>-f net11.0</code> to both, because they default to <code translate="no" v-pre>net10.0</code>.</p>
         </div>
     </div>
 </div>
 <h2 id="the-dashboard">The dashboard</h2>
-<p>When you press F5 on the AppHost (or run <code translate="no" v-pre>aspire run</code>), the dashboard opens with every resource, its state, and its endpoints. If the browser does not open or asks for a token, use the login URL with the <code translate="no" v-pre>?t=</code> token that the console prints. Place an order and open <strong>Traces</strong>: the request to <code translate="no" v-pre>/api/orders</code> is a waterfall that includes the <code translate="no" v-pre>HttpClient</code> call to <code translate="no" v-pre>payments</code>, the matching <code translate="no" v-pre>POST /charge</code> span inside the payment service, and the repeated attempts from the resilience handler when the fake provider fails. <strong>Structured logs</strong> shows every log line from both services, including the <code translate="no" v-pre>OrderReadyNotifier</code> entry when an order is marked ready.</p>
+<p>When you press F5 on the AppHost (or run <code translate="no" v-pre>aspire run</code>), the dashboard opens with every resource, its state, and its endpoints. If the browser does not open or asks for a token, use the login URL with the <code translate="no" v-pre>?t=</code> token that the console prints. Place an order and open <strong>Traces</strong>: the request to <code translate="no" v-pre>/api/orders</code> is a waterfall that includes the <code translate="no" v-pre>HttpClient</code> call to <code translate="no" v-pre>payments</code>, the matching <code translate="no" v-pre>POST /charge</code> span inside the payment service, and the repeated attempts from the resilience handler when the fake provider fails. A trace with a failed attempt is marked as an error even when a retry succeeded. <strong>Structured logs</strong> shows every log line from both services, including the <code translate="no" v-pre>OrderReadyNotifier</code> entry when an order is marked ready.</p>
 <p>This is the payoff for Module 4. Nothing was added to make this visible; the instrumentation was already there.</p>
 <p>Two things are deliberately <em>not</em> in the trace. EF Core queries do not appear as spans, because neither Lab 4 nor <code translate="no" v-pre>ServiceDefaults</code> registers EF Core instrumentation. And the notifier&#x27;s log entry is not linked to the <code translate="no" v-pre>PUT</code> that triggered it: the message crosses a <code translate="no" v-pre>Channel</code>, and nothing carries the trace context across. Both are stretch goals in the lab.</p>
 <h2 id="a-container-image-with-no-dockerfile">A container image with no Dockerfile</h2>
@@ -308,9 +309,10 @@ app.MapDefaultEndpoints();      // /health and /alive</code></pre>
 <div id="a-container-image-with-no-dockerfile-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet publish src/Roastery.Api -c Release \
     --os linux /t:PublishContainer \
-    -p:ContainerRepository=roastery-api</code></pre>
+    -p:ContainerRepository=roastery-api \
+    -p:LocalRegistry=Docker</code></pre>
 </doc-codeblock></div>
-<p>Without <code translate="no" v-pre>--arch</code> the image matches your machine (<code translate="no" v-pre>arm64</code> on Apple Silicon). Add <code translate="no" v-pre>--arch x64</code> when the image is headed for an x64 host.</p>
+<p><code translate="no" v-pre>LocalRegistry</code> picks the container tool that receives the image; use <code translate="no" v-pre>Podman</code> if that is what you run. Without <code translate="no" v-pre>--arch</code> the image matches your machine (<code translate="no" v-pre>arm64</code> on Apple Silicon). Add <code translate="no" v-pre>--arch x64</code> when the image is headed for an x64 host.</p>
 <div id="a-container-image-with-no-dockerfile-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">docker run --rm -p 8080:8080 \
   -e ASPNETCORE_ENVIRONMENT=Development \
@@ -320,7 +322,7 @@ app.MapDefaultEndpoints();      // /health and /alive</code></pre>
   roastery-api</code></pre>
 </doc-codeblock></div>
 <p><code translate="no" v-pre>ASPNETCORE_ENVIRONMENT=Development</code> is there because Roastery only migrates and seeds its database in Development, and <code translate="no" v-pre>MapDefaultEndpoints()</code> only maps <code translate="no" v-pre>/health</code> and <code translate="no" v-pre>/alive</code> in Development. A real deployment would run migrations as a separate step instead. On Linux, add <code translate="no" v-pre>--add-host=host.docker.internal:host-gateway</code> so the container can reach the host.</p>
-<p>What the SDK chose for you: a <code translate="no" v-pre>mcr.microsoft.com/dotnet/aspnet:10.0</code> base image, a non-root user, port <code translate="no" v-pre>8080</code>, and a layer per publish output. Every one of those is overridable with an MSBuild property when you need it, and none of them require you to maintain a Dockerfile.</p>
+<p>What the SDK chose for you: a <code translate="no" v-pre>mcr.microsoft.com/dotnet/aspnet:11.0</code> base image, a non-root user, port <code translate="no" v-pre>8080</code>, and a layer per publish output. Every one of those is overridable with an MSBuild property when you need it, and none of them require you to maintain a Dockerfile.</p>
 <p>The non-root user matters for SQLite: the <code translate="no" v-pre>app</code> user cannot write to the app folder, which is why the connection string points at <code translate="no" v-pre>/tmp</code>. To keep the database in a named volume instead, the volume&#x27;s directory has to be owned by that user (UID <code translate="no" v-pre>1654</code>), because Docker creates a new volume owned by root:</p>
 <div id="a-container-image-with-no-dockerfile-code-3" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">docker run --rm -v roastery-data:/data alpine chown 1654:1654 /data
@@ -331,7 +333,7 @@ app.MapDefaultEndpoints();      // /health and /alive</code></pre>
 <h2 id="versioning-before-the-first-client">Versioning before the first client</h2>
 <p>Once a client depends on your API, changing a response shape breaks them. Version from the start, when it costs nothing:</p>
 <div id="versioning-before-the-first-client-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Asp.Versioning.Http</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Asp.Versioning.Http --version 10.2.3</code></pre>
 </doc-codeblock></div>
 <div id="versioning-before-the-first-client-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using Asp.Versioning;
@@ -359,7 +361,7 @@ app.MapGroup(&quot;/api/v{version:apiVersion}&quot;).WithApiVersionSet(versions)
    .MapProductEndpointsV2();</code></pre>
 </doc-codeblock></div>
 <p>The versioned group now supplies the <code translate="no" v-pre>/api</code> prefix, so the endpoint groups drop it: <code translate="no" v-pre>MapGroup(&quot;/api/products&quot;)</code> becomes <code translate="no" v-pre>MapGroup(&quot;/products&quot;)</code> and <code translate="no" v-pre>MapGroup(&quot;/api/orders&quot;)</code> becomes <code translate="no" v-pre>MapGroup(&quot;/orders&quot;)</code>. With that one-line change in each file, <code translate="no" v-pre>/api/products</code> becomes <code translate="no" v-pre>/api/v1/products</code> and the handlers themselves do not change. Any client that used the old URLs, including the integration tests, needs the <code translate="no" v-pre>/v1</code> added.</p>
-<p>Every response now carries an <code translate="no" v-pre>api-supported-versions: 1, 2</code> header, which is how a client discovers that a newer version exists. The OpenAPI document is still a single document (there is one <code translate="no" v-pre>AddOpenApi()</code> call), with the routes listed as <code translate="no" v-pre>/api/v{version}/...</code>.</p>
+<p>Responses from the versioned routes now carry an <code translate="no" v-pre>api-supported-versions: 1, 2</code> header, which is how a client discovers that a newer version exists. Responses replayed from the output cache do not have it. The OpenAPI document is still a single document (there is one <code translate="no" v-pre>AddOpenApi()</code> call), with the routes listed as <code translate="no" v-pre>/api/v{version}/...</code>.</p>
 <h2 id="the-deployment-landscape-in-five-minutes">The deployment landscape in five minutes</h2>
 <retype-table copy-text="| Target | How | When it fits |
 |---|---|---|
@@ -395,7 +397,7 @@ app.MapGroup(&quot;/api/v{version:apiVersion}&quot;).WithApiVersionSet(versions)
 </table>
 </div>
 </retype-table>
-<p>The instructor plays a recorded <code translate="no" v-pre>azd up</code> rather than running it live; conference Wi-Fi has ended more demos than bad code has. The recording shows the full flow from <code translate="no" v-pre>azd init</code> to hitting the menu endpoint on a public URL, and the repo <code translate="no" v-pre>README</code> has the commands.</p>
+<p>The instructor plays a recorded <code translate="no" v-pre>azd up</code> rather than running it live; conference Wi-Fi has ended more demos than bad code has. The recording shows the full flow from <code translate="no" v-pre>azd init</code> to hitting the menu endpoint on a public URL.</p>
 <h2 id="head-to-the-lab">Head to the lab</h2>
 <p><a href="../lab/">Lab 5: Run It Like Production</a></p>
 

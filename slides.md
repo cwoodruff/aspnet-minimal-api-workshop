@@ -43,21 +43,26 @@ For one deck: open it, press <kbd>p</kbd> (or your browser's Print), and choose 
 PDF** — the print stylesheet lays every slide out one per page. For the whole set at once,
 open [Print all decks](slides/print-all.html) and use its **Print / Save as PDF** button.
 
-## Changing the logo
-
-The title slides and the print header use an inline SVG logo (it follows the theme colour).
-To use your own, replace the `LOGO_SVG` value at the top of `slides-src/build.py` with your
-inline SVG — use `currentColor` for fills/strokes so it adapts to light and dark — then
-regenerate.
-
 ## Editing the decks
 
-The decks are generated from a single source so they stay consistent. Edit the content in
-`slides-src/build.py` and regenerate:
+The decks are edited by hand; there is no build step. Each slide exists in three places, so
+make the same change in all of them:
 
-```bash
-python3 slides-src/build.py
-```
+1. The deck, `docs/slides/<deck>.html`. Each slide is one `<section>`, with its speaker notes
+   in `data-notes`.
+2. `docs/slides/print-all.html`. Copy the whole changed `<section>` over the old one. The
+   sections must stay identical to the decks.
+3. The PowerPoint version, `docs/slides/pptx/<deck>.pptx`: the same text, code line breaks and
+   notes.
 
-This rewrites the HTML files in `docs/slides/`. There are no build dependencies beyond
-Python 3.
+Style rules are repeated inside every HTML file, so a CSS change goes into all of them.
+
+Keep code lines under about 80 characters. Longer lines are cut off at the right edge of a
+portrait PDF. Check a changed slide at 1280×720 and in the browser's print preview.
+
+## Changing the logo
+
+The logo is an inline `<svg class="logo">` in each HTML file: on the title slides, in each
+deck's footer and in the print page's toolbar. Replace every copy with your own SVG, and use
+`currentColor` for fills and strokes so it adapts to light and dark. The PowerPoint decks use
+pictures of the logo instead; replace those in PowerPoint.

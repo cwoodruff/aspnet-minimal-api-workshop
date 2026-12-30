@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846214588404">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851960841704">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.846214588404" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.851960841704" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.846214588404" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -59,7 +58,7 @@
                 <div class="flex items-center px-2 md:px-6">
                     <a id="retype-branding-logo" href="https://minimalapiworkshop.com/" class="flex items-center leading-snug text-xl">
                         <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Minimal API Workshop</span>
-                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 10</span>
+                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 11</span>
                 </div>
     
                 <span class="hidden h-8 border-r md:inline-block border-base-border"></span>
@@ -363,19 +362,31 @@ slide, and a refresh keeps your place. On a touch screen, swipe left and right.<
 <p>For one deck: open it, press <kbd>p</kbd> (or your browser&#x27;s Print), and choose <strong>Save as
 PDF</strong> — the print stylesheet lays every slide out one per page. For the whole set at once,
 open <a href="print-all.html">Print all decks</a> and use its <strong>Print / Save as PDF</strong> button.</p>
-<h2 id="changing-the-logo">Changing the logo</h2>
-<p>The title slides and the print header use an inline SVG logo (it follows the theme colour).
-To use your own, replace the <code translate="no" v-pre>LOGO_SVG</code> value at the top of <code translate="no" v-pre>slides-src/build.py</code> with your
-inline SVG — use <code translate="no" v-pre>currentColor</code> for fills/strokes so it adapts to light and dark — then
-regenerate.</p>
 <h2 id="editing-the-decks">Editing the decks</h2>
-<p>The decks are generated from a single source so they stay consistent. Edit the content in
-<code translate="no" v-pre>slides-src/build.py</code> and regenerate:</p>
-<div id="editing-the-decks-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">python3 slides-src/build.py</code></pre>
-</doc-codeblock></div>
-<p>This rewrites the HTML files in <code translate="no" v-pre>docs/slides/</code>. There are no build dependencies beyond
-Python 3.</p>
+<p>The decks are edited by hand; there is no build step. Each slide exists in three places, so
+make the same change in all of them:</p>
+<ol>
+<li>
+<p>The deck, <code translate="no" v-pre>docs/slides/&lt;deck&gt;.html</code>. Each slide is one <code translate="no" v-pre>&lt;section&gt;</code>, with its speaker notes
+in <code translate="no" v-pre>data-notes</code>.</p>
+</li>
+<li>
+<p><code translate="no" v-pre>docs/slides/print-all.html</code>. Copy the whole changed <code translate="no" v-pre>&lt;section&gt;</code> over the old one. The
+sections must stay identical to the decks.</p>
+</li>
+<li>
+<p>The PowerPoint version, <code translate="no" v-pre>docs/slides/pptx/&lt;deck&gt;.pptx</code>: the same text, code line breaks and
+notes.</p>
+</li>
+</ol>
+<p>Style rules are repeated inside every HTML file, so a CSS change goes into all of them.</p>
+<p>Keep code lines under about 80 characters. Longer lines are cut off at the right edge of a
+portrait PDF. Check a changed slide at 1280×720 and in the browser&#x27;s print preview.</p>
+<h2 id="changing-the-logo">Changing the logo</h2>
+<p>The logo is an inline <code translate="no" v-pre>&lt;svg class=&quot;logo&quot;&gt;</code> in each HTML file: on the title slides, in each
+deck&#x27;s footer and in the print page&#x27;s toolbar. Replace every copy with your own SVG, and use
+<code translate="no" v-pre>currentColor</code> for fills and strokes so it adapts to light and dark. The PowerPoint decks use
+pictures of the logo instead; replace those in PowerPoint.</p>
 
                 
                 <!-- Required only on API pages -->
@@ -468,6 +479,6 @@ Python 3.</p>
 
     <div id="retype-overlay-target"></div>
 
-        <script data-cfasync="false">window.__DOCS__ = { "title": "Slides", level: 1, icon: "file", hasPrism: true, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/slides.md" }</script>
+        <script data-cfasync="false">window.__DOCS__ = { "title": "Slides", level: 1, icon: "file", hasPrism: false, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/slides.md" }</script>
 </body>
 </html>

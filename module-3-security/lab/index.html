@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846214588404">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851960841704">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846214588404" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.851960841704" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846214588404" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.851960841704" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -59,7 +59,7 @@
                 <div class="flex items-center px-2 md:px-6">
                     <a id="retype-branding-logo" href="https://minimalapiworkshop.com/" class="flex items-center leading-snug text-xl">
                         <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Minimal API Workshop</span>
-                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 10</span>
+                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 11</span>
                 </div>
     
                 <span class="hidden h-8 border-r md:inline-block border-base-border"></span>
@@ -245,10 +245,11 @@
 <p>Every command in this lab runs in <code translate="no" v-pre>src/Roastery.Api</code>. Pin the versions so they match the rest of the project:</p>
 <div id="step-1-identity-with-the-ef-core-store-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">cd src/Roastery.Api
-dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 10.0.11
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.0.11
-dotnet add package System.IdentityModel.Tokens.Jwt --version 8.22.0</code></pre>
+dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 11.0.1
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 11.0.1
+dotnet add package System.IdentityModel.Tokens.Jwt --version 8.26.0</code></pre>
 </doc-codeblock></div>
+<p>The second command prints a <code translate="no" v-pre>NU1903</code> vulnerability warning for <code translate="no" v-pre>Microsoft.Bcl.Cryptography</code>. The third brings in a fixed version, and the warning goes away.</p>
 <p>Create <code translate="no" v-pre>Models/RoasteryUser.cs</code>:</p>
 <div id="step-1-identity-with-the-ef-core-store-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">using Microsoft.AspNetCore.Identity;
@@ -377,10 +378,10 @@ public class JwtOptions
 dotnet user-secrets set &quot;Jwt:SigningKey&quot; &quot;roastery-dev-signing-key-change-me-32-bytes&quot;</code></pre>
 </doc-codeblock></div>
 <div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-info"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
         <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-info" width="22" height="22" viewBox="0 0 24 24" role="presentation">
                 <g fill="currentColor"><g>
                     <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
                     <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
@@ -389,7 +390,7 @@ dotnet user-secrets set &quot;Jwt:SigningKey&quot; &quot;roastery-dev-signing-ke
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>note Why the checkpoint also has a key in <code translate="no" v-pre>appsettings.Development.json</code></h5>
+            <h5>Why the checkpoint also has a key in <code translate="no" v-pre>appsettings.Development.json</code></h5>
 <p>The committed <code translate="no" v-pre>checkpoint-3</code> has a dev key under <code translate="no" v-pre>Jwt:SigningKey</code> in <code translate="no" v-pre>appsettings.Development.json</code>, marked DEV ONLY, so it runs straight after <code translate="no" v-pre>git checkout</code> on a machine without your secrets. User secrets override it. Never put a real key in either file.</p>
         </div>
     </div>
@@ -470,19 +471,18 @@ auth.MapTokenEndpoint();</code></pre>
 </doc-codeblock></div>
 <p>The file captures each token into a variable (<code translate="no" v-pre>@customerToken</code>, <code translate="no" v-pre>@staffToken</code>) that later requests use automatically. Paste one token into <a href="https://jwt.io">jwt.io</a> and confirm the claims: Sam&#x27;s token has <code translate="no" v-pre>customer_id: &quot;1&quot;</code>; the barista&#x27;s has the role claim (it appears under the long <code translate="no" v-pre>http://schemas.microsoft.com/ws/2008/06/identity/claims/role</code> name) and no <code translate="no" v-pre>customer_id</code>.</p>
 <div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-warning"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
         <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-warning" width="22" height="22" viewBox="0 0 24 24" role="presentation">
                 <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
+                    <path d="M22.48 15.59L14.01 1.45A2.968 2.968 0 0012.16.09c-.78-.19-1.58-.07-2.27.35-.41.25-.76.6-1.01 1.01v.01L.4 15.6c-.83 1.43-.33 3.27 1.1 4.1.45.26.95.4 1.48.4h16.95c.8-.01 1.55-.33 2.11-.9.56-.57.87-1.33.86-2.13a3.04 3.04 0 00-.42-1.48zm-1.87 2.21c-.19.19-.44.3-.69.3H2.99c-.17 0-.34-.05-.49-.13a.992.992 0 01-.37-1.35L10.6 2.48c.08-.14.2-.25.34-.33a.992.992 0 011.37.33l8.46 14.13c.09.15.13.32.13.49 0 .26-.1.51-.29.7z"></path>
+                    <path d="M11.45 12.1c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .56.45 1 1 1zM11.46 14.1c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
                 </g></g>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>warning If the captured token is empty</h5>
+            <h5>If the captured token is empty</h5>
 <p>Some editors do not resolve <code translate="no" v-pre>{{customerLogin.response.body.$.accessToken}}</code> (or lose it after a restart). If later requests return <code translate="no" v-pre>401</code> and the variable looks empty, copy the <code translate="no" v-pre>accessToken</code> value from the response and paste it directly: <code translate="no" v-pre>@customerToken = eyJhbGci…</code>. Do the same for <code translate="no" v-pre>@staffToken</code>.</p>
         </div>
     </div>
@@ -764,19 +764,18 @@ public static class SecurityHeadersMiddleware
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">builder.WebHost.ConfigureKestrel(o =&gt; o.AddServerHeader = false);</code></pre>
 </doc-codeblock></div>
 <div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-warning"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
         <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-warning" width="22" height="22" viewBox="0 0 24 24" role="presentation">
                 <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
+                    <path d="M22.48 15.59L14.01 1.45A2.968 2.968 0 0012.16.09c-.78-.19-1.58-.07-2.27.35-.41.25-.76.6-1.01 1.01v.01L.4 15.6c-.83 1.43-.33 3.27 1.1 4.1.45.26.95.4 1.48.4h16.95c.8-.01 1.55-.33 2.11-.9.56-.57.87-1.33.86-2.13a3.04 3.04 0 00-.42-1.48zm-1.87 2.21c-.19.19-.44.3-.69.3H2.99c-.17 0-.34-.05-.49-.13a.992.992 0 01-.37-1.35L10.6 2.48c.08-.14.2-.25.34-.33a.992.992 0 011.37.33l8.46 14.13c.09.15.13.32.13.49 0 .26-.1.51-.29.7z"></path>
+                    <path d="M11.45 12.1c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .56.45 1 1 1zM11.46 14.1c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
                 </g></g>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>warning Why not <code translate="no" v-pre>Headers.Remove(&quot;Server&quot;)</code>?</h5>
+            <h5>Why not <code translate="no" v-pre>Headers.Remove(&quot;Server&quot;)</code>?</h5>
 <p>Removing the header in the middleware has no effect: Kestrel writes the <code translate="no" v-pre>Server</code> header when the response starts, after middleware runs, so the response still carries <code translate="no" v-pre>Server: Kestrel</code>. <code translate="no" v-pre>AddServerHeader = false</code> is the switch that works, and it is what the checkpoint uses.</p>
         </div>
     </div>
@@ -802,7 +801,10 @@ auth.MapIdentityApi&lt;RoasteryUser&gt;();
 auth.MapTokenEndpoint();
 
 app.MapOpenApi();
-app.MapScalarApiReference();</code></pre>
+// Hide Scalar's toolbar, its sign-up popup and the link to its hosted API client.
+app.MapScalarApiReference(options =&gt; options
+    .HideDeveloperTools()
+    .HideClientButton());</code></pre>
 </doc-codeblock></div>
 <p>Because <code translate="no" v-pre>UseRateLimiter</code> runs before <code translate="no" v-pre>UseAuthentication</code>, there is no signed-in user yet when the global limiter runs, so it partitions by client IP address (the concepts page code reads <code translate="no" v-pre>RemoteIpAddress</code> for exactly that reason). That is a reasonable choice: it rejects a flood of requests with bad tokens before any token is validated. To partition by user instead, move <code translate="no" v-pre>UseRateLimiter()</code> after <code translate="no" v-pre>UseAuthentication()</code> and key on <code translate="no" v-pre>context.User.Identity?.Name</code>, falling back to the IP for anonymous callers.</p>
 <h2 id="step-6-prove-it">Step 6: Prove it</h2>
@@ -964,8 +966,9 @@ app.MapScalarApiReference();</code></pre>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
 <li><strong>Everything returns 401 even with a token.</strong> <code translate="no" v-pre>UseAuthorization</code> is before <code translate="no" v-pre>UseAuthentication</code>, or the <code translate="no" v-pre>Use</code> calls come after the <code translate="no" v-pre>Map</code> calls.</li>
-<li><strong><code translate="no" v-pre>IDX10653: The encryption algorithm … key size</code>.</strong> The signing key is shorter than 32 bytes.</li>
+<li><strong><code translate="no" v-pre>/api/auth/token</code> returns 500 with <code translate="no" v-pre>IDX10653</code> or <code translate="no" v-pre>IDX10720</code> in the log.</strong> The signing key is too short. HS256 needs at least 32 bytes, even though <code translate="no" v-pre>IDX10653</code> says 128 bits. <code translate="no" v-pre>IDX10703</code> means the key is missing: run the <code translate="no" v-pre>user-secrets set</code> command from Step 2 again.</li>
 <li><strong>The app or <code translate="no" v-pre>dotnet ef</code> fails with &quot;Some services are not able to be constructed&quot;.</strong> The Step 1 <code translate="no" v-pre>AddAuthentication()</code> line is missing.</li>
+<li><strong><code translate="no" v-pre>table &quot;Customers&quot; already exists</code> (or <code translate="no" v-pre>&quot;AspNetRoles&quot;</code>) after you switch to a checkpoint.</strong> Your <code translate="no" v-pre>roastery.db</code> was created by your own migration, not the checkpoint&#x27;s. Stop the app, delete <code translate="no" v-pre>roastery.db*</code>, and start it again (<a href="../../setup/">details</a>).</li>
 <li><strong><code translate="no" v-pre>/api/auth/login</code> returns 500.</strong> The <code translate="no" v-pre>.AddBearerToken(IdentityConstants.BearerScheme)</code> call is missing (you dropped it when you replaced the Step 1 line in Step 3). <code translate="no" v-pre>AddIdentityCore</code> does not register Identity&#x27;s bearer scheme for you.</li>
 <li><strong>The <code translate="no" v-pre>/login</code> token gets <code translate="no" v-pre>401</code> everywhere.</strong> Expected: the endpoints accept only our JWTs. Use <code translate="no" v-pre>/api/auth/token</code>.</li>
 <li><strong><code translate="no" v-pre>user-secrets</code> says it cannot find a project.</strong> Run it in <code translate="no" v-pre>src/Roastery.Api</code>, not the repo root.</li>

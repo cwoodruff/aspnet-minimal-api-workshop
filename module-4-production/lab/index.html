@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.846214588404">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851960841704">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -37,12 +37,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.846214588404" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.851960841704" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.846214588404" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.846214588404" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.851960841704" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.851960841704" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -59,7 +59,7 @@
                 <div class="flex items-center px-2 md:px-6">
                     <a id="retype-branding-logo" href="https://minimalapiworkshop.com/" class="flex items-center leading-snug text-xl">
                         <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Minimal API Workshop</span>
-                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 10</span>
+                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">.NET 11</span>
                 </div>
     
                 <span class="hidden h-8 border-r md:inline-block border-base-border"></span>
@@ -248,10 +248,10 @@ dotnet run --launch-profile https      # https://localhost:7181</code></pre>
 </doc-codeblock></div>
 <p>The finished code for every step is in the <code translate="no" v-pre>checkpoint-4</code> tag. Read any file without leaving your branch with <code translate="no" v-pre>git show checkpoint-4:&lt;path&gt;</code>, for example <code translate="no" v-pre>git show checkpoint-4:src/Roastery.Api/Program.cs</code>.</p>
 <div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-info"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
         <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-info" width="22" height="22" viewBox="0 0 24 24" role="presentation">
                 <g fill="currentColor"><g>
                     <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
                     <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
@@ -260,8 +260,8 @@ dotnet run --launch-profile https      # https://localhost:7181</code></pre>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>info <code translate="no" v-pre>http/module-4.http</code></h5>
-<p>The requests in <code translate="no" v-pre>http/module-4.http</code> on <code translate="no" v-pre>main</code> target the versioned routes (<code translate="no" v-pre>/api/v1/...</code>) that come later. Against your own Lab 4 branch, or <code translate="no" v-pre>checkpoint-4</code>, drop the <code translate="no" v-pre>/v1</code> segment: the routes are still <code translate="no" v-pre>/api/products</code> and <code translate="no" v-pre>/api/orders</code>.</p>
+            <h5><code translate="no" v-pre>http/module-4.http</code></h5>
+<p>The requests in <code translate="no" v-pre>http/module-4.http</code> work as they are against your own Lab 4 branch and <code translate="no" v-pre>checkpoint-4</code>. The finished code on <code translate="no" v-pre>main</code> and <code translate="no" v-pre>checkpoint-5</code> has versioned routes, so there the product and order requests return <code translate="no" v-pre>404</code> until you change <code translate="no" v-pre>/api/products</code> and <code translate="no" v-pre>/api/orders</code> to <code translate="no" v-pre>/api/v1/products</code> and <code translate="no" v-pre>/api/v1/orders</code>.</p>
         </div>
     </div>
 </div>
@@ -281,10 +281,10 @@ dotnet run --launch-profile https      # https://localhost:7181</code></pre>
 <p>Send <code translate="no" v-pre>GET /api/products</code> three times, without an <code translate="no" v-pre>Authorization</code> header. The first response has no <code translate="no" v-pre>Age</code> header; the next two carry <code translate="no" v-pre>Age</code> and replay the stored <code translate="no" v-pre>X-Elapsed-Ms</code> value unchanged, because your handler (and the timing filter around it) did not run. Then update a product as staff and confirm the next <code translate="no" v-pre>GET</code> has no <code translate="no" v-pre>Age</code> header again, proving the tag eviction worked.</p>
 <h2 id="step-2-hybridcache-for-pricing">Step 2: HybridCache for pricing</h2>
 <div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-info"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
         <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-info" width="22" height="22" viewBox="0 0 24 24" role="presentation">
                 <g fill="currentColor"><g>
                     <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
                     <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
@@ -293,14 +293,14 @@ dotnet run --launch-profile https      # https://localhost:7181</code></pre>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>note First step to skip</h5>
-<p>If you are behind, skip this step and go straight to Step 3; it is the first cut on the <a href="../../schedule/">schedule</a>. Nothing later depends on it, and <code translate="no" v-pre>checkpoint-4</code> has it done.</p>
+            <h5>First step to skip</h5>
+<p>If you are behind, skip this step and go straight to Step 3; it is the first cut in this lab on the <a href="../../schedule/">schedule</a>. Nothing later depends on it, and <code translate="no" v-pre>checkpoint-4</code> has it done.</p>
         </div>
     </div>
 </div>
 <p>From <code translate="no" v-pre>src/Roastery.Api</code>:</p>
 <div id="step-2-hybridcache-for-pricing-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Caching.Hybrid --version 10.9.0</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Caching.Hybrid --version 11.1.0</code></pre>
 </doc-codeblock></div>
 <p>Create <code translate="no" v-pre>Services/IProductPricing.cs</code>, a small service that looks up one product through <code translate="no" v-pre>HybridCache.GetOrCreateAsync</code> with the <code translate="no" v-pre>products</code> tag:</p>
 <doc-panel id="servicesiproductpricingcs" collapsed>
@@ -396,7 +396,7 @@ dotnet run --launch-profile https      # plain `dotnet run` picks the http profi
 <p>It listens on <code translate="no" v-pre>https://localhost:7281</code> and returns <code translate="no" v-pre>503</code> for roughly 30% of requests, logging <code translate="no" v-pre>Simulated failure charging ...</code> each time.</p>
 <p>Back in <code translate="no" v-pre>src/Roastery.Api</code>:</p>
 <div id="step-4-a-resilient-payment-client-code-2" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Http.Resilience --version 10.9.0</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Http.Resilience --version 11.1.0</code></pre>
 </doc-codeblock></div>
 <p>Add the provider&#x27;s address to <code translate="no" v-pre>appsettings.json</code>, as a new top-level section after <code translate="no" v-pre>Jwt</code> (mind the comma):</p>
 <div id="step-4-a-resilient-payment-client-code-3" class="codeblock-wrapper"><doc-codeblock>
@@ -443,13 +443,13 @@ public class PaymentClient(HttpClient http, ILogger&lt;PaymentClient&gt; log)
 <pre translate="no" class="language-csharp"><code v-pre class="language-csharp">// Charge through the resilient payment client before committing the order.
 await payments.ChargeAsync(order.Total, ct);</code></pre>
 </doc-codeblock></div>
-<p>Place several orders as a customer. Every one succeeds, but some take a little longer (up to a couple of seconds, depending on the jittered backoff): in the Payments terminal you see <code translate="no" v-pre>Simulated failure charging ...</code>, and in the API terminal a Polly warning <code translate="no" v-pre>Resilience event occurred. EventName: 'OnRetry'</code> followed by a successful retry.</p>
+<p>Place several orders as a customer. Nearly all succeed (about 1 in 120 fails all four attempts and returns <code translate="no" v-pre>500</code>; send it again), but some take a little longer, depending on the jittered backoff: in the Payments terminal you see <code translate="no" v-pre>Simulated failure charging ...</code>, and in the API terminal a Polly warning <code translate="no" v-pre>Resilience event occurred. EventName: 'OnRetry'</code> followed by a successful retry.</p>
 <p>Then stop the payments process (Ctrl+C) and place one more order. The handler retries three times with exponential backoff (roughly 5 to 15 seconds in total, because the backoff is jittered; you will see three <code translate="no" v-pre>OnRetry</code> events), then the <code translate="no" v-pre>HttpRequestException</code> reaches the global exception handler and you get a <code translate="no" v-pre>500</code> ProblemDetails response. Nothing maps payment failures to a friendlier status yet; a <code translate="no" v-pre>PaymentDeclinedException</code> handler returning <code translate="no" v-pre>502</code> is a good exercise if you finish early.</p>
 <div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-info"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
         <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-info" width="22" height="22" viewBox="0 0 24 24" role="presentation">
                 <g fill="currentColor"><g>
                     <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
                     <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
@@ -458,7 +458,7 @@ await payments.ChargeAsync(order.Total, ct);</code></pre>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>info Why the circuit breaker does not open here</h5>
+            <h5>Why the circuit breaker does not open here</h5>
 <p>The standard handler&#x27;s breaker only evaluates once it has seen at least 100 calls in a 30-second window, so a few manual requests never trip it. It is there for real traffic; you would need a load tool to watch it open.</p>
         </div>
     </div>
@@ -467,7 +467,7 @@ await payments.ChargeAsync(order.Total, ct);</code></pre>
 <h2 id="step-5-health-and-telemetry">Step 5: Health and telemetry</h2>
 <p>From <code translate="no" v-pre>src/Roastery.Api</code>:</p>
 <div id="step-5-health-and-telemetry-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 10.0.11</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 11.0.1</code></pre>
 </doc-codeblock></div>
 <p>Register the checks with the other services, before <code translate="no" v-pre>builder.Build()</code>:</p>
 <div id="step-5-health-and-telemetry-code-2" class="codeblock-wrapper"><doc-codeblock>
@@ -480,11 +480,11 @@ app.MapHealthChecks(&quot;/alive&quot;, new() { Predicate = _ =&gt; false });</c
 </doc-codeblock></div>
 <p>Next, add OpenTelemetry. The starter does not have it; you create <code translate="no" v-pre>Observability/Telemetry.cs</code> with an <code translate="no" v-pre>AddRoasteryTelemetry()</code> extension and call <code translate="no" v-pre>builder.AddRoasteryTelemetry();</code> in <code translate="no" v-pre>Program.cs</code> (<code translate="no" v-pre>using Roastery.Api.Observability;</code>). It wires tracing and metrics for ASP.NET Core and <code translate="no" v-pre>HttpClient</code>, plus runtime metrics and OpenTelemetry logging. <code translate="no" v-pre>snippets/otel.cs</code> has the same block annotated. It exports over OTLP only when <code translate="no" v-pre>OTEL_EXPORTER_OTLP_ENDPOINT</code> is set, which the Aspire dashboard does for you in Module 5.</p>
 <div id="step-5-health-and-telemetry-code-4" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package OpenTelemetry.Extensions.Hosting --version 1.18.0
-dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol --version 1.18.0
-dotnet add package OpenTelemetry.Instrumentation.AspNetCore --version 1.18.0
-dotnet add package OpenTelemetry.Instrumentation.Http --version 1.18.0
-dotnet add package OpenTelemetry.Instrumentation.Runtime --version 1.18.0</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet add package OpenTelemetry.Extensions.Hosting --version 1.22.0
+dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol --version 1.22.0
+dotnet add package OpenTelemetry.Instrumentation.AspNetCore --version 1.22.0
+dotnet add package OpenTelemetry.Instrumentation.Http --version 1.22.0
+dotnet add package OpenTelemetry.Instrumentation.Runtime --version 1.22.0</code></pre>
 </doc-codeblock></div>
 <doc-panel id="observabilitytelemetrycs" collapsed>
     <template #title><code translate="no" v-pre>Observability/Telemetry.cs</code></template>
@@ -525,16 +525,16 @@ public static class Telemetry
 }</code></pre>
 </doc-codeblock></div>
 </doc-panel>
-<p>There is no EF Core instrumentation in this setup; database calls show up in traces only through the ASP.NET Core request span around them.</p>
+<p>ASP.NET Core 11 writes the standard HTTP tags (<code translate="no" v-pre>http.request.method</code>, <code translate="no" v-pre>http.route</code>, <code translate="no" v-pre>http.response.status_code</code>) on each request span itself. There is no EF Core instrumentation in this setup; database calls show up in traces only through the ASP.NET Core request span around them.</p>
 <p>Hit <code translate="no" v-pre>/health</code> and <code translate="no" v-pre>/alive</code>. With the API running, rename <code translate="no" v-pre>roastery.db</code> in <code translate="no" v-pre>src/Roastery.Api</code> and hit <code translate="no" v-pre>/health</code> again; it should report <code translate="no" v-pre>Unhealthy</code> (status <code translate="no" v-pre>503</code>) while <code translate="no" v-pre>/alive</code> still says <code translate="no" v-pre>Healthy</code>. Rename it back afterward.</p>
 <h2 id="step-6-integration-tests">Step 6: Integration tests</h2>
 <p>Create the test project from the repo root:</p>
 <div id="step-6-integration-tests-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet new xunit -n Roastery.Tests -o src/Roastery.Tests -f net10.0   # -f matters if a .NET 11 preview SDK is installed
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet new xunit -n Roastery.Tests -o src/Roastery.Tests
 rm src/Roastery.Tests/UnitTest1.cs                 # otherwise you run 5 tests, not 4
 dotnet add src/Roastery.Tests reference src/Roastery.Api
-dotnet add src/Roastery.Tests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.11
-dotnet add src/Roastery.Tests package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.11
+dotnet add src/Roastery.Tests package Microsoft.AspNetCore.Mvc.Testing --version 11.0.1
+dotnet add src/Roastery.Tests package Microsoft.EntityFrameworkCore.Sqlite --version 11.0.1
 dotnet sln src/Roastery.slnx add src/Roastery.Tests   # optional: lets your IDE see the project</code></pre>
 </doc-codeblock></div>
 <p>Add <code translate="no" v-pre>public partial class Program { }</code> at the bottom of the API&#x27;s <code translate="no" v-pre>Program.cs</code>. Top-level statements generate an <code translate="no" v-pre>internal</code> <code translate="no" v-pre>Program</code> class; this makes it public so <code translate="no" v-pre>WebApplicationFactory&lt;Program&gt;</code> can reference it from the test project.</p>
@@ -739,19 +739,17 @@ public class OrderApiTests(RoasteryFactory factory) : IClassFixture&lt;RoasteryF
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">dotnet test src/Roastery.Tests</code></pre>
 </doc-codeblock></div>
 <div class="flex mb-6">
-    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-success"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
         <div class="flex items-center ml-4 h-7">
-            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-success" width="22" height="22" viewBox="0 0 24 24" role="presentation">
                 <g fill="currentColor"><g>
-                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
-                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
-                    <path fill="none" d="M0 0h24v24H0z"></path>
+                    <path d="M21 9.09c-.55 0-1 .45-1 1v.92c0 4.96-4.04 8.99-9 8.99-4.97 0-9-4.04-9-9s4.04-9 9-9c1.27 0 2.5.26 3.66.78.51.22 1.1 0 1.32-.51.23-.5 0-1.1-.51-1.32C14.06.32 12.56 0 11.01 0H11C4.94 0 0 4.93 0 10.99 0 17.06 4.93 22 10.99 22H11c6.06 0 11-4.93 11-10.99v-.92c0-.56-.45-1-1-1z"></path>
+                    <path d="M8.71 9.31a.996.996 0 10-1.41 1.41l3 3c.19.19.44.29.71.29.27 0 .52-.11.71-.29l10-10.01a.996.996 0 10-1.41-1.41L11 11.6 8.71 9.31z"></path>
                 </g></g>
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-            <h5>success</h5>
 <p>If all four pass, you have proof that your authorization rules and your domain rules hold across the real pipeline. That proof is what lets you refactor tomorrow.</p>
         </div>
     </div>

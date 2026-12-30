@@ -70,7 +70,7 @@ await outputCache.EvictByTagAsync("products", ct);   // IOutputCacheStore
 await hybridCache.RemoveByTagAsync("products", ct);  // HybridCache
 ```
 
-!!! warning Cached data is a snapshot
+!!!warning Cached data is a snapshot
 The pricing lookup caches the whole `Product`, including `StockQuantity`. Until the entry is removed or expires, a stock check reads the value from when it was cached, up to five minutes old. Placing an order decrements stock in the database without touching the cache, so prices are a good fit for caching and live stock counts are not. Load the tracked entity when you need to change it; the cached copy was loaded with `AsNoTracking` and is detached, so EF Core will not save changes made to it.
 !!!
 
@@ -111,7 +111,7 @@ public class OrderReadyNotifier(Channel<OrderReadyMessage> channel, ILogger<Orde
 }
 ```
 
-!!! warning
+!!!warning
 An unhandled exception inside `ExecuteAsync` stops the background service, and by default stops the host. The `try/catch` around each message is not optional.
 !!!
 
@@ -122,7 +122,7 @@ For operations whose result the client needs, return `202 Accepted` with a `Loca
 Roastery charges the card through a payment provider. The workshop's `Roastery.Payments` project fails 30% of the time on purpose. One line gives the typed client a retry, a circuit breaker, and a timeout:
 
 ```bash
-dotnet add package Microsoft.Extensions.Http.Resilience
+dotnet add package Microsoft.Extensions.Http.Resilience --version 11.1.0
 ```
 
 ```csharp

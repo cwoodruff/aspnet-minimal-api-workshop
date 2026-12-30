@@ -1,15 +1,15 @@
-﻿# Building Secure and Scalable Minimal APIs with ASP.NET 10
+﻿# Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11
 
-> A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a container running under .NET Aspire.
+> A full-day, hands-on workshop in which you build Roastery, a complete ordering API for a small coffee roaster, from an empty project to a finished service that you run under .NET Aspire and package as a container image.
 
-- [Building Secure and Scalable Minimal APIs with ASP.NET 10](https://minimalapiworkshop.com/index.md): Building Secure and Scalable Minimal APIs with ASP.NET 10
-- [Introduction](https://minimalapiworkshop.com/introduction.md): Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. ASP.NET 10 Minimal APIs
+- [Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11](https://minimalapiworkshop.com/index.md): Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11
+- [Introduction](https://minimalapiworkshop.com/introduction.md): Every modern application, whether a web front end, a mobile app, or a fleet of microservices, lives or dies by the APIs behind it. With ASP.NET Core in
 - [Schedule](https://minimalapiworkshop.com/schedule.md): The workshop runs from 9:00 AM to 5:00 PM with a morning break, lunch, and an afternoon break. Teaching time is five hours and fifty minutes.
 - [Presenter Slides](https://minimalapiworkshop.com/slides.md): Each module has a self-contained slide deck. They open in the browser, work offline (no internet needed once the page loads), and print straight to PDF. Present from the site, or download the repo and open the HTML files directly.
 - [Prerequisites](https://minimalapiworkshop.com/prerequisites.md): Please have everything on this page installed and verified before the workshop. Conference Wi-Fi is not a place to download an SDK.
 - [Setting Up Your Machine](https://minimalapiworkshop.com/setup.md): This page walks through each install in more detail than the Prerequisites checklist.
 - [Welcome](https://minimalapiworkshop.com/welcome/welcome.md): 9:00 – 9:20 AM
-- [About the Workshop](https://minimalapiworkshop.com/about.md): Building Secure and Scalable Minimal APIs with ASP.NET 10 is a full-day, hands-on workshop by Chris Woodruff. Attendees build one complete API, Roastery, from an empty project through data, security, performance, testing, and deployment, with a git checkpoint at the end of every lab.
+- [About the Workshop](https://minimalapiworkshop.com/about.md): Building Secure and Scalable Minimal APIs with ASP.NET Core in .NET 11 is a full-day, hands-on workshop by Chris Woodruff. Attendees build one complete API, Roastery, from an empty project through data, security, performance, testing, and deployment, with a git checkpoint at the end of every lab.
 - [License for the Workshop](https://minimalapiworkshop.com/license.md): The MIT License (MIT) Copyright © 2025 Chris Woodruff
 
 ## Module 1: Fundamentals
