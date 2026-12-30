@@ -22,6 +22,7 @@ SQLite itself needs no separate install: the EF Core provider bundles the native
 | Tool | Why | Download |
 |---|---|---|
 | Docker Desktop or Podman | Module 5 builds and runs a container image. Without it you can still follow the Aspire portion. | [Docker](https://www.docker.com/products/docker-desktop/) · [Podman](https://podman.io/) |
+| Aspire CLI | Module 5 needs it to build and run the AppHost and its dashboard. Nothing else in the workshop depends on it. | [Setup steps](setup.md) |
 | A SQLite browser | Handy for peeking at the database during Module 2. SQLiteStudio or the VS Code *SQLite Viewer* extension both work. | [SQLiteStudio](https://sqlitestudio.pl/) |
 
 ## HTTP client
